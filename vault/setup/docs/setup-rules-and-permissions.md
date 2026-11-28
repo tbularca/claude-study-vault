@@ -1,0 +1,71 @@
+---
+tags:
+  - setup
+revision: 8
+last_edited: 2026-11-27
+---
+
+# How Claude works: rules and permissions
+
+Rules are the text that tells Claude how to behave. Where they live decides when they load (see [[setup-overview]]); this note covers how they are organized, what Claude may do on its own and what it must ask first.
+
+## Where a rule lives
+
+Every new rule passes one test before it is written: does it hold in any project, or only here? A generic rule (style, permissions, shell, verification) goes in `~/.claude/rules/`. A rule that depends on the vault's tools, folders or formats goes in the vault `CLAUDE.md` or in a folder rule under `.claude/rules/`. Claude states the choice and the reason in its reply.
+
+The config is kept lean by giving each kind of detail one home. Always-loaded files hold only what applies in every session. Detail about one folder goes in that folder's rule. How a script works goes in its docstring, and a rule names the script in one line. A skill's or agent's procedure stays in its own file, and `CLAUDE.md` says only when to use it. When a script, skill, agent or folder is added, renamed or changed, every config line that describes it is fixed in the same task.
+
+A change to the setup is done when it fits the whole system, not when it works. The principle is in `~/.claude/CLAUDE.md`; the vault's own list is `.claude/rules/setup_changes.md`, which loads when a skill, agent, script or setting is read or edited. It asks three things. Does the new piece fit: a name like its family, an existing mechanism reused before a new one is added, and always-loaded text only for what every session needs? Is it registered where its kind is listed: the folder's rule file, the tables of [[setup-skills-and-agents]], the vault map, the file lists of the change log gate, the export's list of files? And is it covered: a planted defect for a new check, an allow rule or a deliberate lack of one, the `rule-change` skill for a replaced rule? The proof is four commands that must report 0 problems, and an audit that raises nothing new on the changed files.
+
+Rules also grow from mistakes. When Claude makes the same mistake twice, or the owner repeats a correction from an earlier session, Claude proposes the exact wording of a rule that would have prevented it, in the file where it belongs. A one-off slip does not become a rule.
+
+Words get the same treatment as rules: one agreed word per concept, kept in a glossary. Every glossary lives in `setup/glossaries/`. `setup.md` holds the setup's terms, each with the config file it comes from; every other glossary names in its `folders:` the folders whose notes it governs. A group glossary serves several subjects that teach the same material (`math.md`, `programming.md`, `networking.md`), so one concept gets one word across them; a subject outside the groups, or a code project, has a glossary of its own. Each is created with its first term, and `setup/glossaries/glossary_map.md` lists them all with their folders. Every agent that writes or reviews material of a subject reads the glossaries of its folder; reviewers report term drift, a concept called by a word other than the glossary's. A glossary is read on demand, before writing in its area, never loaded in every session. A word a glossary rejects (`_Avoid_`) fails the session close when it is still used in the setup, and only warns in a note. Format and placement: `.claude/rules/glossary.md`.
+
+## What needs the owner's OK
+
+| Ask first | No need to ask |
+|---|---|
+| deleting, moving or renaming a file or folder; creating a folder | edits and new files that carry out a task the owner approved |
+| editing Claude config (CLAUDE.md, rules, skills, agents, settings) beyond what he asked | the files, figures, checks and scripts that task needs, and the config lines that describe them |
+| anything in calendar, mail, Drive or another connected account, every time, for that exact action | reminders, which go to the vault (memory, resume, log) |
+| spawning any agent, and how many may run in parallel | memory files in `.claude/memory/` |
+| a fix outside the current task, found by a check or a read | reading anything in the vault |
+| editing the owner's own material: the "added by me" folders and `daily_notes/` | `.obsidian/` settings, CSS snippets and plugin config |
+| committing outside the session close, or undoing edits with `git restore` | read-only git commands (status, diff, log, show) |
+
+One thing is never done, even on request: committing in a code repo under `<repos>/`. Only the owner commits there; Claude leaves its changes in the working tree and lists the changed files.
+
+Two habits come with this table. A fix outside the task is reported and run as its own command after the OK, never hidden inside a check run, because that reads as scope creep. And existing code stays as it is: bugs and old-style code noticed along the way are reported as flags, never fixed unless the owner asks.
+
+## Verification
+
+The core idea: plausible is not the same as correct, because a fact written from memory reads exactly like a checked one. So every path, script name, flag, page number, formula, value, date or claim about how a tool behaves is confirmed from a source read in the same session before it is written. Something Claude wrote earlier, or a memory file, does not count as a source.
+
+In files the rule is strict: every fact exists in a source read in the session, located by search before it is written. A claim no source confirms is looked up elsewhere or deleted; it is never left in with a warning in chat. Calculations and programs are verified by running them, and a subagent's report is a claim to check against the disk, not evidence. In the vault, sources are the course PDF or its extracted text, and the books in `materiale/`.
+
+## How Claude writes and answers
+
+Files the owner reads are written like a good technical guide that a beginner can follow, with lists and bold only where they carry information. Romanian must sound like a Romanian teacher explaining aloud, not like a translation, and every text passes a read-aloud test before it is handed over. Colour in text marks only what the reader must tell apart. Config, logs and commit messages are always in English.
+
+In chat, the answer comes first, followed by a short explanation; "go detail" switches to a structured one. Math in chat is plain text with Unicode symbols, since the terminal shows LaTeX raw. A big task (a whole chapter set, many files) starts with a compact report of what will be done and what it costs, and waits for the owner's go; a small task just starts.
+
+Every decision Claude puts to the owner that changes files, config or code carries two labels. The **door** says how drastically the change affects the system, leaving git aside, since git can revert anything: a two-way door stays cheap to undo because nothing grows on top of it, while a one-way door is one that notes, scripts, rules or habits come to depend on, so walking it back means redoing that work. The test: if it were undone a month later, what else would have to change? The **blast radius** says what it touches: which files, folders or behaviour. The labels come from the "Merge Danger" section of Matt Pocock's `pr` skill, and they apply wherever a decision is proposed: a grilling round (the `grill` skill, [[setup-skills-and-agents]]), a question popup, a plain proposal in chat. A question of taste that changes no file skips them.
+
+Some of those decisions are kept after they are made. A decision that would surprise a reader without context and involved a real trade-off gets a short file in `setup/decisions/`, numbered in order: the choice and its reason in one to three sentences, then its door, its blast radius and the rule or change log entry that records it. The config shows only the rules as they are now; the decision files say why some of them are that way. `grill` writes one for each such point of a finished design, `rule-change` for each such rule change, and the change log entry links it. A decision that a later one replaces is never rewritten: its `status` names the new file. The first 24 were seeded on 2026-11-25 from the rules and the change log.
+
+## Shell habits
+
+Shell commands use literal paths by default: no shell variables, no `$(...)`, no `cd dir;` prefixes. Since 2026-11-20 `blockReadsOutsideWorkingDirectories` is `false`: the read block could not resolve such commands and asked the owner for confirmation even in bypass mode, even for a path inside the vault, so reading only from the working and extra directories is a rule Claude follows. `blockWritesOutsideWorkingDirectories` is `false` too: when it was `true`, it also refused every edit to a settings file, so no settings change could be made. Lifting either block takes effect only after a restart; turning one on applies at once. New files are written with the Write tool, not heredocs, and independent read-only commands run in parallel. The tool is chosen by token cost first: a targeted `grep -n` and a line range instead of reading a whole file.
+
+## References
+
+Files read on 2026-11-14: `.claude/rules/setup_changes.md` and the cohesion rule of `~/.claude/CLAUDE.md`.
+
+Files read on 2026-11-25 (glossaries): `.claude/rules/glossary.md`, `.verificare/glossary_check.py` (docstring), the vault `CLAUDE.md` (Notes).
+
+Files read on 2026-11-25: `~/.claude/rules/answer-style.md` (the door and blast radius line) and, from the GitHub repo `mattpocock/skills`, `skills/engineering/pr/SKILL.md` (section "Merge Danger").
+https://github.com/mattpocock/skills
+
+Files read on 2026-11-25 (decision files): `.claude/rules/setup_docs.md`, `.claude/skills/grill/SKILL.md`, `.claude/skills/rule-change/SKILL.md`, `.claude/memory/matt-pocock-skills-extract.md`.
+
+Files read on 2026-11-13: `~/.claude/CLAUDE.md`, `~/.claude/rules/shell-and-permissions.md`, `~/.claude/rules/verification.md`, `~/.claude/rules/writing.md`, `~/.claude/rules/answer-style.md`, `~/.claude/rules/setup.md`, the vault `CLAUDE.md` (Permissions, Verification), `~/.claude/settings.json`.

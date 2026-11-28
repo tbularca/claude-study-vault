@@ -1,0 +1,37 @@
+# Source material added by the owner: static binaries, kept out of git (back them up separately)
+*.pdf
+# LaTeX build output (aux, log, page renders); latex_build.py recreates it
+latex/*/build/
+latex/*/*.synctex.gz
+*.epub
+*.docx
+*.jpg
+*.jpeg
+*.png
+
+# Obsidian: third-party plugins (114 MB, reinstallable) and the constantly changing workspace layout;
+# interface-tweaks is our own plugin, so it stays in git
+.obsidian/plugins/*
+!.obsidian/plugins/interface-tweaks/
+.obsidian/workspace*.json
+
+# Regenerable: extracted text mirrors (extrage_txt.sh), figure previews, Python caches
+.surse/*/
+.figuri/_preview/
+__pycache__/
+*.pyc
+
+# Transient: mid-session handover message (wrapup skill)
+.claude/resume.md
+
+# Machine-specific Claude Code settings (absolute paths)
+.claude/settings.local.json
+
+# Lock file and per-session snapshots of the ticket queue (.verificare/tickets.py)
+.claude/tickets.lock
+.claude/tickets.seen.json
+
+# Vendored binary webfonts (KaTeX etc.), re-fetched not tracked
+*.woff2
+# Third-party JS/CSS that md2pdf loads (highlight.js, KaTeX): re-fetch per machine, commands in md2pdf.py docstring
+.export/vendor/

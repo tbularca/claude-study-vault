@@ -1,0 +1,53 @@
+---
+paths:
+  - ".claude/skills/**"
+  - ".claude/agents/**"
+  - ".claude/knowledge/**"
+  - ".claude/settings.json"
+  - ".claude/budget.tsv"
+  - ".verificare/*.py"
+  - ".verificare/*.sh"
+  - ".export/**"
+  - ".figuri/gen_setup_*.py"
+---
+
+# Changes to the setup
+
+Scope: every file that steers Claude in this vault: `.claude/` (rules, skills, agents, knowledge, `settings.json`, `budget.tsv`), the scripts in `.verificare/` and `.export/`, the setup map generators in `.figuri/`, both `CLAUDE.md` files and `~/.claude/rules/`. Not for notes. Rule files are not in `paths:` because they are read during note work; a rule is changed through the `rule-change` skill, which ends with this list.
+
+A change to the setup is done when it fits the whole system, not when it works. Before reporting it done, walk the three lists and run the proof.
+
+## Fit
+
+- **Name:** like its family. Agents are `<topic>-builder` and `<topic>-reviewer` (the audit treats agents with the same name ending as twins, so a reviewer under another ending is listed as a duplicate); skills are kebab-case; scripts are snake_case.
+- **Mechanism:** reuse before adding. A config check is one `@check` function in `config_lib.py`; a note check lives in `note_check.py`; deferred work is a ticket; a list comes from the disk, never from a hand-kept copy; a number lives in one file and the others point to it.
+- **Load level:** always-loaded text only for what every session needs; the rest goes in a path-scoped rule, a skill, an agent or a docstring.
+
+## Registered
+
+One line where its kind is listed:
+
+- a script: its folder's rule file (`verificare.md`, `figures.md`, `surse.md`; for `.export/`, its Vault map line);
+- a skill or an agent: the tables of `setup/docs/setup-skills-and-agents.md`; a check: `setup/docs/setup-checks-and-gates.md`;
+- a folder: the Vault map; a knowledge file: its "Shared by" line;
+- a new kind of setup file: the file lists of `setup_changes.py`, so the change log gate sees it;
+- a skill, agent, rule, knowledge file or Claude note: a part or `exclude` in `.export/setup_export.yaml`; a new personal name or place: its `forbidden` list.
+
+## Covered
+
+- A new check gets its planted defect in `config_selftest.py` or `note_check_selftest.py`.
+- A script that may run without a prompt gets its allow rule in `.claude/settings.json`; one that must ask the owner every time gets none, and its docstring says so.
+- A replaced or reversed rule goes through the `rule-change` skill, so the old version is gone everywhere.
+
+## Proof
+
+Each reports 0 problems:
+
+```
+~/.local/share/vault-verify/bin/python .verificare/config_check.py
+~/.local/share/vault-verify/bin/python .verificare/config_selftest.py
+~/.local/share/vault-verify/bin/python .export/setup_export.py --check
+python3 .verificare/setup_changes.py --check
+```
+
+`config_audit.py` must raise no new candidate on the changed files (duplicates, broken references). Last come the change log entry and the how-Claude-works note that describes the changed part (`setup_docs.md`).

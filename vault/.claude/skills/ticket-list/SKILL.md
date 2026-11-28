@@ -1,0 +1,18 @@
+---
+name: ticket-list
+description: Show or change the ticket queue of Claude work (.claude/tickets.yaml) - prints it like the session-start welcome screen. Use when the owner says ticket-list, tickets, ticket queue, show/list the tickets or the queue, what's queued, what's left to do, "ce tickete avem", "arata ticketele", or asks to add, claim, finish, cancel, block or reopen a ticket.
+---
+
+# Ticket list
+
+The queue is `.claude/tickets.yaml`, written only through `.verificare/tickets.py` (commands and fields in its docstring); the board and notes in `setup/tickets/` are views it rewrites, never edited. Run the script with the vault venv, from the vault root:
+
+```
+~/.local/share/vault-verify/bin/python .verificare/tickets.py <command>
+```
+
+1. **A change was asked** (add, claim, done, cancel, block, reopen, set): run that command first. Map the owner's words to the script's options: priority is `high`, `medium` or `low` (default `medium`); a deadline is `--deadline YYYY-MM-DD`; a claim needs `--owner` (name this session by date and topic); "cancel"/"drop" is `cancel`, never `done`. A title holds at most 80 characters; the detail goes in `--notes`. Work left over after `done` becomes a new ticket, never a note on the closed one. If `add` refuses a duplicate, extend the ticket it names (`set ID notes ...`) and tell the owner; `--force` only when he confirms the two are different. If the request is ambiguous (which ticket, which priority), ask before writing.
+2. **Always then:** run `show` and paste its output to the owner verbatim in a code block, with nothing added inside it. `show` prints the welcome-screen layout: overdue tickets, then the top 10, then "+ N more".
+3. After the block, one line at most: what changed, or a ticket that needs the owner (blocked on his go, overdue). Nothing else.
+
+For every ticket, done ones included, run `list --all` instead of `show`.

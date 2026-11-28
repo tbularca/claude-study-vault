@@ -1,0 +1,161 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash .verificare/moc_check.sh)",
+      "Bash(python3 .surse/pagina.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .surse/pagina.py *)",
+      "Bash(python3 .figuri/preview.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .figuri/preview.py *)",
+      "Bash(python3 .verificare/vault_map.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/vault_map.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/latex_build.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/latex_figs.py *)",
+      "Bash(python3 .verificare/note_check.py *)",
+      "Bash(python3 .verificare/glossary_check.py --map)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/glossary_check.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/note_check.py *)",
+      "Bash(python3 .verificare/schimbate.py)",
+      "Bash(python3 .verificare/schimbate.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/schimbate.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/schimbate.py *)",
+      "Bash(python3 .verificare/revizie.py)",
+      "Bash(python3 <vault>/.verificare/revizie.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/revizie.py)",
+      "Bash(python3 .verificare/cuvinte_slide.py *)",
+      "Bash(python3 <vault>/.verificare/cuvinte_slide.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/cuvinte_slide.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/cuvinte_slide.py *)",
+      "Bash(python3 .verificare/cuvinte_eseu.py *)",
+      "Bash(python3 <vault>/.verificare/cuvinte_eseu.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/run.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/run.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/tickets.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/tickets.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/run.py)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/run.py *)",
+      "Bash(python3 .verificare/cpp_blocks.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/cpp_blocks.py *)",
+      "Bash(python3 <vault>/.verificare/cpp_blocks.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/cpp_blocks.py *)",
+      "Bash(python3 .verificare/verifica_schimbate.py)",
+      "Bash(python3 .verificare/verifica_schimbate.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/verifica_schimbate.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/verifica_schimbate.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/verifica_schimbate.py)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/verifica_schimbate.py *)",
+      "Bash(python3 .surse/rd.py *)",
+      "Bash(python3 <vault>/.surse/rd.py *)",
+      "Bash(python3 -I .surse/epub_txt.py *)",
+      "Bash(python3 -I <vault>/.surse/epub_txt.py *)",
+      "Bash(python3 .verificare/project_drift.py)",
+      "Bash(python3 .verificare/project_drift.py *)",
+      "Bash(bash .verificare/inchidere.sh)",
+      "Bash(bash .verificare/inchidere.sh *)",
+      "Bash(bash <vault>/.verificare/inchidere.sh)",
+      "Bash(bash <vault>/.verificare/inchidere.sh *)",
+      "Bash(python3 .verificare/materii.py)",
+      "Bash(python3 <vault>/.verificare/materii.py)",
+      "Bash(bash .surse/extrage_txt.sh)",
+      "Bash(bash <vault>/.surse/extrage_txt.sh)",
+      "Bash(python3 .surse/mark.py *)",
+      "Bash(python3 <vault>/.surse/mark.py *)",
+      "Bash(python3 .export/md2pdf.py *)",
+      "Bash(python3 <vault>/.export/md2pdf.py *)",
+      "Bash(git -C <repos>/<project> status)",
+      "Bash(git -C <repos>/<project> status *)",
+      "Bash(git -C <repos>/<project> diff)",
+      "Bash(git -C <repos>/<project> diff *)",
+      "Bash(git -C <repos>/<project> log)",
+      "Bash(git -C <repos>/<project> log *)",
+      "Bash(git -C <repos>/<project> show *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/net_check.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/net_check.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/net_check.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/config_check.py)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/config_check.py)",
+      "Bash(python3 .verificare/export_check.py *)",
+      "Bash(python3 <vault>/.verificare/export_check.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/export_check.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/export_check.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/export_check.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python <vault>/.verificare/export_check.py *)",
+      "Bash(/usr/bin/grep *)",
+      "Bash(unzip -p *)",
+      "Bash(unzip -l *)",
+      "Bash(apt-cache show *)",
+      "Bash(apt-cache policy *)",
+      "Bash(dpkg -s *)",
+      "Bash(col *)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py sync",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py welcome",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.verificare/hook_note_check.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "spinnerTipsOverride": {
+    "excludeDefault": true,
+    "tips": [
+      "Say \"tickets\" to see the work queue. The same list greets you at every session start (tickets.py welcome, a SessionStart hook).",
+      "When the ticket queue changes mid-session, your next prompt carries a short report of the change (tickets.py sync, a UserPromptSubmit hook). No change, no output.",
+      "The ticket hooks run only in the main session. Subagents never see the queue.",
+      "Deferred work becomes a ticket, never a loose note. The detail goes in a memory the ticket names as its ref.",
+      "A lone \".\" keeps the context cache warm. Claude answers with a single \".\" and does nothing else.",
+      "\"Wrap up\" before /clear saves the handover to .claude/resume.md. \"pickup\" in the next session loads it and waits for your go.",
+      "\"Pending log\" half-closes a session without committing. The last open session runs close-session, which merges the pending entries and commits.",
+      "The close-session skill runs inchidere.sh: vault map, glossary map, config gate, config self-test, change log gate, setup export check, ticket prune, MOC drift and maps, revisions, then the checks on every changed note.",
+      "Every Edit or Write on a note runs note_check.py on it right away (hook_note_check.sh, a PostToolUse hook). Problems go straight back to Claude.",
+      "Rules in .claude/rules/ load only when Claude reads or edits a file their paths: patterns match. CLAUDE.md and ~/.claude/rules/ load in every session.",
+      "All always-loaded text shares one size budget: both CLAUDE.md files, the global rules, MEMORY.md and every skill and agent description. config_audit.py shows what is used and what grew; over budget fails the close.",
+      "The gate config_check.py fails the session close on mechanical config problems: dead file names, unlisted scripts, budgets, settings, frontmatter, tag lists.",
+      "The self-test config_selftest.py plants one defect per config check in a fake vault and fails if a check misses it. A check that breaks silently gets caught.",
+      "A new config check is one @check function in config_lib.py plus its planted defect in config_selftest.py. config_check.py and config_audit.py pick it up on their own.",
+      "The full config audit is the config-reviewer agent. It reads every config file, so it runs only when you ask.",
+      "Every new script gets its one line in its folder's rule file. config_check.py fails the close for a script no config file names.",
+      "Vault Python scripts run with ~/.local/share/vault-verify/bin/python, the venv with sympy and PyYAML. The system python3 has no PyYAML.",
+      "Memory lives in .claude/memory/ inside the vault, so git tracks it. Claude Code reaches it through a symlink, and config_check.py fails if the link breaks.",
+      "MEMORY.md is loaded in every session, one line per topic. A family of memories (one per book) gets one index memory and one line.",
+      "Claude asks before spawning any agent, and asks how many may run in parallel.",
+      "Claude asks before deleting, moving or renaming files, creating folders, or editing Claude config beyond what you asked.",
+      "Nothing in your calendar, mail or Drive changes without your OK for that exact action. Reminders go to the vault.",
+      "Reviewer agents run only when you ask. After a builder run, Claude offers one in a line.",
+      "Before essay-builder, Claude asks the language and the vocabulary option every time.",
+      "A subagent's report is a claim, not evidence. Claude checks it against the disk before passing it on.",
+      "Facts in files come from a source read in the session, never from memory. What no source confirms is cut, not flagged.",
+      "\"Go detail\" switches an answer from short to structured: key idea, how it works, example, common pitfalls.",
+      "A big task (a chapter set, many files) starts with a compact report and waits for your go. Small tasks just start.",
+      "The vault and ~/.claude are local git repos without a remote. Commits happen at close-session, or when you ask.",
+      ".obsidian/plugins/interface-tweaks/ is our own Obsidian plugin. Every vault tweak sits behind its own toggle in its settings."
+    ]
+  }
+}

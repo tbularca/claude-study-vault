@@ -1,0 +1,62 @@
+{
+  "env": {
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pdfinfo *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git -C ~/.claude status)",
+      "Bash(git -C ~/.claude status *)",
+      "Bash(git -C ~/.claude diff)",
+      "Bash(git -C ~/.claude diff *)",
+      "Bash(git -C ~/.claude log)",
+      "Bash(git -C ~/.claude log *)",
+      "Bash(git -C ~/.claude show *)"
+    ],
+    "defaultMode": "bypassPermissions",
+    "blockReadsOutsideWorkingDirectories": false,
+    "blockWritesOutsideWorkingDirectories": false,
+    "additionalDirectories": [
+      "~/.claude",
+      "<repos>",
+      "<university>"
+    ]
+  },
+  "skillOverrides": {
+    "anthropic-skills:xlsx": "off",
+    "xlsx": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "chrome-browser": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "built-in-browser": "off",
+    "anthropic-skills:computer-use": "off",
+    "computer-use": "off",
+    "anthropic-skills:google-workspace": "off",
+    "google-workspace": "off",
+    "anthropic-skills:morning": "off",
+    "morning": "off",
+    "anthropic-skills:import-memory": "off",
+    "import-memory": "off",
+    "anthropic-skills:deep-research": "off",
+    "deep-research": "off",
+    "anthropic-skills:skill-creator": "off",
+    "skill-creator": "off",
+    "anthropic-skills:docs": "off",
+    "docs": "off"
+  },
+  "enabledPlugins": {
+    "data@synced": false
+  },
+  "cleanupPeriodDays": 365,
+  "tui": "default",
+  "skipDangerousModePermissionPrompt": true,
+  "switchModelsOnFlag": false,
+  "model": "opus"
+}

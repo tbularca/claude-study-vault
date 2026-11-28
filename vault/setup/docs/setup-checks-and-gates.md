@@ -1,0 +1,71 @@
+---
+tags:
+  - setup
+revision: 21
+last_edited: 2026-11-27
+---
+
+# How Claude works: checks and gates
+
+Rules say what Claude should do; checks catch it when it does not. They are scripts in `.verificare/`, and they work at three moments: right after each edit, on a single note while it is being written, and at the session close over the whole vault. One more check runs only when the owner asks for it. All of them print only the problems, plus a total, so a clean run is short. The Python ones run in the venv `~/.local/share/vault-verify`, which has SymPy and PyYAML. How the checks connect to everything else is drawn in the flow map:
+
+![[setup-claude-flow.svg]]
+*Triggers on the left, then what they start, the scripts they run, and on the right the state they read or write.*
+
+## After every edit
+
+The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It runs `note_check.py` on the file just written and returns any problem to Claude at once, so a broken link or a missing property is fixed in the same step. `note_check.py` looks for:
+
+- links and headings that do not resolve, and course PDF links in the wrong form;
+- diacritics, banned words, emoji and accidental Obsidian tags (`#word`) in prose;
+- the tags each folder allows, kebab-case names, captions under figures, the `moc` property;
+- a bibliography as the last `##` section where one is required (essays, presentation folders, research notes, project docs, Claude's how-it-works notes; never in an `.excalidraw.md` drawing), and none in a note that cites by links; inside it, every URL starts its own line;
+- AI research kept apart: the `ai-research` tag only in `research/`, the warning callout on every research note, and no link into `research/` from any other note;
+- exercise files the progress plugin can read: in an `exercitii/` or `exercises/` folder, every exercise starts with a `**N.**` line and no number repeats;
+- decision files in `setup/decisions/`: an NNNN-slug name, a `status`, the Door, Blast radius and Source lines, no bibliography;
+- glossaries in their agreed form: a file in `setup/glossaries/` (a `glossary.md` or `glosar.md` left anywhere else is reported), only the `glossary` tag, a `language:` and a `folders:` list naming existing folders, no `moc:`, a terms section, a source line under every term. A word rejected by a glossary that governs the note is printed as a warning and not counted, so a study note is never blocked by it.
+
+`note_check_selftest.py` keeps the checker honest: it builds a fake vault with one planted defect per check and fails if a check misses its defect.
+
+## While writing a note
+
+| Script | What it checks |
+|---|---|
+| `run.py <check files>` | the note's calculations, recomputed by its check file |
+| `cpp_blocks.py <note>` | compiles the C/C++ programs in a note and compares their output with the note |
+| `export_check.py <note>` | the note renders in the PDF export without raw Markdown or KaTeX errors |
+| `termeni_en.py` | Programming and Computing: the English term after every Romanian technical term |
+| `net_check.py <design>` | a network design's spec, before configs are generated |
+| `research_check.py <note>` | an AI research note: every quote is in its saved web page word for word, every claim has a quote |
+
+## At the session close
+
+`inchidere.sh` runs every vault check in a fixed order and prints the problems of each step; `close-session` fixes them before committing.
+
+1. **Config:** `vault_map.py` compares the folders on disk with the vault map in `CLAUDE.md`. `config_check.py` is the config gate: stale script names, scripts no config file names, the size budget of the always-loaded text and the size cap of each folder rule, dead `paths:` in rules, settings, the memory link, frontmatter, tag lists, references to a `CLAUDE.md` section that no longer exists, and "I (Claude)" in a rule file (there "I" is the owner). Before the gate, `glossary_check.py --map` rewrites the list of glossaries in `setup/glossaries/glossary_map.md` from the disk; the gate then fails when the setup glossary is malformed or a word it rejects is still used in the config, the scripts or the Claude docs. `config_selftest.py` plants one defect per config check in a fake config and fails if a check misses it. `setup_changes.py --check` fails if a changed setup file is not named in `setup/changelog/`. `setup_export.py --check` proves that the generic copy of the setup, made for other vaults, can still be built: every skill, agent, rule and Claude note is either exported or excluded on purpose, no personal word is left in it, and no cleaning rule has stopped matching because its text was reworded. `backup_age.py` warns when a backup is older than 7 days, and `tickets.py prune` drops old closed tickets.
+2. **Maps and figures:** `moc_check.sh` compares every MOC with the notes on disk; Excalidraw drawings (`.excalidraw.md`) count as notes, so a drawing missing from its folder MOC shows up like any note. The MOC maps, the subject maps and the three setup maps are redrawn where their content changed. `figure_drift.py` redraws every figure generator in a temporary copy of the vault and compares each SVG with the vault's, so any difference between a generator and its figure in the vault shows up.
+3. **Generated text:** `materii.py` regenerates the subject list, `cuvinte_eseu.py` the word counts of changed essays, and `revizie.py` bumps the `revision` number and `last_edited` date of every changed note.
+4. **Notes:** every note changed since the last commit gets `note_check.py`, its check file and `cpp_blocks.py`; a changed note with calculations but no check file is listed. Then `note_check.py --all` catches links that a change broke in notes nobody touched, followed by `note_check_selftest.py`.
+5. **Log:** the script prints the log file and the next session number for the entry.
+
+Problems in step 1 under Config are reported to the owner instead of fixed, because config edits need his OK. Everything else is fixed by the close itself, and only the failing part is rerun.
+
+## Only when asked
+
+`project_drift.py` compares the docs in `projects/<name>/` with the repo they describe: every file of a file table still exists, has the line count the table gives and still contains the names the table lists; every repo path named in a note still matches a file; and no file a note names changed in the repo after the note was last edited. It runs from the `drift-report` skill and is not part of the close, because a repo that moved on is not a mistake of the session. Each line it prints is a candidate that the skill confirms against the note and the code.
+
+`config_audit.py` runs for the `config-reviewer` agent: the gate checks, the load cost, and report-level checks whose lines are candidates the agent confirms or dismisses. Two of them read the change log. `co_change` lists pairs of files named together in many entries, a sign that one meaning lives in two wordings; `many_jobs` lists files changed by many entries, with the entry titles, a sign that one file does several jobs. Pairs that must change together by design (a script and its self-test, a registry such as `verificare.md` and what it registers) are skipped; the thresholds are named constants in `config_lib.py`. `duplicates` merges overlapping 12-word runs into passages and ranks file pairs by the bytes they share, so one repeated sentence no longer reads as dozens of duplicates. `unused` reads the session transcripts of every project from the last 30 days and lists the skills and agents no session called, skipping those added in that window; the agent puts them in the Prune section of its report as questions for the owner, and nothing is deleted on that evidence alone.
+
+## Why the self-tests exist
+
+A check that silently stops working looks exactly like a check that finds nothing. Both `note_check.py` and the config checks therefore have a self-test that plants a known defect for every check and expects it to be caught. A new check is only accepted together with its planted defect, so the safety net cannot quietly develop holes.
+
+## References
+
+Files read on 2026-11-25 (audit fixes): `.verificare/config_lib.py` (`check_export_discovery`, `check_co_change`, `check_many_jobs`, `check_unused`), `.export/setup_export.yaml` (`discover`, `exclude`), `.export/setup_export.py` (file discovery), `.verificare/note_check.py` (docstring), `.claude/skills/close-session/SKILL.md` (step 3).
+
+Files read on 2026-11-25: `.verificare/glossary_check.py`, `.verificare/note_check.py`, `.verificare/config_lib.py` (`check_glossary`), `.verificare/inchidere.sh`, `.claude/rules/glossary.md`.
+
+Files read on 2026-11-14: `.verificare/project_drift.py` and `.claude/skills/drift-report/SKILL.md`.
+
+Files read on 2026-11-13: `.claude/rules/verificare.md`, `.verificare/inchidere.sh` (header and step list), `.claude/settings.json` (hooks), `.claude/skills/close-session/SKILL.md`, `.claude/rules/course_pdf_transcriptions.md` (`termeni_en.py`), `.verificare/setup_changes.py`.

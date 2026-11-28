@@ -1,0 +1,55 @@
+---
+paths:
+  - ".figuri/**"
+  - "**/img/**"
+---
+
+# Figures
+
+Scope: every figure in the vault (`.figuri/` scripts and all `img/` folders). Covers how figures are made, not how the notes around them are written.
+
+- SVG, never ASCII diagrams. Keep CLI output and binary/bit-alignment examples as code blocks.
+- Excalidraw drawings (Obsidian plugin, the owner 2026-11-19), only when the owner asks for one: `<name>.excalidraw.md` in the folder of the note it illustrates, kebab-case, uncompressed JSON, embedded with `![[<name>.excalidraw]]` plus the italic caption when a companion note exists. Edited by hand in Obsidian, so no generator and no `figure_drift.py` coverage. A drawing counts as a note for navigation: its folder MOC lists it and it carries the `moc` property (`mocs.md`). It has no prose, so it follows no folder template and has no bibliography; `note_check.py` checks its name without `.excalidraw`, the folder's tags and the `moc` property.
+- Stored in the `img/` subfolder of the note's folder, kebab-case names, embedded with `![[name.svg]]` plus a one-line italic caption saying what to look at. Labels in the note's language.
+- Math notation in figure text goes through `ms()` (`gen_cert.py`): `a_n`, `n^2`, `x_{AB}` become real sub/superscripts. Never leave `_` or `^` as raw text in a label.
+- Colors readable on light and dark themes: gray axes/text, blue/orange/green curves. Plot curves computed from the actual function.
+- `figure_selection.py`: `draw_selected(ALL, sys.argv[1:])`, the figure-name selection every generator that takes figure names uses; an unknown name stops with exit 1. A new generator calls it instead of its own loop.
+- Generate only the figures you created or changed (call the script with the figure function names, e.g. `python3 .figuri/gen_svg.py fig_name`); never regenerate others.
+- Before naming a new figure, check that the name is free in the target `img/` folder: `save()` overwrites an existing figure with the same name.
+- `save()` writes a figure where it already exists in the vault, else to the script's default `img/` folder, or to `out=` when given.
+- Visual check: only new or modified figures, one at a time (`python3 .figuri/preview.py <file.svg>` → PNG in `.figuri/_preview/`, then view it).
+
+## The scripts in `.figuri/`
+
+A generator takes figure function names as arguments unless its row says otherwise. `config_check.py` fails when a script here is named in no config file, or a named one is gone.
+
+| Script | What it draws | Where, and arguments |
+|---|---|---|
+| `gen_svg.py` | math figures (the `Plot` class) | `matematica_baza/img/` and others |
+| `gen_cert.py` | Certification figures; its box and line helpers are used by most other generators | `cert/img/`; some older figures of `security/`, `psychology/`, `misc/` and `development/` through `out=` |
+| `gen_hdr.py` | Certification protocol headers, laid out from the RFC: `grid()` 32-bit rows, `strip()` frames, `nest()` ASN.1 structures | `cert/img/` |
+| `gen2.py`, `gen3.py`, `gen4.py`, `gen5.py` | older math figures | |
+| `gen_algebra.py` | Algebra course figures | `Y1H1_algebra/img/`; a few in `Y1H1_calculus/img/` and `matematica_baza/img/` |
+| `gen_algebra2.py` | Algebra figures of the foundation notes | `matematica_baza/img/` |
+| `gen_programming.py`, `gen_programming_en.py`, `gen_stack_steps.py` | Programming and C/C++ figures | `Y1H1_programming/img/`, `c_cpp/img/` |
+| `gen_ethics.py` | Ethics figures | `Y1H1_ethics/img/` |
+| `gen_schelet.py` | the diagram of an essay skeleton, from its `-schelet.md` file | nearest `img/`; argument = that file |
+| `gen_computing.py` | Computing figures | `Y1H1_computing/img/` |
+| `gen_english.py` | English figures | `Y1H1_english/img/` |
+| `gen_<project>.py` | <project> project figures | `projects/<project>/img/` |
+| `gen_networking.py` | networking notes | `networking/img/` |
+| `gen_misc.py` | new misc notes | `misc/img/` |
+| `gen_development.py` | development notes: backup, backend, React, Git, Linear figures | `development/img/` |
+| `gen_psychology.py` | psychology notes: Nolan, Hughes, Willink figures | `psychology/img/` |
+| `gen_pom.py` | Housel "The Psychology of Money" figures, kept apart from `gen_psychology.py` | `psychology/img/` |
+| `gen_moc_map.py` | MOC maps, from the MOC itself (`mocs.md`) | argument = MOC file(s), `--changed` or `--all` |
+| `gen_math_map.py` | subject maps of Calculus, Algebra and matematica_baza (`mocs.md`) | argument `calculus`, `algebra`, `baza` or `--changed` |
+| `culori_figura.py`, `culori_text.py` | no figure: they colour the text beside a math figure with the figure's label colours (`math_format.md`) | argument = the note |
+| `gen_setup_map.py` | map of Claude's setup, from the config on disk | `setup/docs/img/setup-claude.svg`; no arguments, run by `inchidere.sh` |
+| `gen_setup_flow.py` | its companion: how the setup connects, triggers to scripts to state | `setup/docs/img/setup-claude-flow.svg`; no arguments, run by `inchidere.sh` |
+| `gen_setup_guide.py` | the readable guide to one session | `setup/docs/img/setup-claude-guide.svg`; no arguments, run by `inchidere.sh` |
+| `gen_setup_docs.py` | figures of the how-Claude-works notes | `setup/docs/img/` |
+| `gen_net.py` | a network design's topology, from its spec | `network_designs/<name>/img/`; argument = design name |
+| `gen_drawio.py` | the editable `.drawio.svg` of a design (when and how: `network_designs.md`) | argument = design name |
+
+The three setup maps are embedded in `setup/docs/setup_brain.md`.
