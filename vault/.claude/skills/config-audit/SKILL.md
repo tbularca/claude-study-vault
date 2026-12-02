@@ -26,7 +26,7 @@ A batch is as many parts as the owner's count. When the owner says at the start 
 Nothing of a finished part may live only in the conversation, so that a session that ends mid-audit loses only the parts still running. After each batch:
 
 1. For each report, compare its `Read in full:` list with the part's file list: a part file missing from it is "not read".
-2. Run `config_audit.py --record <every Read in full file of the batch>`, before any fix, so the files the fixes change count as changed at the next partial audit. A part that did not run records nothing.
+2. Run `config_audit.py --record <every Read in full file of the batch, plus the always-loaded files of the plan's baseline, which every part reads>`, before any fix, so the files the fixes change count as changed at the next partial audit. A part that did not run records nothing.
 3. A report is a claim: check every finding against the file and give it a verdict (`~/.claude/rules/verification.md`: Fix, Contest, Escalate or Decline). Append the findings with their verdicts, under the part's number, to the memory the audit's ticket names as `--ref`; the first batch creates `.claude/memory/reviews-YYYY-MM-DD.md` with the audit's start date and sets it as that ref.
 4. Write on the ticket which parts are done (`tickets.py set ID notes`).
 
