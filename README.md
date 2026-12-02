@@ -17,9 +17,6 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Checks:** 34 config checks (16 of them gates), proven by 48 planted defects and 10 audit plan scenarios; `note_check.py` proven by 29 planted defects.
 - **Hooks:** 3.
 - **Loaded in every session (original vault):** 46.3 KB of its 48.8 KB budget (95%).
-- **History (original vault):** 226 sessions logged since 2026-09-28, change log on 17 days, 39 decisions.
-- **Tickets (original vault):** 58 issued, 0 open; in the queue now 33 done and 4 cancelled (closed tickets leave it after 14 days).
-- **Notes in the original vault:** 880.
 
 ## Modes and key concepts
 
