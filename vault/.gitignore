@@ -11,7 +11,7 @@ latex/*/*.synctex.gz
 *.png
 
 # Obsidian: third-party plugins (114 MB, reinstallable) and the constantly changing workspace layout;
-# our own plugins (obsidian-interface-tweaks, obsidian-md-minimap, obsidian-setup-tweaks) have their history in <repos>/<name>
+# our own plugins (obsidian-interface-tweaks, obsidian-md-minimap, obsidian-setup-tweaks) have their history in <repos> (setup-tweaks as obsidian-vault-tweaks)
 # (synced by .export/plugin_export.py), so it is left out here too
 .obsidian/plugins/*
 .obsidian/workspace*.json

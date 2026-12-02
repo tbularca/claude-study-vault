@@ -60,7 +60,7 @@ Folders only, one line each: what it holds and its rule file; details live in th
 - `research/` — web research by the `researcher` agent: leads, never sources. Rules: `research.md`.
 - `latex/` — `latex-builder` documents, one subfolder each. Rules: `latex.md`.
 - `setup/` — Claude's docs and records: `setup/docs/`, `setup/tickets/` (generated), `setup/changelog/`, `setup/decisions/`, `setup/glossaries/`, `setup/logs/` and `setup/logs/pending/` (see Session logs). Rules: `setup_docs.md`.
-- `.obsidian/` — Obsidian config, editable; our plugins `obsidian-interface-tweaks`, `obsidian-md-minimap`, `obsidian-setup-tweaks` (vault-only tweaks), each tweak behind a toggle; repos of the same name in `<repos>`.
+- `.obsidian/` — Obsidian config, editable; our plugins `obsidian-interface-tweaks`, `obsidian-md-minimap`, `obsidian-setup-tweaks` (vault-only tweaks), each tweak behind a toggle; repos of the same name in `<repos>`, except `obsidian-setup-tweaks`, published as `obsidian-vault-tweaks`.
 - `.claude/` — project config, English: `settings.json` (script allowlist, hooks, spinner tips), `settings.local.json` (git-ignored extra read dirs, recreate per machine).
   - `.claude/rules/` path-scoped rules; `.claude/skills/` one subfolder per skill; `.claude/knowledge/` reference files the agents read, one subfolder per agent group.
   - `.claude/agents/` — agent definitions. Presentation work beyond a one-line fix goes through `presentation-builder`; reviewers only when I ask (after a builder run, offer one in a line).
