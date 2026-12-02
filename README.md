@@ -6,7 +6,7 @@ For more: the six how-Claude-works notes, [setup-overview](vault/setup/docs/setu
 
 ## What this is
 
-This is Claude Code set up as one student's assistant for studies and code, working inside an Obsidian vault, exported without the notes and without anything personal to the original owner. Everything that makes it behave that way is plain text and scripts: global rules in `~/.claude/` that load in every project (here in `global/`), and the vault's own `CLAUDE.md`, folder rules, skills, agents and check scripts (here in `vault/`). A session starts from the last log and the ticket queue, and the last open session closes with `close-session`, which runs every check of the vault and commits the work. This README is generated from the original vault at every export, so its lists and numbers match what this repository holds; the numbers marked "original vault" describe the vault it came from.
+This is Claude Code set up as one student's assistant for studies and code, working inside an Obsidian vault, exported without the notes and without anything personal to the original owner. Everything that makes it behave that way is plain text and scripts: global rules in `~/.claude/` that load in every project (here in `global/`), and the vault's own `CLAUDE.md`, folder rules, skills, agents and check scripts (here in `vault/`). A session starts from the last log and the ticket queue, and the last open session closes with `close-session`, which runs every check of the vault and commits the work. This README is generated from the original vault at every export, so its lists and numbers match what this repository holds.
 
 ## At a glance
 
@@ -16,7 +16,6 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Scripts:** 16 (.verificare 16), 7,040 lines of code.
 - **Checks:** 34 config checks (16 of them gates), proven by 48 planted defects and 10 audit plan scenarios; `note_check.py` proven by 29 planted defects.
 - **Hooks:** 3.
-- **Loaded in every session (original vault):** 46.3 KB of its 48.8 KB budget (95%).
 
 ## Modes and key concepts
 
@@ -197,9 +196,9 @@ What carries over between sessions lives in files, never only in the conversatio
 
 - `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 0 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
-- `change log`: every change to the setup, one file per day. 17 days.
-- `decisions`: one past decision per file, with its trade-off, door and blast radius. 39 so far.
-- `glossaries`: one agreed word per concept, listed in the glossary map. 9 glossaries.
+- `change log`: every change to the setup, one file per day.
+- `decisions`: one past decision per file, with its trade-off, door and blast radius.
+- `glossaries`: one agreed word per concept, listed in the glossary map.
 - `memory`: vault-specific memory in git, one `MEMORY.md` index line per topic; the memories themselves are not in this export.
 
 ## References
