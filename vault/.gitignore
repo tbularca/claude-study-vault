@@ -5,14 +5,15 @@ latex/*/build/
 latex/*/*.synctex.gz
 *.epub
 *.docx
+*.pptx
 *.jpg
 *.jpeg
 *.png
 
 # Obsidian: third-party plugins (114 MB, reinstallable) and the constantly changing workspace layout;
-# interface-tweaks is our own plugin, so it stays in git
+# our own plugins (obsidian-interface-tweaks, obsidian-md-minimap, obsidian-setup-tweaks) have their history in <repos>/<name>
+# (synced by .export/plugin_export.py), so it is left out here too
 .obsidian/plugins/*
-!.obsidian/plugins/interface-tweaks/
 .obsidian/workspace*.json
 
 # Regenerable: extracted text mirrors (extrage_txt.sh), figure previews, Python caches

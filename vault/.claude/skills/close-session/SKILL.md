@@ -40,7 +40,18 @@ Other sessions half-closed with the `pending-log` skill leave entries in `setup/
 3. Include the verification result: files checked, N/N passed, fixes made.
 4. Read the log back to confirm it landed, and that `setup/logs/pending/` holds only `.gitkeep`.
 
-## 6. Commit the vault
+## 6. Export and commit the export repos
+
+The export repos (vault `CLAUDE.md`, `.export/` line) are committed by their scripts, with this session's commit message (step 7). Both are silent when nothing changed:
+
+```
+python3 .export/plugin_export.py --default-message "Session YYYY-MM-DD N: <topic>"
+~/.local/share/vault-verify/bin/python .export/setup_export.py --tree --commit "Session YYYY-MM-DD N: <topic>"
+```
+
+A printed problem stops the close: report it to the owner.
+
+## 7. Commit the vault
 
 1. `git add -A`, then `git diff --cached --stat`. If a large or binary file is staged, stop and ask: it probably belongs in `.gitignore`.
 2. `git commit -m "Session YYYY-MM-DD N: <topic>"`, with this session's log date, number and topic. Add "+ M pending" when entries were merged.
@@ -48,7 +59,7 @@ Other sessions half-closed with the `pending-log` skill leave entries in `setup/
 
 Uncommitted work from other sessions goes into this commit too, since `git add -A` takes the whole tree. Never leave files out or stop the close because another session made them.
 
-## 7. Commit the global config
+## 8. Commit the global config
 
 If `git -C ~/.claude status --short` prints anything:
 
@@ -58,9 +69,9 @@ If `git -C ~/.claude status --short` prints anything:
 
 Nothing printed: skip this step.
 
-## 8. Confirm
+## 9. Confirm
 
-Say it is done, with the commit hash (both hashes when `~/.claude` was committed too). Don't suggest what to do next session.
+Say it is done, with the commit hash (and the hash of every other repo committed in steps 6 and 8). Don't suggest what to do next session.
 
 ## Log format
 

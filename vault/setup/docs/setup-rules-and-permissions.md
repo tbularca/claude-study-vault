@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 8
-last_edited: 2026-11-27
+revision: 9
+last_edited: 2026-12-02
 ---
 
 # How Claude works: rules and permissions
@@ -33,7 +33,7 @@ Words get the same treatment as rules: one agreed word per concept, kept in a gl
 | editing the owner's own material: the "added by me" folders and `daily_notes/` | `.obsidian/` settings, CSS snippets and plugin config |
 | committing outside the session close, or undoing edits with `git restore` | read-only git commands (status, diff, log, show) |
 
-One thing is never done, even on request: committing in a code repo under `<repos>/`. Only the owner commits there; Claude leaves its changes in the working tree and lists the changed files.
+Code repos under `<repos>/` are the owner's to commit: Claude leaves its changes in the working tree and lists the changed files. The one exception is the export repos, which the vault's export scripts fill and commit themselves at `close-session` or on request; the vault `CLAUDE.md` lists them on its `.export/` line.
 
 Two habits come with this table. A fix outside the task is reported and run as its own command after the OK, never hidden inside a check run, because that reads as scope creep. And existing code stays as it is: bugs and old-style code noticed along the way are reported as flags, never fixed unless the owner asks.
 

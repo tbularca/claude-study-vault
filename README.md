@@ -1,6 +1,6 @@
 # Claude Code setup for a study vault: full export
 
-A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-11-28 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
+A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-02 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
 
 ## For Claude: how to use this export
 
@@ -35,7 +35,7 @@ Some folder and script names are Romanian. `.verificare/` holds the checks, `.fi
 - The vault `CLAUDE.md` adds what is specific to the vault.
 - `.claude/rules/*.md` start with a `paths:` field and load when a matching file is read or edited.
 - `.claude/skills/<name>/SKILL.md` are the workflows; only their descriptions load every session. `.claude/agents/*.md` are the subagents, `.claude/knowledge/` the reference files the agents read.
-- `.claude/settings.json` holds the allowlist, the hooks (a check after every edit, the ticket queue at session start) and the spinner tips.
+- `.claude/settings.json` holds the allowlist, the hooks (a check after every edit, the ticket queue at session start) and the spinner tips. `~/.claude/settings.json` selects the status line script and the colour theme of Part 10.
 - Everything that loads in every session shares one size budget, kept in `.claude/budget.tsv` and checked at every session close. Start the new owner with a small budget: an always-loaded rule costs tokens in every session.
 
 ### Not in this export
@@ -45,7 +45,7 @@ Referenced by the rules but left out, so a rule that names one needs a replaceme
 - **The original owner's personal files:** the personality and name of the assistant, the learning profile, every memory, and the folder rules of their own subjects. The notes for those subjects followed the same pattern as the course rules in `.claude/rules/`.
 - **Figure scripts** (`.figuri/`), the **PDF export** (`.export/md2pdf.py`) and the **source extraction tools** (`.surse/`). Write smaller ones when a rule needs them.
 - **Other checks** in `.verificare/`: the self-tests of the checks, `cpp_blocks.py`, `termeni_en.py`, `research_check.py`, `figure_drift.py`, `vault_map.py`, `materii.py`, `backup_age.py` and the network design tools. `.claude/rules/verificare.md` describes each one in a line.
-- **The backup skill, the network design agents, the status line and the theme.**
+- **The backup skill and the network design agents.**
 
 The included scripts keep the original folder names and some Romanian messages, and expect a Python venv at `~/.local/share/vault-verify` with sympy and pyyaml; the edit hook also needs `jq`. Adapt them before use: run nothing from this export as it stands.
 

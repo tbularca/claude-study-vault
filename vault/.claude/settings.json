@@ -61,6 +61,12 @@
       "Bash(python3 <vault>/.surse/mark.py *)",
       "Bash(python3 .export/md2pdf.py *)",
       "Bash(python3 <vault>/.export/md2pdf.py *)",
+      "Bash(python3 .export/plugin_export.py)",
+      "Bash(python3 <vault>/.export/plugin_export.py)",
+      "Bash(python3 .export/plugin_export.py *)",
+      "Bash(python3 <vault>/.export/plugin_export.py *)",
+      "Bash(~/.local/share/vault-verify/bin/python .export/setup_export.py --tree --commit *)",
+      "Bash(python3 .verificare/plugin_shared_check.py)",
       "Bash(git -C <repos>/<project> status)",
       "Bash(git -C <repos>/<project> status *)",
       "Bash(git -C <repos>/<project> diff)",
@@ -155,7 +161,7 @@
       "\"Go detail\" switches an answer from short to structured: key idea, how it works, example, common pitfalls.",
       "A big task (a chapter set, many files) starts with a compact report and waits for your go. Small tasks just start.",
       "The vault and ~/.claude are local git repos without a remote. Commits happen at close-session, or when you ask.",
-      ".obsidian/plugins/interface-tweaks/ is our own Obsidian plugin. Every vault tweak sits behind its own toggle in its settings."
+      "Our own Obsidian plugins: obsidian-interface-tweaks (generic), obsidian-md-minimap and obsidian-setup-tweaks (vault-only). Every tweak sits behind its own toggle."
     ]
   }
 }

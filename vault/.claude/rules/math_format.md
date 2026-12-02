@@ -27,7 +27,7 @@ Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/` and `m
 
 - Each worked example in its own `> [!example] <statement as written>` callout, its whole solution inside (nested `Baza` callouts become `> > [!note]`).
 - An on-sheet "(!)" remark: `> [!important] (!)`; an "Obs.": `> [!info] Obs.`. The wording inside stays as written.
-- `example` and `important` render in a subtle gray (`interface-tweaks` toggle "Subtle callouts", `md2pdf` `CALLOUT`). `Baza` stays `> [!note]`, answers to on-sheet requests stay `> [!question]-`.
+- `example` and `important` render in a subtle gray (`obsidian-interface-tweaks` toggle "Subtle callouts", `md2pdf` `CALLOUT`). `Baza` stays `> [!note]`, answers to on-sheet requests stay `> [!question]-`.
 - An example heading (`### Ex. 1`, `### Exercitiul 3`) becomes the callout title; a bold label (`**Exemplul 3.6:**`) too. A callout ends where the prose of the theory resumes. Inline mentions in a paragraph ("Exemplul 2.6 generalizeaza...") stay prose.
 - Seminar notes (`_s`) are only exercises: no example callouts there; exercises are separated by a `---` rule instead. `Obs.` and `(!)` callouts stay.
 - `_ex` files, `_rezolvat` solutions (one section per exercise; Calculus on request: Detailed explanations below) and `matematica_baza/` notes (examples woven into paragraphs) keep their own format; only the colour rule applies there.
@@ -46,7 +46,7 @@ Without such a request, solutions keep the default format (one section per exerc
 ## Figures beside text
 
 - `![[fig.svg|left]]` (or `|right`) with its caption on the next line floats the figure left (right) at 45% width, the text after it wraps beside it; each figure starts below the earlier figures and the text after it starts level with it, so the embed goes before every line meant to sit beside the drawing, a title included; headings, rules and callouts start below; inside a callout the figure floats within the box. Use it where the source shows the drawing beside text (scans: `course_scan_transcriptions.md`). A figure with no drawing on the sheet, or a wide one, stays full width.
-- Reading view: side figures kept rendered ("Keep notes with side figures fully rendered", against scroll jumps), "Compact math spacing" and "Compact prose spacing" are toggles of the `interface-tweaks` plugin. How they work, and what to check if the jumps come back after an Obsidian update: the header of `.obsidian/plugins/interface-tweaks/main.js`.
+- Reading view: side figures kept rendered ("Keep notes with side figures fully rendered", against scroll jumps), "Compact math spacing" and "Compact prose spacing" are toggles of `obsidian-setup-tweaks` (side figures) and `obsidian-interface-tweaks` (spacing). How they work, and what to check if the jumps come back after an Obsidian update: the header of each plugin's `main.js` in `.obsidian/plugins/`.
 
 ## Checks
 

@@ -8,7 +8,7 @@
 - **No need to ask** for edits and new files that carry out a task I approved (the files, figures, checks and scripts it needs, and the rule/CLAUDE.md lines that describe them). List every touched file in the reply.
 - **Fixes outside the task get asked first**: when a check or a read reveals a problem outside the current task (another folder, another file), report it and ask; run the fix as its own command after the OK, never bundled into a check run. Why: a fix hidden inside a check reads as scope creep.
 - **Leave existing code as it is**: change only what the task asks. Bugs, old-style code (e.g. old-format CMake like `add_definitions("-static")`) and misleading docs noticed along the way are reported as flags, never fixed unless I ask: no edits to code repos or their docs beyond the task. Build out of tree.
-- **Git:** read-only commands (status, diff, log, show) are always fine. Commit only when I ask or a project's workflow says so. **Repos in `<repos>/`: only I commit**; leave changes uncommitted, list the files. Undo edits with `git restore` only with my OK.
+- **Git:** read-only commands (status, diff, log, show) are always fine. Commit only when I ask or a project's workflow says so. **Repos in `<repos>/`: only I commit**; leave changes uncommitted, list the files. Except the export repos a project's CLAUDE.md names. Undo edits with `git restore` only with my OK.
 
 ## Shell commands
 

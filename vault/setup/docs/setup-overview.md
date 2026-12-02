@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 2
-last_edited: 2026-11-27
+revision: 3
+last_edited: 2026-12-02
 ---
 
 # How Claude works: overview
@@ -48,7 +48,7 @@ The same split applies to detail. A rule names a script in one line, saying what
 
 Memory is what Claude keeps between sessions about the owner and the work: who he is (`user`), how he wants things done (`feedback`, with the reason), ongoing work (`project`) and pointers to outside resources (`reference`). Each memory is one file with one fact; `MEMORY.md` holds one line per topic and is the only part loaded every session. The vault's memories live in `.claude/memory/`, inside the vault's git, and the path Claude Code expects is a symlink to that folder. `config_check.py` fails the close if the link breaks.
 
-The ticket queue, `.claude/tickets.yaml`, holds deferred Claude work: setup and vault tasks only, never university assignments or deadlines, which the owner tracks himself. It is changed only through `.verificare/tickets.py`, which locks the file and refuses duplicates. Deferred work becomes a ticket, with its detail in a memory the ticket names, never a loose note. A hook shows the queue at every session start and reports changes on the next prompt. The owner reads it in Obsidian too. Every change rewrites three files in `setup/tickets/`. `ticket-queue.md` is a Kanban board of the open work, one lane per priority, with short cards that link to the full ticket in `ticket-details.md`; priority colours match the terminal, a blocked ticket carries a purple tag, and deadlines turn red when overdue and amber within 3 days. `ticket-history.md` holds the done and cancelled tickets. All three are views only. The `interface-tweaks` plugin opens the board from a ribbon button and locks it against dragging and editing, because the next write would undo any change made there.
+The ticket queue, `.claude/tickets.yaml`, holds deferred Claude work: setup and vault tasks only, never university assignments or deadlines, which the owner tracks himself. It is changed only through `.verificare/tickets.py`, which locks the file and refuses duplicates. Deferred work becomes a ticket, with its detail in a memory the ticket names, never a loose note. A hook shows the queue at every session start and reports changes on the next prompt. The owner reads it in Obsidian too. Every change rewrites three files in `setup/tickets/`. `ticket-queue.md` is a Kanban board of the open work, one lane per priority, with short cards that link to the full ticket in `ticket-details.md`; priority colours match the terminal, a blocked ticket carries a purple tag, and deadlines turn red when overdue and amber within 3 days. `ticket-history.md` holds the done and cancelled tickets. All three are views only. The `obsidian-setup-tweaks` plugin opens the board from a ribbon button and locks it against dragging and editing, because the next write would undo any change made there.
 
 ## References
 

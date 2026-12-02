@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 9
-last_edited: 2026-11-27
+revision: 10
+last_edited: 2026-11-28
 ---
 
 # How Claude works: skills and agents
@@ -93,6 +93,8 @@ Files read on 2026-11-25 (audit fixes): `.claude/agents/config-reviewer.md` (Cha
 Files read on 2026-11-25 (retro, audit types): `.claude/skills/retro/SKILL.md`, `.claude/agents/config-reviewer.md`, and from the GitHub repo `mattpocock/skills`: `skills/engineering/retro/SKILL.md`, `docs/engineering/retro.md`; the Claude Code skills page (code.claude.com/docs/en/skills, `disable-model-invocation`).
 
 Files read on 2026-11-25 (glossaries): `.claude/rules/glossary.md`, the glossary steps of `.claude/skills/grill/SKILL.md`, `.claude/skills/rule-change/SKILL.md`, `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`, `.claude/skills/close-session/SKILL.md`, and the glossary lines of the eleven agents named above.
+
+Files read on 2026-11-28 (setup export tree): `.export/setup_export.py`, `.export/setup_export.yaml` (`tree`), `.claude/skills/setup-export/SKILL.md`.
 
 Files read on 2026-11-14: `.claude/skills/setup-export/SKILL.md`, `.export/setup_export.py` (docstring), `.claude/agents/note-reviewer.md`, `.claude/skills/drift-report/SKILL.md`, `.verificare/project_drift.py` (docstring), `~/.claude/rules/verification.md`, the ends of `.claude/skills/summary/SKILL.md` and `.claude/skills/book-notes/SKILL.md`, and from `github.com/google/elephant-goldfish-model`: `README.md`, `docs/designs/architecture.md`, `agents/comprehension.md`, `skills/egm-resolve/SKILL.md`, `skills/egm-review-loop/SKILL.md`, `skills/egm-drift-report/SKILL.md`.
 

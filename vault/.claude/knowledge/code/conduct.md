@@ -14,6 +14,7 @@ Read this file, then the checklist for every language in the files you touch, an
 | `.py` | `python.md` |
 | `.sh`, scripts with a `sh`/`bash` shebang | `shell.md` |
 | `.html` `.htm` `.css` | `web.md` |
+| `.js` (Obsidian plugins, browser scripts) | `javascript.md` |
 | `.php`, `composer.json` | `php.md` |
 
 A `.h` belongs to the language of the files that include it. No checklist for a language: say so, apply this file alone, and propose a new checklist under "Practices worth adopting". To add a language: one file in `.claude/knowledge/code/` (same layout: Reference, Check, Rules, Known bad patterns) and one row here.

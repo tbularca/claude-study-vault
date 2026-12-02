@@ -12,7 +12,7 @@ The general rules (who I am, answer style, verification, permissions and shell, 
 - **Math:** LaTeX in notes (Obsidian renders it). Colours, callouts and figures beside text in math folders: `.claude/rules/math_format.md`.
 - **No `#` stuck to text in prose**: Obsidian reads `#word` as a tag. Code, directives, anchors and colours go in inline code (`#ifdef`); a literal `#` in text is escaped (`\#Data`, `\#7`). Every vault file, logs included; `note_check.py` flags it (exact parser rule: `verificare.md`).
 - **Code styles learn from my code**: when I modify code you wrote or give code of mine, propose the rule it changes in that code style's files (`.claude/knowledge/code/conduct.md`, Code styles), in place, current style only, and ask before writing it.
-- **Progress marks**: `done: true` and `done_ex: [N, ...]` in a frontmatter are the owner's progress, set by the `interface-tweaks` plugin; never add or change them. A file in an `exercitii/` or `exercises/` folder starts each exercise with a `**N.**` line, no number twice, so the plugin's checks and counts work on it (`note_check.py` enforces it). A rewrite keeps the exercise numbers, or updates `done_ex` to match.
+- **Progress marks**: `done: true` and `done_ex: [N, ...]` in a frontmatter are the owner's progress, set by the `obsidian-setup-tweaks` plugin; never add or change them. A file in an `exercitii/` or `exercises/` folder starts each exercise with a `**N.**` line, no number twice, so the plugin's checks and counts work on it (`note_check.py` enforces it). A rewrite keeps the exercise numbers, or updates `done_ex` to match.
 
 ## Permissions (vault additions)
 
@@ -59,12 +59,12 @@ Folders only, one line each: what it holds and its rule file; details live in th
 - `research/` — web research by the `researcher` agent: leads, never sources. Rules: `research.md`.
 - `latex/` — `latex-builder` documents, one subfolder each. Rules: `latex.md`.
 - `setup/` — Claude's own docs: `setup/docs/` with `setup_brain.md` (the setup maps) and the how-Claude-works notes, `setup/tickets/` with the ticket board and notes (generated), `setup/changelog/` with every setup change, `setup/decisions/` with the decisions behind it, `setup/glossaries/` with every glossary and their map, `setup/logs/` with the session logs (see Session logs) and `backup_log.md` (written by the backup script; never edit), `setup/logs/pending/` with the entries of half-closed sessions, emptied by `close-session`. Rules: `setup_docs.md`.
-- `.obsidian/` — Obsidian config, editable; our plugin `interface-tweaks` holds every vault tweak behind a toggle.
+- `.obsidian/` — Obsidian config, editable; our plugins `obsidian-interface-tweaks`, `obsidian-md-minimap`, `obsidian-setup-tweaks` (vault-only tweaks), each tweak behind a toggle; repos of the same name in `<repos>`.
 - `.claude/` — project config, English: `settings.json` (script allowlist, hooks, spinner tips), `settings.local.json` (git-ignored extra read dirs, recreate per machine).
   - `.claude/rules/` path-scoped rules; `.claude/skills/` one subfolder per skill; `.claude/knowledge/` reference files the agents read, one subfolder per agent group.
   - `.claude/agents/` — agent definitions. Every presentation change goes through `presentation-builder`; reviewers only when I ask (after a builder run, offer one in a line).
   - `.claude/memory/` — vault-specific memory in git; the harness memory path is a symlink to it.
-- `.export/` — `md2pdf.py` (note to A4 PDF, only when I ask; options in its docstring); `setup_export.py` (the setup, generic, as one file or as a repo tree in `<repos>/claude-study-vault`, `setup-export` skill); `.export/vendor/` = third-party highlight.js and KaTeX (git-ignored, don't edit).
+- `.export/` — `md2pdf.py` (note to A4 PDF, only when I ask; options in its docstring); `setup_export.py` (the setup, generic, as one file or as a repo tree in `<repos>/claude-study-vault`, `setup-export` skill); `plugin_export.py` (plugins to their repos). **Export repos** (exception to "only I commit", ): the repos these two write, committed by them at `close-session` or on request; `.export/vendor/` = third-party highlight.js and KaTeX (git-ignored, don't edit).
 - `.figuri/` — figure scripts. Rules: `figures.md`.
 - `.surse/` — text extracted from sources. Rules: `surse.md`.
 - `.verificare/` — check scripts and per-note check files. Rules: `verificare.md`.

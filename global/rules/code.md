@@ -2,7 +2,7 @@
 
 Code you write must be readable and editable by a human later, without Claude.
 
-**Scope**: every piece of code you write or change, in any language and any place: scripts, plugins (e.g. the vault's `.obsidian/plugins/interface-tweaks/`), project repos, code in notes.
+**Scope**: every piece of code you write or change, in any language and any place: scripts, plugins (e.g. the vault's `.obsidian/plugins/obsidian-interface-tweaks/`), project repos, code in notes.
 
 - **Language checklists:** follow `<vault>/.claude/knowledge/code/conduct.md` and the checklist it names for each language. They set correctness and check commands; this file adds readability on top.
 - **Header:** every file starts with a comment or docstring saying what it does, how to run it (one usage example), what it reads and writes, and what it needs installed.

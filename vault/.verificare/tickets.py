@@ -45,7 +45,7 @@ block line, ref) that link to the ticket in ticket-details.md, a note with
 every open ticket in full. Priority tags use the terminal's colours, a
 blocked ticket carries a purple #ticket/blocked tag, and deadlines turn red
 when overdue and amber within 3 days. ticket-history.md holds the done and
-cancelled tickets. Tickets are changed only here; the interface-tweaks
+cancelled tickets. Tickets are changed only here; the obsidian-setup-tweaks
 plugin locks the board and opens it from the ribbon.
 
 Reads and writes: .claude/tickets.yaml; the three views in setup/tickets/
@@ -123,7 +123,7 @@ FIELD_ORDER = [
 WELCOME_TOP = 10  # tickets shown after the overdue ones
 
 # The Kanban board: a view only, rewritten after every
-# change. The interface-tweaks plugin locks this path and opens it from the
+# change. The obsidian-setup-tweaks plugin locks this path and opens it from the
 # ribbon, so a rename here needs the same rename in its BOARD_PATH.
 BOARD_FILE = VAULT / "setup" / "tickets" / "ticket-queue.md"
 # One lane per priority, open work only, with short cards: the notes stay

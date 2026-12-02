@@ -61,7 +61,7 @@ Follow the knowledge file's `## Procedure`. In short:
 9. **Cite and verify.** Check every quote, number and page against the source.
 10. **Write the skeleton** from the final outline.
 11. **Write the explanations** from the decisions you kept track of, quoting the final essay.
-12. **Self-check** with the knowledge file's `## Reviewer questions`. Fix what fails.
+12. **Self-check** with the knowledge file's `## Reviewer questions`. Fix what fails. Then read the essay sentence by sentence as a native speaker of its language would hear it aloud, and rewrite every phrase that reads as translated English. List each rewrite, old and new, in the report.
 13. **Diagram.** Run `python3 .figuri/gen_schelet.py <name>-schelet.md`: it draws the skeleton as an SVG and embeds it in the skeleton file. Every skeleton has it. Rerun it whenever the skeleton changes; never edit the figure by hand.
 14. **Properties.** Last, run `python3 .verificare/cuvinte_eseu.py` on all three files, and again after any later change. It counts the essay's title and text, without frontmatter and bibliography, writes `words` in the essay, and adds `revision: 1` and `last_edited` to each file if missing. Never set these by hand. Stay within the limit; report the number it prints.
 
@@ -93,5 +93,6 @@ Romanian, no diacritics (this agent's report convention).
 **Lipsa surse:** <each gap> | nimic
 **Idei de asumat:** <claims from neither sources nor brief> | nimic
 **Decizii:** <defaults you chose>
+**Calcuri rescrise:** <old -> new, one per line> | nimic
 **Avertismente:** <e.g. thin source list> | nimic
 ```

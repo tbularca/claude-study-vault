@@ -9,7 +9,7 @@ paths:
 Scope: every figure in the vault (`.figuri/` scripts and all `img/` folders). Covers how figures are made, not how the notes around them are written.
 
 - SVG, never ASCII diagrams. Keep CLI output and binary/bit-alignment examples as code blocks.
-- Excalidraw drawings (Obsidian plugin, the owner 2026-11-19), only when the owner asks for one: `<name>.excalidraw.md` in the folder of the note it illustrates, kebab-case, uncompressed JSON, embedded with `![[<name>.excalidraw]]` plus the italic caption when a companion note exists. Edited by hand in Obsidian, so no generator and no `figure_drift.py` coverage. A drawing counts as a note for navigation: its folder MOC lists it and it carries the `moc` property (`mocs.md`). It has no prose, so it follows no folder template and has no bibliography; `note_check.py` checks its name without `.excalidraw`, the folder's tags and the `moc` property.
+- Excalidraw drawings (Obsidian plugin), only when the owner asks for one: `<name>.excalidraw.md` in the folder of the note it illustrates, kebab-case, uncompressed JSON, embedded with `![[<name>.excalidraw]]` plus the italic caption when a companion note exists. Edited by hand in Obsidian, so no generator and no `figure_drift.py` coverage. A drawing counts as a note for navigation: its folder MOC lists it and it carries the `moc` property (`mocs.md`). It has no prose, so it follows no folder template and has no bibliography; `note_check.py` checks its name without `.excalidraw`, the folder's tags and the `moc` property.
 - Stored in the `img/` subfolder of the note's folder, kebab-case names, embedded with `![[name.svg]]` plus a one-line italic caption saying what to look at. Labels in the note's language.
 - Math notation in figure text goes through `ms()` (`gen_cert.py`): `a_n`, `n^2`, `x_{AB}` become real sub/superscripts. Never leave `_` or `^` as raw text in a label.
 - Colors readable on light and dark themes: gray axes/text, blue/orange/green curves. Plot curves computed from the actual function.
@@ -37,9 +37,10 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_computing.py` | Computing figures | `Y1H1_computing/img/` |
 | `gen_english.py` | English figures | `Y1H1_english/img/` |
 | `gen_<project>.py` | <project> project figures | `projects/<project>/img/` |
+| `gen_<learning-project>.py` | <learning-project> figures; reuses `gen_<project>.py`'s UML, sequence and flowchart helpers | `projects/<learning-project>/img/` |
 | `gen_networking.py` | networking notes | `networking/img/` |
 | `gen_misc.py` | new misc notes | `misc/img/` |
-| `gen_development.py` | development notes: backup, backend, React, Git, Linear figures | `development/img/` |
+| `gen_development.py` | development notes: backup, backend, React, Git, Linear, UI library figures | `development/img/` |
 | `gen_psychology.py` | psychology notes: Nolan, Hughes, Willink figures | `psychology/img/` |
 | `gen_pom.py` | Housel "The Psychology of Money" figures, kept apart from `gen_psychology.py` | `psychology/img/` |
 | `gen_moc_map.py` | MOC maps, from the MOC itself (`mocs.md`) | argument = MOC file(s), `--changed` or `--all` |

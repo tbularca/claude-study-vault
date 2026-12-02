@@ -32,8 +32,6 @@ For each file printed as "changed in a commit on or after" or "has uncommitted c
 
 Files with no printed line are not read: nothing in the repo says they changed after the note did.
 
-A lesson note of a learning project reviews one commit, named in its `## What you wrote` section. Code that moved on after that commit is not drift in that section.
-
 ## 4. Report
 
 In chat, nothing written to a file. One block per note that has findings, each finding on one line: `note:line` and `repo file:line`, what differs, and which side looks out of date. End with the Dismissed lines and the skipped projects. A project with nothing to report gets one line: "No drift."

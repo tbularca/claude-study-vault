@@ -178,7 +178,7 @@ PRESENTATION_FOLDER = re.compile(r"(^|/)prezentare-\d+/[^/]+\.md$")
 BIBLIOGRAPHY_OPTIONAL = re.compile(
     r"(^|/)(evaluare_continua-\d+|daily_notes)/[^/]+\.md$"
 )
-# AI research notes (.claude/rules/research.md, the owner 2026-11-13): written by
+# AI research notes (.claude/rules/research.md): written by
 # the researcher agent from web pages, so they are leads and never sources.
 # They carry this tag and this callout line, the tag is used nowhere else,
 # and no note outside the folder may link to one.
@@ -329,7 +329,7 @@ def moc_map() -> dict[str, list[str]]:
     """Map each note to the MOCs that link to it.
 
     Skipped: links to non-notes, self-links, logs, daily notes (they carry no
-    `moc`, the owner 2026-10-29), and links from a MOC to another MOC, except from
+    `moc`), and links from a MOC to another MOC, except from
     the main 000_moc (a secondary MOC belongs to the main one only).
     """
     listed_in = {}
@@ -556,7 +556,7 @@ def bibliography_url_problems(prose: list[str]) -> list[str]:
     return problems
 
 
-# Exercise files (vault CLAUDE.md, Notes): the interface-tweaks plugin finds
+# Exercise files (vault CLAUDE.md, Notes): the obsidian-setup-tweaks plugin finds
 # exercises by their **N.** line, in these folders at any depth (its EX_FOLDERS
 # and EX_START), and stores the checked numbers in done_ex.
 EXERCISE_FOLDERS = {"exercitii", "exercises"}

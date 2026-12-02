@@ -13,7 +13,7 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 - **No tautological checks**: a check compares values obtained independently: the note's written result against a computation, or two methods. An expected value recomputed the way the checked one is computed (`eq(f(x), f(x))`) passes by construction.
 - Notes judged to have nothing to compute go in `fara_calcule.txt`; remove a note from it if it gains calculations.
 - `run.py [files...]` runs check files. Run it and `cpp_blocks.py` on the edited files only; `run.py` with no arguments and `c_cpp/cod_notite.py` only when the owner asks. `snapshot_checks.py snapshot|compare` records and compares their results, to prove a script rewrite changed nothing.
-- `cpp_blocks.py <note.md>...` compiles and runs a note's C/C++ programs and compares the ```text output block (`c_cpp/cod_notite.py` = all C/C++ notes). Directives as leading `//` lines or as `<!-- ... -->` lines right above the block (hidden in Obsidian): `stdin:`, `fisier NAME:`, `iesire: NAME`, `file: PATH` for multi-file examples.
+- `cpp_blocks.py <note.md>...` compiles and runs a note's C/C++ programs and compares the ```text output block (`c_cpp/cod_notite.py` = all C/C++ notes). Directives as leading `//` lines or as `<!-- ... -->` lines right above the block (hidden in Obsidian): `stdin:`, `fisier NAME:`, `iesire: NAME`, `file: PATH` for multi-file examples; `<!-- fragment -->` skips a block with `main(` that cannot compile alone (code quoted from a project repo).
 
 ## Note checks
 
@@ -33,6 +33,7 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 - `revizie.py`: bumps `revision` and sets `last_edited` once per commit on changed notes and MOCs; never set either field by hand. `--init`, `--redate`, `--recount`: docstring.
 - `note_check.py --all` (links broken in unchanged notes) and `note_check_selftest.py`. `figure_drift.py`: every figure generator redrawn in a temporary vault copy, each SVG compared with the vault's. `backup_age.py`: days since the last local and NFS backup, read from `setup/logs/backup_log.md`; warns past 7.
 - `setup_changes.py [--check]`: the files of Claude's setup changed since the last commit, in both repos; `--check` fails when `setup/changelog/` does not name one (`setup_docs.md`); the one close check `pending-log` also runs. `.export/setup_export.py --check`: the setup export (bundle and tree) still builds (every skill, agent and rule classified, no personal word, no dead cleaning rule). What a setup change must pass: `setup_changes.md`.
+- `plugin_shared_check.py`: each `shared:` block of our three Obsidian plugins is identical in every copy.
 - `cuvinte_eseu.py ESEU.md...|--changed`: the `words` property of essays; also run by `essay-builder`.
 
 ## Other tools
