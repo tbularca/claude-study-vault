@@ -78,8 +78,8 @@ ROMANIAN_WORDS = {
 # the owner's own material: read, never checked (vault CLAUDE.md, Vault structure).
 MATERIAL_PARTS = ("materiale", "cursuri_scan")
 MATERIAL_PREFIXES = ("daily_notes/", "cert/cheat_sheets/")
-# Setup docs in setup/ that keep history, so old words stay.
-HISTORY_PREFIXES = ("setup/changelog/", "setup/decisions/")
+# Setup docs in setup/ that keep history or quote the owner (ticket views), so old words stay.
+HISTORY_PREFIXES = ("setup/changelog/", "setup/decisions/", "setup/tickets/")
 
 ENTRY_START = re.compile(r"^\*\*(.+?)\*\*:")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)

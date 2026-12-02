@@ -75,7 +75,7 @@ Say it is done, then two short tables, filled from commands run now, not from me
 
 **Repos**, one row per repository the close handles, never grouped: the vault, `~/.claude`, `<repos>/claude-study-vault` and each plugin repository of `plugin_export.py`, one row each. Columns: Repo, Commit (short hash and "new", or "no change"), Remote (`git -C <repo> status -sb`: "pushed", "N ahead, not pushed" with the reason from step 6, or "no remote"), Tree ("clean" or the count of uncommitted files).
 
-**Vault**, one row per item: the log file and the session number written (plus the merged pending entries), `setup/logs/pending/` (empty or not), `inchidere.sh` (passed, or what was fixed), change log entries added today, MOCs updated, tickets settled this session and the open count, and the Open / next items of the entry in a few words ("none" when empty). An item with nothing to say gets "none", not a dropped row.
+**Vault**, one row per item: the log file and the session number written (plus the merged pending entries), `inchidere.sh` (passed, or what was fixed), change log entries added today, tickets settled this session and the open count, and Audit (`config_audit.py --changed-count`: setup files changed since their last full read). An item with nothing to say gets "none", not a dropped row.
 
 ## Log format
 

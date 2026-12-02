@@ -38,7 +38,7 @@ Scope: the `Y*H*_*/` course folders only: layout, naming, per-course facts and c
 - Intro line links the related base MOC (020/030 → `050_matematica_baza`, 040 → `060_c_cpp`); no links to individual base notes.
 - Then, in this order:
   - `## Notite scanate (transcrieri)` (if `cursuri_md/` exists): transcriptions of my scans in `### Cursuri` (`_c`), `### Seminare` (`_s`), `### Teme` (`_t`, the `_rezolvat` homework), each a column of the MOC map.
-  - `## Notite scanate`: every scan in `cursuri_scan/` as its PDF, `[[cursuri_scan/<file>.pdf|Curs 1 (c1), 05.10]] — transcriere: [[<note>]]` (homework: `— rezolvare: [[<note>_rezolvat]]`; not transcribed yet: `— scanare, netranscrisa inca`), same groups as above plus `### Rezumate` (my handwritten `_r` summaries, only `020` so far). A homework whose statement has no scan of its own gets no entry here.
+  - `## Notite scanate`: every scan in `cursuri_scan/` as its PDF, `[[cursuri_scan/<file>.pdf|Curs 1 (c1), 05.10]] — transcriere: [[<note>]]` (homework: `— rezolvare: [[<note>_rezolvat]]`; not transcribed yet: `— scanare, netranscrisa inca`), same groups as above plus `### Rezumate` (my handwritten `_r` summaries). A homework whose statement has no scan of its own gets no entry here.
   - `## Curs PDF (transcrieri)`: one entry per course source in `materiale_md/` (080: `### Curs` and `### Laborator`).
   - `## Curs PDF`: the PDFs in `materiale/`, entries `... — transcriere: [[<source>]]` (080: `### Curs` and `### Laborator`).
   - `## Exercitii generate`: the files in `exercitii/`, `[[<file>]] — <what it covers>`.

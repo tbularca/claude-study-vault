@@ -8,7 +8,8 @@ that the change log documents every one of them.
     export (.export/setup_export.yaml and its guide), and the setup maps'
     generators .figuri/gen_setup_*.py;
   - ~/.claude: every changed file (its .gitignore is a whitelist of config).
-Not counted: memory and tickets (state, not behaviour), notes, per-note check
+Not counted: memory, tickets and the audit coverage record
+(.claude/audit_coverage.yaml) (state, not behaviour), notes, per-note check
 files in .verificare subfolders and the course figure generators.
 
 Usage:

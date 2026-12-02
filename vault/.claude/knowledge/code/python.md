@@ -47,4 +47,27 @@ subprocess.run(["grep", pattern, path], check=True)    # GOOD
 def add(item, seen=[]):     # BAD: one list shared by every call
 def add(item, seen=None):   # GOOD
     seen = [] if seen is None else seen
+
+# BAD: git quotes non-ASCII paths ("not\304\203.md", core.quotePath), so a
+# later `git show rev:path` fails on them; an ignored failure skips the file
+paths = run(["git", "diff-tree", "--name-only", "-r", rev]).stdout.split("\n")
+# GOOD: raw paths, and the return code of every git call that feeds a check is
+# checked: a safety check fails closed on an input it cannot read
+paths = run(["git", "diff-tree", "-z", "--name-only", "-r", rev]).stdout.split("\0")
+
+# BAD: a write error at close() escapes the with block and leaves the .tmp
+with tempfile.NamedTemporaryFile("w", dir=folder, delete=False) as tmp:
+    tmp.write(text)
+os.replace(tmp.name, target)
+# GOOD: one try covers write, close and replace; the temp file goes on failure
+tmp = tempfile.NamedTemporaryFile("w", dir=folder, delete=False)
+try:
+    with tmp:
+        tmp.write(text)
+    os.replace(tmp.name, target)
+except OSError:
+    Path(tmp.name).unlink(missing_ok=True)
+    raise
 ```
+
+A YAML value with ` #` in it is cut there: an unquoted ` #` starts a comment, so `description: Ticket #37 spec` loads as `Ticket`. Quote such values when writing frontmatter, and expect cut text when a script reads unquoted ones.

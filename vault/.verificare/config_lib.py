@@ -31,19 +31,24 @@ Usage: not run directly. See config_check.py (the gate), config_audit.py
 (the report for the agent) and config_selftest.py (proof the checks work).
 Reads: the config files, the vault tree and <repos> to resolve paths.
 Never touches /mnt or /media (the NFS share is a hard mount).
-Writes nothing; the ticket check runs `tickets.py show`, which only reads.
-Needs: Python 3.8+, PyYAML (the vault-verify venv).
+Writes nothing, except write_coverage (only config_audit.py --record calls
+it), which rewrites .claude/audit_coverage.yaml; the ticket check runs
+`tickets.py show`, which only reads.
+Needs: Python 3.8+, PyYAML (the vault-verify venv), git (content hashes of
+the audit plan).
 """
 
 import datetime
 import itertools
 import json
+import math
 import os
 import re
 import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -278,6 +283,11 @@ class Context:
     @property
     def tickets_file(self):
         return self.claude_dir / "tickets.yaml"
+
+    @property
+    def audit_coverage_file(self):
+        """The coverage record of config audits (config_audit.py --record)."""
+        return self.claude_dir / "audit_coverage.yaml"
 
     @property
     def budget_file(self):
@@ -1946,3 +1956,488 @@ def check_unused(context, report):
         report.add(
             f"{context.shown(path)}: {kind} `{name}` not used in {UNUSED_DAYS} days"
         )
+
+
+# ---- Report: loops between config files ----
+#
+# Ticket #55: two files that send the reader to each
+# other leave the rule without one home. A plain mention is not an edge:
+# almost every rule names CLAUDE.md and CLAUDE.md names every rule.
+
+MAX_CYCLE_LENGTH = 4
+MAX_CYCLES_SHOWN = 25
+LINE_CONTEXT_CHARS = 50  # characters shown on each side of the name
+# A line of A that sends the reader to B for content. Tuned against the
+# real setup on 2026-12-02 (the report of ticket #55 lists what was dropped).
+POINTER_PHRASES = [
+    "see",
+    "lives in",
+    "live in",
+    "is in",
+    "are in",
+    "format:",
+    "rules:",
+    "details",
+    "described in",
+    "holds",
+    "the list is in",
+    "home",
+    "per",  # "per the security baseline in `conduct.md`"
+    "walk",  # "walk the lists of `setup_changes.md`"
+    "read",  # "Read `.claude/knowledge/x.md` in full"
+    "follow",
+    "follows",
+]
+# Left out for noise: "in" alone (14 loops of plain mentions), "under" (a
+# bare preposition), "reads" (its subject is B: "`note-reviewer` reads it").
+# A line of A that starts B or hands it work; counts only when B is a skill
+# or an agent (what can be started)
+HANDOFF_PHRASES = [
+    "run",
+    "runs",
+    "use",
+    "uses",
+    "invoke",
+    "invokes",
+    "start",
+    "starts",
+    "hand",
+    "hands",
+    "goes through",
+    "go through",
+    "spawn",
+    "spawns",
+    "brief",
+]
+STARTABLE_KINDS = {KIND_SKILL, KIND_PERSONAL_SKILL, KIND_AGENT}
+
+
+def phrase_pattern(phrases):
+    """One regex for a phrase list. A phrase counts only as a whole word that
+    is not part of a path or a name: `home` is not found in home_claude or
+    in a folder of a path, `run` not in run.py."""
+    alternatives = "|".join(re.escape(phrase) for phrase in phrases)
+    return re.compile(rf"(?<![\w/.-])(?:{alternatives})(?![\w/.-])", re.IGNORECASE)
+
+
+POINTER_PATTERN = phrase_pattern(POINTER_PHRASES)
+HANDOFF_PATTERN = phrase_pattern(HANDOFF_PHRASES)
+# A phrase counts only in the clause that names B: most config lines are
+# whole paragraphs, and a "see" three sentences away says nothing about B.
+# Clauses end at a sentence end, a semicolon, a spaced dash or a bracket.
+CLAUSE_BOUNDARY = re.compile(r"(?<=[.;!?])\s+|\s[-–—]\s|[()]")
+# "run by `pending-log`" says B runs A: the edge points the other way
+PASSIVE_BY = re.compile(r"\s+by\b", re.IGNORECASE)
+
+
+def resolve_target(source, candidates, line):
+    """The one config file a line means when several share its name
+    (CLAUDE.md, conduct.md): the one whose `folder/name` the line writes,
+    else the one nearest to the source in the folder tree; None on a tie."""
+    written = [path for path in candidates if f"{path.parent.name}/{path.name}" in line]
+    if len(written) == 1:
+        return written[0]
+
+    def shared_depth(path):
+        return len(Path(os.path.commonpath([source, path])).parts)
+
+    depths = sorted((shared_depth(path), str(path)) for path in candidates)
+    if depths[-1][0] == depths[-2][0]:
+        return None
+    return Path(depths[-1][1])
+
+
+def clause_excerpt(clause):
+    """A clause cut to a readable length for the report."""
+    clause = clause.strip()
+    if len(clause) <= 2 * LINE_CONTEXT_CHARS:
+        return clause
+    return clause[: 2 * LINE_CONTEXT_CHARS] + "..."
+
+
+def hands_off(clause, name_start):
+    """True when a hand-off phrase in the active voice comes before the name
+    at name_start: "run the `x` skill". After the name, B is the one acting
+    ("`x` runs it"); followed by "by", B acts too ("run by `x`")."""
+    for match in HANDOFF_PATTERN.finditer(clause, 0, name_start):
+        if not PASSIVE_BY.match(clause, match.end()):
+            return True
+    return False
+
+
+def pointer_graph(context):
+    """{A: {B: "A:line: clause"}}: a clause of A names B and points to it,
+    or hands work to it when B is a skill or agent; the first such clause of
+    A for each B. Names are found as the audit plan finds them
+    (name_pattern, below)."""
+    kinds = {path: kind for path, _, kind in collect_config_files(context)}
+    files_by_name = defaultdict(list)
+    for path in kinds:
+        _, pattern = name_pattern(context, path)
+        files_by_name[pattern].append(path)
+
+    graph = defaultdict(dict)
+    for source in kinds:
+        for number, line in unfenced_lines(source):
+            for clause in CLAUSE_BOUNDARY.split(line):
+                points = bool(POINTER_PATTERN.search(clause))
+                if not points and not HANDOFF_PATTERN.search(clause):
+                    continue
+                for pattern, candidates in files_by_name.items():
+                    name = pattern.search(clause)
+                    if not name:
+                        continue
+                    starts = hands_off(clause, name.start())
+                    target = candidates[0]
+                    if len(candidates) > 1:
+                        target = resolve_target(source, candidates, clause)
+                    if target is None or target == source:
+                        continue
+                    if target in graph[source]:
+                        continue  # the first line is evidence enough
+                    if points or (starts and kinds[target] in STARTABLE_KINDS):
+                        graph[source][
+                            target
+                        ] = f"{context.shown(source)}:{number}: {clause_excerpt(clause)}"
+    return graph
+
+
+def simple_cycles(graph, max_length):
+    """Every loop of at most max_length files, each once: it starts at its
+    file that comes first in sorted order, so no rotation is found twice."""
+    cycles = []
+
+    def extend(path):
+        for following in sorted(graph.get(path[-1], {})):
+            if following == path[0]:
+                cycles.append(path)
+            elif following > path[0] and following not in path:
+                if len(path) < max_length:
+                    extend(path + [following])
+
+    for start in sorted(graph):
+        extend([start])
+    return sorted(cycles, key=len)  # stable: shortest first, then file order
+
+
+@check("cycles", "Loops between config files (pointer and hand-off lines)", REPORT)
+def check_cycles(context, report):
+    """Files that send the reader, or hand work, around in a loop: A -> B ->
+    A, up to MAX_CYCLE_LENGTH files. An edge A -> B is a line of A that names
+    B and holds a pointer phrase (POINTER_PHRASES), or a hand-off phrase
+    (HANDOFF_PHRASES) when B is a skill or agent. Each loop is a candidate:
+    the reviewer names the one home and the one-way pointer, or dismisses it
+    as deliberate."""
+    graph = pointer_graph(context)
+    cycles = simple_cycles(graph, MAX_CYCLE_LENGTH)
+    for cycle in cycles[:MAX_CYCLES_SHOWN]:
+        loop = cycle + [cycle[0]]
+        report.add(" -> ".join(context.shown(path) for path in loop))
+        for source, target in zip(loop, loop[1:]):
+            report.note(f"    {graph[source][target]}")
+    if len(cycles) > MAX_CYCLES_SHOWN:
+        report.note(f"  + {len(cycles) - MAX_CYCLES_SHOWN} more loops, longer ones")
+
+
+# ---- Audit plan: the scope of a config audit, its parts, the coverage record ----
+#
+# Used by config_audit.py --plan, --record and --changed-count; not a check.
+# Design: .claude/memory/config-audit-modes.md and decisions 0036, 0037.
+
+# In-scope text one config-reviewer agent reads in full (decision 0037)
+READING_BUDGET_TOKENS = 30_000
+NOTHING_TO_AUDIT = "nothing to audit"
+NAMED_IN_HEADING = "## Named in unchanged files"
+# A file name counts as named only when no name character touches it, so
+# `notes.md` is not found inside `old_notes.md` or `notes.md5`.
+NAME_BEFORE = r"(?<![\w.-])"
+NAME_AFTER = r"(?![\w-])"
+
+
+def skill_folder_files(context):
+    """Every file of every vault and personal skill (the synced folder is
+    left out by skill_files), folder by folder."""
+    files = []
+    for skill in skill_files(context):
+        files += sorted(path for path in skill.parent.rglob("*") if path.is_file())
+    return files
+
+
+def audit_scope(context):
+    """(always-loaded files, files to pack): every file a config audit reads.
+
+    This is the one home of the audit scope (config-reviewer.md points here).
+    The always-loaded files are read by every part, so they are not packed;
+    the descriptions of skills and agents are always loaded too, but they are
+    read as part of their files. The files to pack come in this order:
+    path-scoped vault rules, skill folders (vault, then personal), agents,
+    knowledge, memories (MEMORY.md is always loaded), settings files, the
+    ticket script and queue, the setup glossary and its map, decisions.
+    Only files that exist are returned."""
+    always = []
+    scoped_rules = []
+    for path, group, kind in collect_config_files(context):
+        if group == ALWAYS:
+            always.append(path)
+        elif kind == KIND_VAULT_RULE:
+            scoped_rules.append(path)
+    glossaries = context.vault / "setup" / "glossaries"
+    to_pack = (
+        scoped_rules
+        + skill_folder_files(context)
+        + agent_files(context)
+        + sorted(
+            p for p in (context.claude_dir / "knowledge").rglob("*") if p.is_file()
+        )
+        + [
+            p
+            for p in sorted(context.memory_dir.glob("*.md"))
+            if p != context.memory_index
+        ]
+        + settings_files(context)
+        + [context.tickets_script, context.tickets_file]
+        + [glossaries / "setup.md", glossaries / "glossary_map.md"]
+        + sorted((context.vault / "setup" / "decisions").glob("*.md"))
+    )
+    return always, [path for path in to_pack if path.exists()]
+
+
+def file_bytes(paths):
+    return sum(path.stat().st_size for path in paths)
+
+
+def pack_by_budget(paths):
+    """Whole files in the given order, each part filled up to the reading
+    budget; a file over the budget alone gets a part of its own."""
+    budget_bytes = READING_BUDGET_TOKENS * BYTES_PER_TOKEN
+    parts = []
+    current = []
+    current_bytes = 0
+    for path in paths:
+        size = path.stat().st_size
+        if current and current_bytes + size > budget_bytes:
+            parts.append(current)
+            current = []
+            current_bytes = 0
+        current.append(path)
+        current_bytes += size
+    if current:
+        parts.append(current)
+    return parts
+
+
+def split_evenly(paths, count):
+    """Exactly `count` parts of whole files in the given order, sizes as even
+    as the file boundaries allow: part k ends at the file boundary nearest to
+    k/count of the total, leaving at least one file for each later part.
+    Needs 1 <= count <= len(paths)."""
+    ends = list(itertools.accumulate(path.stat().st_size for path in paths))
+    total = ends[-1]
+    cuts = [0]  # index of the first file of each part
+    for part_number in range(1, count):
+        target = total * part_number / count
+        first_allowed = cuts[-1] + 1
+        last_allowed = len(paths) - (count - part_number)
+        cut = min(
+            range(first_allowed, last_allowed + 1),
+            key=lambda index: abs(ends[index - 1] - target),
+        )
+        cuts.append(cut)
+    cuts.append(len(paths))
+    return [paths[start:end] for start, end in zip(cuts, cuts[1:])]
+
+
+def content_hashes(paths):
+    """path -> git blob hash of its content, in one git call. --no-filters
+    hashes the bytes on disk, so it works outside a repo and ignores
+    .gitattributes. A git failure raises: coverage must never be guessed."""
+    if not paths:
+        return {}
+    result = subprocess.run(
+        ["git", "hash-object", "--no-filters", "--stdin-paths"],
+        input="".join(f"{path}\n" for path in paths),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    hashes = result.stdout.split()
+    if len(hashes) != len(paths):
+        raise RuntimeError("git hash-object returned the wrong number of hashes")
+    return dict(zip(paths, hashes))
+
+
+def load_coverage(context):
+    """The coverage record as {shown path: {"hash": ..., "date": ...}};
+    {} when it does not exist yet. A record that is not a mapping raises
+    ValueError: a broken record must stop the plan, not mark files covered."""
+    path = context.audit_coverage_file
+    if not path.exists():
+        return {}
+    try:
+        record = yaml.safe_load(read_text(path))
+    except yaml.YAMLError as error:
+        raise ValueError(f"{context.shown(path)}: not valid YAML ({error})")
+    if record is None:
+        return {}
+    if not isinstance(record, dict):
+        raise ValueError(f"{context.shown(path)}: not a mapping of path -> entry")
+    return record
+
+
+def changed_files(context, paths, record):
+    """The paths whose content hash differs from the record, or that the
+    record does not hold: what a partial audit reads."""
+    hashes = content_hashes(paths)
+    changed = []
+    for path in paths:
+        entry = record.get(context.shown(path))
+        if not isinstance(entry, dict) or entry.get("hash") != hashes[path]:
+            changed.append(path)
+    return changed
+
+
+def given_path(context, text):
+    """A path as Claude can open it (vault-relative, ~/..., or absolute),
+    turned into the form audit_scope returns."""
+    if text.startswith("~/"):
+        path = context.home / text[2:]
+    else:
+        path = context.vault / text  # an absolute text replaces the vault
+    return Path(os.path.normpath(path))
+
+
+def write_coverage(context, record):
+    """Write the record atomically: a crash leaves the old file whole."""
+    target = context.audit_coverage_file
+    text = (
+        "# Coverage of config audits: each setup file's content hash at its\n"
+        "# last full read. Written only by .verificare/config_audit.py --record.\n"
+        + yaml.safe_dump(record, sort_keys=True, allow_unicode=True)
+    )
+    temporary = tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=target.parent, delete=False, suffix=".tmp"
+    )
+    try:
+        with temporary:  # a full disk can fail at write or at close
+            temporary.write(text)
+        os.replace(temporary.name, target)
+    except OSError:
+        # No stray .tmp file left in .claude/ (missing_ok: Python 3.8+)
+        Path(temporary.name).unlink(missing_ok=True)
+        raise
+
+
+def record_coverage(context, texts, today=None):
+    """Record the given files as read in full today. Returns the problem
+    lines; on any problem nothing is written, so a typo in one path cannot
+    leave a half-recorded audit. Entries of files that no longer exist are
+    dropped; every other entry is kept."""
+    always, to_pack = audit_scope(context)
+    in_scope = set(always + to_pack)
+    paths = [given_path(context, text) for text in texts]
+    problems = [
+        f"not in the audit scope: {text}"
+        for text, path in zip(texts, paths)
+        if path not in in_scope
+    ]
+    if problems:
+        return problems
+
+    record = {
+        shown: entry
+        for shown, entry in load_coverage(context).items()
+        if given_path(context, shown).exists()
+    }
+    date = (today or datetime.date.today()).isoformat()
+    for path, blob in content_hashes(paths).items():
+        record[context.shown(path)] = {"hash": blob, "date": date}
+    write_coverage(context, record)
+    return []
+
+
+def changed_count(context):
+    """How many in-scope files changed since their last full read."""
+    always, to_pack = audit_scope(context)
+    return len(changed_files(context, always + to_pack, load_coverage(context)))
+
+
+def name_pattern(context, path):
+    """(label, regex) of how other files name `path`: its file name; a skill
+    also by its name in backticks or as skills/<name>/ (every skill file is
+    SKILL.md), an agent also by its name in backticks."""
+    names = [re.escape(path.name)]
+    if path.name == "SKILL.md":
+        skill = re.escape(path.parent.name)
+        names = [f"`{skill}`", f"skills/{skill}/"]
+    elif path.parent == context.claude_dir / "agents":
+        names.append(f"`{re.escape(path.stem)}`")
+    pattern = "|".join(f"{NAME_BEFORE}{name}{NAME_AFTER}" for name in names)
+    return context.shown(path), re.compile(pattern)
+
+
+def named_in_unchanged(context, changed, unchanged):
+    """`path:line: changed file` for every line of an unchanged file that
+    names a changed file. Each unchanged file is read once."""
+    patterns = [name_pattern(context, path) for path in changed]
+    lines = []
+    for path in unchanged:
+        for number, line in enumerate(read_text(path).splitlines(), start=1):
+            for label, pattern in patterns:
+                if pattern.search(line):
+                    lines.append(f"{context.shown(path)}:{number}: {label}")
+    return lines
+
+
+def plan_lines(context, mode, agents=None):
+    """The audit plan as printed lines. mode is "full" or "partial"; agents
+    repacks into exactly that many parts. Raises ValueError for an agent
+    count the files cannot fill."""
+    always, in_scope_to_pack = audit_scope(context)
+    in_scope = always + in_scope_to_pack
+    to_pack = in_scope_to_pack
+    changed = set()
+    if mode == "partial":
+        changed = set(changed_files(context, in_scope, load_coverage(context)))
+        if not changed:
+            return [NOTHING_TO_AUDIT]
+        to_pack = [path for path in in_scope_to_pack if path in changed]
+
+    always_bytes = sum(part.size for part in always_loaded_parts(context))
+    packed_bytes = file_bytes(to_pack)
+    proposed = max(1, math.ceil(tokens(packed_bytes) / READING_BUDGET_TOKENS))
+    if agents is None:
+        parts = pack_by_budget(to_pack) or [[]]
+    elif not 1 <= agents <= max(1, len(to_pack)):
+        raise ValueError(f"--agents {agents}: {len(to_pack)} files to pack")
+    else:
+        parts = split_evenly(to_pack, agents) if to_pack else [[]]
+
+    descriptions = len(description_sizes(context))
+    lines = [
+        f"Always loaded (every part reads it, not packed): {len(always)} files"
+        f" + {descriptions} skill and agent descriptions, ~{tokens(always_bytes):,}"
+        " tokens",
+        *[context.shown(path) for path in always],
+        f"To pack ({mode} audit): {len(to_pack)} files, {packed_bytes:,} B,"
+        f" ~{tokens(packed_bytes):,} tokens (tokens = bytes/{BYTES_PER_TOKEN},"
+        " an estimate)",
+        f"Proposed agents: {proposed}"
+        f" (one per {READING_BUDGET_TOKENS:,} tokens, rounded up)",
+    ]
+    if len(parts) != proposed:
+        lines.append(f"Parts below: {len(parts)}")
+    changed_always = [path for path in always if path in changed]
+    if changed_always:
+        lines.append("## Changed always-loaded files")
+        lines += [context.shown(path) for path in changed_always]
+    for number, part in enumerate(parts, start=1):
+        lines.append(
+            f"## Part {number}: ~{tokens(file_bytes(part)):,} tokens, {len(part)} files"
+        )
+        lines += [context.shown(path) for path in part]
+    if mode == "partial":
+        unchanged = [path for path in in_scope if path not in changed]
+        changed_in_order = [path for path in in_scope if path in changed]
+        lines.append(NAMED_IN_HEADING)
+        lines += named_in_unchanged(context, changed_in_order, unchanged)
+    return lines

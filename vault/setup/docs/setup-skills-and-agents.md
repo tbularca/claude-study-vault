@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 10
-last_edited: 2026-11-28
+revision: 11
+last_edited: 2026-12-02
 ---
 
 # How Claude works: skills and agents
@@ -18,12 +18,13 @@ A **skill** is a packaged procedure: a `SKILL.md` file with the steps for one ki
 | `wrapup` | wrap up, hand over, before `/clear` | saves what exists only in the conversation and writes `.claude/resume.md` |
 | `pickup` | pickup, resume, after `/clear` | loads the handover, checks it is current, waits for go |
 | `pending-log` | pending log, half-close | logs a finished session to `setup/logs/pending/` without committing |
-| `close-session` | close, end the session | runs every check, writes the log, commits both repos |
+| `close-session` | close, end the session | runs every check, writes the log, commits and pushes the export repos, commits the vault and `~/.claude`, reports a repo table and a vault table |
 | `ticket-list` | tickets, the queue | shows or changes the ticket queue |
 | `backup` | backup, did the backup run | status of the local and NFS backups, or a run now |
 | `rule-change` | change, replace or remove an existing rule | finds every file and script that restates or enforces the rule, updates them in order, runs the gates, writes the change log |
-| `setup-export` | export the setup, the system file | builds the generic setup for another vault through `setup_export.py`, cleaned of everything personal, as one Markdown file or as a folder tree in `<repos>/claude-study-vault` to publish as a repository; reads the draft before writing it |
+| `setup-export` | export the setup, the system file | builds the generic setup for another vault through `setup_export.py`, cleaned of everything personal, as one Markdown file or as a folder tree in `<repos>/claude-study-vault`, which `--commit` pushes to GitHub after the anonymity check; reads the draft before writing it |
 | `drift-report` | drift, do the project docs still match the code | runs `project_drift.py` on `projects/<name>/` against its repo, then reads only the files that changed; reports the differences and edits nothing |
+| `config-audit` | audit the config, full audit, partial audit | measures the setup with `config_audit.py --plan`, asks the owner how many `config-reviewer` agents, gives each a part to read in full, merges their reports with one verdict per finding and records which files were read; a partial audit reads only files changed since their last full read |
 | `grill` | grill, grill me, or when a setup or project design starts | interviews the owner in numbered rounds, each question with a recommended answer, its door and its blast radius; "yes" accepts; records every round in a memory file and builds nothing until the owner says go |
 | `wait-what` | wait what, I don't get it, nu am inteles | re-pitches the last reply: a little context first, then the same point in simpler words, with no new content |
 | `retro` | only typed as `/retro` (Claude cannot start it) | reads a session's record and proposes fixes to the setup where Claude struggled, most severe first, each with door and blast radius; edits nothing until the owner picks |
@@ -46,7 +47,7 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 |---|---|---|---|
 | `code-developer` | yes | writes and fixes code in the owner's repos and new or multi-file programs, in the code style the brief names; small code in notes stays in the main session | `code/conduct.md` (its Code styles table), the checklist for the language and the style's files |
 | `code-reviewer` | no | reviews code or a diff for bugs, security and best practice | same as above |
-| `config-reviewer` | no | audits the whole Claude setup with `config_audit.py`, each finding with a fix; besides contradictions, duplicates and stale facts it reports checks nothing runs, one concept under two names, rules whose reason is gone, one meaning in two files and files doing several jobs; with a commit in its brief it reviews only that change, on two separate axes: the setup standards of `setup_changes.md` and the ticket that asked for it | `config/writing-for-agents.md` (also read by the `rule-change` and `retro` skills) |
+| `config-reviewer` | no | audits its part of the Claude setup (from the `config-audit` skill) with `config_audit.py`, reads every file of it in full and lists them, each finding with a fix; besides contradictions, duplicates and stale facts it reports checks nothing runs, one concept under two names, rules whose reason is gone, one meaning in two files, files doing several jobs and loops between files; with a commit in its brief it reviews only that change, on two separate axes: the setup standards of `setup_changes.md` and the ticket that asked for it | `config/writing-for-agents.md` (also read by the `rule-change` and `retro` skills) |
 | `essay-builder` | yes | writes an essay from the sources the owner names, with its skeleton and explanations | `essay-writing.md`, `source-extraction.md` |
 | `essay-reviewer` | no | tears an essay apart, each problem with a fix | same as above |
 | `latex-builder` | yes | typesets a LaTeX document in `latex/<name>/` and builds the PDF | `latex/` styles, `source-extraction.md` |
@@ -87,6 +88,8 @@ Claude gives every finding one verdict and shows the verdicts to the owner with 
 Three limits keep the verdicts honest. A gap that a fresh reader could not follow is never contested, since the text is what lacks the context. Context is added only when a human reader needs it, never just to satisfy a reviewer. And a severity is never changed; a finding rated too high is contested instead. A reviewer that times out, fails or returns nothing is run once more and then reported as "not run", never as a review with zero findings.
 
 ## References
+
+Files read on 2026-12-02 (audit modes): `.claude/agents/config-reviewer.md`, `.claude/skills/config-audit/SKILL.md`, `.claude/memory/config-audit-modes.md`.
 
 Files read on 2026-11-25 (audit fixes): `.claude/agents/config-reviewer.md` (Change review), `.claude/rules/setup_docs.md` (change log style), `.claude/skills/retro/SKILL.md`, `.claude/skills/close-session/SKILL.md` (setup changes step).
 

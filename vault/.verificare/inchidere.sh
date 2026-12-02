@@ -35,8 +35,10 @@ python3 .verificare/setup_changes.py --check | grep -v " 0 problems$"
 # The setup bundle for other vaults must stay buildable: every skill, agent
 # and rule classified, no personal word left, no cleaning rule gone dead.
 $VERIFY_PYTHON .export/setup_export.py --check | grep -v ": 0 problems, "
-# The code our three Obsidian plugins share must stay identical in every copy.
+# The code our Obsidian plugins share must stay identical in every copy.
 python3 .verificare/plugin_shared_check.py | grep -v "^0 problem(s) in "
+# The anonymity check before every push must still catch its planted leaks.
+$VERIFY_PYTHON .verificare/push_check_selftest.py | grep -v " 0 problems$"
 
 # Backups run only by hand: warn when a destination falls behind.
 echo "## 1. Backup"
@@ -60,6 +62,7 @@ echo "## 2. Harta setup Claude"
 python3 .figuri/gen_setup_map.py | grep -v '^ok '
 python3 .figuri/gen_setup_flow.py | grep -v '^ok '
 python3 .figuri/gen_setup_guide.py | grep -v '^ok '
+$VERIFY_PYTHON .verificare/setup_readme.py | grep -v '^ok '
 
 # Every generator redrawn in a temporary copy: a generator edit must not
 # change committed figures without anyone noticing.

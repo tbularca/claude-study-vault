@@ -50,4 +50,4 @@ An agent that writes or reviews material of a subject reads the glossaries of it
 
 ## Checks
 
-`glossary_check.py` holds the logic (`verificare.md`). `note_check.py`: the tag, the frontmatter (`language:`, `folders:` naming existing folders, no `moc:`), the format, a glossary file left outside `setup/glossaries/` under its old name, and a warning (never counted) for a word a governing glossary rejects. `config_check.py` gate: the setup glossary's form, its rejected words in config, scripts and `setup/` docs (not the change log or decision files), misplaced glossaries, and the map's list against the disk.
+`glossary_check.py` holds the logic (`verificare.md`). `note_check.py`: the tag, the frontmatter (`language:`, `folders:` naming existing folders, no `moc:`), the format, a glossary file left outside `setup/glossaries/` under its old name, and a warning (never counted) for a word a governing glossary rejects. `config_check.py` gate: the setup glossary's form, its rejected words in config, scripts and `setup/` docs (not the change log, decision files or ticket views), misplaced glossaries, and the map's list against the disk.

@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 44
+revision: 45
 last_edited: 2026-12-02
 ---
 
@@ -53,7 +53,7 @@ Which ending to use depends on whether the owner will continue soon and whether 
 2. run `bash .verificare/inchidere.sh` and fix only what it prints (config problems are reported to the owner instead, since config edits need his OK);
 3. merge the pending entries into the day's logs, oldest first, then append this session's entry; any changed file that no entry claims is listed under "Open / next";
 4. read the log back, run the two exports, which commit the export repos (the plugin repos and `claude-study-vault`, listed in the vault `CLAUDE.md`) when they changed and push them to GitHub after an anonymity check (a failed push is reported, not a reason to stop), then commit the vault and, if it changed, `~/.claude`, all with the message `Session YYYY-MM-DD N: <topic>`;
-5. report in two tables: every repository on its own row (commit, push state, uncommitted files), then the vault's state (log, pending entries, checks, change log, MOCs, tickets, open items).
+5. report in two tables: every repository on its own row (commit, push state, uncommitted files), then the vault's state (log with the merged pending entries, checks, change log, tickets, and how many setup files changed since an audit last read them).
 
 ## What carries over
 

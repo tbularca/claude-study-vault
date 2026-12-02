@@ -52,6 +52,7 @@ vault/.claude/rules/verificare.md
 vault/.claude/settings.json
 vault/.claude/skills/book-notes/SKILL.md
 vault/.claude/skills/close-session/SKILL.md
+vault/.claude/skills/config-audit/SKILL.md
 vault/.claude/skills/drift-report/SKILL.md
 vault/.claude/skills/grill/SKILL.md
 vault/.claude/skills/pending-log/SKILL.md

@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 3
+revision: 4
 last_edited: 2026-12-02
 ---
 
@@ -52,7 +52,7 @@ The ticket queue, `.claude/tickets.yaml`, holds deferred Claude work: setup and 
 
 ## References
 
-Files read on 2026-11-27: `.verificare/tickets.py` (its docstring and the board section), `.obsidian/plugins/interface-tweaks/main.js` (the ticket board tweaks).
+Files read on 2026-11-27: `.verificare/tickets.py` (its docstring and the board section). Files read on 2026-12-02: `.obsidian/plugins/obsidian-setup-tweaks/main.js` (its header: the ticket board button and lock).
 
 Files read on 2026-11-14: `.verificare/config_lib.py` (the budget section), `.verificare/config_check.py`, `.claude/budget.tsv`, and the size-budget rule of `~/.claude/CLAUDE.md`.
 
