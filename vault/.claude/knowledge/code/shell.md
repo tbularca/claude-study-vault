@@ -11,11 +11,10 @@ shfmt -i 4 -ci -bn -sr -d script.sh   # layout diff per code.md; -w to apply
 bash -n script.sh        # syntax only (dash -n for /bin/sh scripts)
 ```
 
-Then run it on a copy of its input in `<scratch>/<task>/`, twice, and once with a failing step. Not installed here: `shellcheck` (review against the ShellCheck wiki by hand).
+Then run it on a copy of its input in `<scratchpad>/<task>/`, twice, and once with a failing step. Not installed here: `shellcheck` (review against the ShellCheck wiki by hand).
 
 ## Style (upstream shell-style)
 
-- One instruction per line: never splice statements together with `;`.
 - In `case`, each pattern and each instruction on its own line; never compact a clause to one line.
 - One empty line after a closing `}` before the next statement or comment.
 - Every file ends with a newline.

@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 11
+revision: 12
 last_edited: 2026-12-02
 ---
 
@@ -54,7 +54,7 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 | `network-designer` | yes | builds a Packet Tracer design: YAML spec, generated configs, topology figure | `network/conduct.md` |
 | `network-reviewer` | no | checks a design against its spec, the checklist and the Certification notes | `network/conduct.md` |
 | `note-reviewer` | no | reads a note without its source, restates it in its own words, and reports where a reader who has only the note gets lost | none (reads `~/.claude/rules/writing.md`) |
-| `presentation-builder` | yes | turns sources into slides, speaker notes, timing and Q&A prep | `public-speaking.md`, `source-extraction.md` |
+| `presentation-builder` | yes | turns sources into slides, speaker notes, timing and Q&A prep; every presentation change beyond a one-line fix goes through it | `public-speaking.md`, `source-extraction.md` |
 | `presentation-reviewer` | no | criticizes a presentation, each problem with a fix | same as above |
 | `researcher` | only in `research/` | answers a question from web pages, each claim tied to a quote from a saved page | `source-extraction.md` |
 
@@ -88,6 +88,8 @@ Claude gives every finding one verdict and shows the verdicts to the owner with 
 Three limits keep the verdicts honest. A gap that a fresh reader could not follow is never contested, since the text is what lacks the context. Context is added only when a human reader needs it, never just to satisfy a reviewer. And a severity is never changed; a finding rated too high is contested instead. A reviewer that times out, fails or returns nothing is run once more and then reported as "not run", never as a review with zero findings.
 
 ## References
+
+Files read on 2026-12-02 (full audit fixes): `CLAUDE.md` (Vault structure), `.claude/agents/presentation-builder.md`, `.claude/agents/config-reviewer.md` (description).
 
 Files read on 2026-12-02 (audit modes): `.claude/agents/config-reviewer.md`, `.claude/skills/config-audit/SKILL.md`, `.claude/memory/config-audit-modes.md`.
 

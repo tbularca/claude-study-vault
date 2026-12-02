@@ -17,7 +17,7 @@ Read this file, then the checklist for every language in the files you touch, an
 | `.js` (Obsidian plugins, browser scripts) | `javascript.md` |
 | `.php`, `composer.json` | `php.md` |
 
-A `.h` belongs to the language of the files that include it. No checklist for a language: say so, apply this file alone, and propose a new checklist under "Practices worth adopting". To add a language: one file in `.claude/knowledge/code/` (same layout: Reference, Check, Rules, Known bad patterns) and one row here.
+A `.h` belongs to the language of the files that include it. No checklist for a language: say so, apply this file alone, and propose a new checklist under "Practices worth adopting". To add a language: one file in `.claude/knowledge/code/` (same layout: Reference, Check, Critical, Warnings, Suggestions, Known bad patterns) and one row here.
 
 ## Code styles
 
@@ -30,7 +30,7 @@ Every piece of code is written in one code style (term in `setup/glossaries/setu
 - **Choice:** the default comes from the table; a `Style: <name>` line in the brief overrides it. Code copied from a course source keeps the source's form, and C course code follows Context below.
 - **Review:** the reviewer judges the code against its style and reports a break of it as a finding.
 - **Who writes it**: `code-developer` takes project repos (`<repos>/`) and new or multi-file programs. Code blocks in notes, `_rezolvat` solutions, `.verificare/` check files and one-line fixes stay in the main session. Every spawn is asked first (subagent rule).
-- **Updates:** a style learns from the owner's code. When he modifies code written in a style or gives code of his, the main session proposes the rule it changes in that style's files and asks before writing it; an agent proposes it under Practices worth adopting.
+- **Updates:** as the vault CLAUDE.md says (Code styles learn from my code); an agent proposes it under Practices worth adopting.
 
 ## Boundaries
 

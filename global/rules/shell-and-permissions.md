@@ -13,7 +13,7 @@
 ## Shell commands
 
 - **Literal paths** (absolute, or relative to the working directory) are the default: no shell variables, `$(...)` or `cd dir;` prefixes. Staying inside the working and extra directories is a rule, not a setting: `blockReadsOutsideWorkingDirectories` and `blockWritesOutsideWorkingDirectories` stay `false`. Lifting either block takes effect only after a restart; turning one on applies at once. Never propose a hook that blocks shell variables: one broke skills.
-- No heredocs for files and no inline Python (`python - <<EOF`): in auto mode they prompt, simple commands don't.
+- No heredocs for files and no inline Python (`python - <<EOF`): they prompt where simple commands don't.
 - Independent read-only commands go in parallel in the same turn, not chained with `;`/`&&`.
 - **Allow rules in `settings.json`:** never put `*` before the subcommand (`Bash(git -C * log)`). `*` matches spaces, so it also matches injected global options like `-c core.pager=<cmd>` that run arbitrary commands without a prompt. `*` only after the subcommand, with the literal path: `Bash(git -C <repos>/<name> log *)`.
 

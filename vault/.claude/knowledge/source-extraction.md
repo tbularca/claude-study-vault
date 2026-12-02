@@ -4,17 +4,17 @@ Shared by `essay-builder`, `essay-reviewer`, `presentation-builder`, `presentati
 
 ## Where to work
 
-Scratch files go in the session scratchpad (a subfolder per task), never inside the vault: Read is blocked elsewhere in `/tmp`. Read and search the extracted text with the Read and Grep tools, not `sed`, `awk` or `cat` in Bash (those trigger permission prompts).
+Scratch files go in the session scratchpad (a subfolder per task), never inside the vault. Read and search the extracted text with the Read and Grep tools, not `sed`, `awk` or `cat` in Bash.
 
 ## Cheapest reliable text, by format
 
 | Format | How |
 |--------|-----|
-| PDF or EPUB in a vault `materiale/` folder | Read `.surse/<same path>.txt` (PDF pages split by form feed; EPUB chapters start with `== <title>`, cite by chapter). If it is missing or older than the source: `bash .surse/extrage_txt.sh`. |
+| PDF, EPUB or DOCX in a vault `materiale/` folder | Read `.surse/<same path>.txt` (PDF pages split by form feed; EPUB chapters start with `== <title>`, cite by chapter). If it is missing or older than the source: `bash .surse/extrage_txt.sh`. |
 | Other PDF | `pdftotext -layout <file> <tmp>/out.txt`; page N = text after the (N-1)th form feed. |
 | Scanned PDF (no text layer) | `pdftoppm -png -r 120 -f N -l N <file> <tmp>/p`, then Read the PNG. Only the pages you need. |
 | Other EPUB | `python3 -I .surse/epub_txt.py <file> > <tmp>/out.txt` (chapters in spine order; exits 2 on DRM). |
-| DOCX | `unzip -p <file> word/document.xml`, then strip tags (paragraph = `</w:p>`). |
+| Other DOCX | `unzip -p <file> word/document.xml`, then strip tags (paragraph = `</w:p>`). |
 | PPTX | `unzip -l` to list, `unzip -p <file> ppt/slides/slideN.xml`, strip tags. |
 | TXT / MD | Read directly. |
 

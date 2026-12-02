@@ -1,6 +1,6 @@
 ---
 name: config-audit
-description: Audit the whole Claude setup of this vault with config-reviewer agents - a full audit (every setup file) or a partial audit (only files changed since they were last read in full). Measures what there is to read, proposes how many agents, asks the owner the count, merges their reports with one verdict per finding and records what was read. Use when the owner asks to audit or review the config, the rules or the setup, says config audit, full audit or partial audit. For one change (a commit) brief config-reviewer directly with a Change review.
+description: Audit the Claude setup of this vault with config-reviewer agents - full (every setup file) or partial (files changed since their last full read); asks the owner the agent count first. Use when the owner asks to audit or review the config, the rules or the setup, or says config audit, full audit or partial audit. For one change (a commit), brief config-reviewer directly.
 ---
 
 # Config audit (full or partial)
@@ -11,7 +11,7 @@ Arguments: $ARGUMENTS (`full` or `partial`; none = `partial`, which reads everyt
 
 ## 1. Plan
 
-Run `~/.local/share/vault-verify/bin/python .verificare/config_audit.py --plan <mode>`. It prints the always-loaded baseline every part reads, the total to read, the proposed agent count (one per 30k tokens) and the files of each part. `nothing to audit`: tell the owner and stop here.
+Run `~/.local/share/vault-verify/bin/python .verificare/config_audit.py --plan <mode>`. It prints the always-loaded baseline every part reads, the total to read, the proposed agent count and the files of each part. `nothing to audit`: tell the owner and stop here.
 
 ## 2. Ask the count
 
@@ -19,7 +19,7 @@ Show the owner the mode, the total, the proposed count and one line per part (to
 
 ## 3. Run the parts in batches
 
-A batch is as many parts as the owner's count. When the owner says at the start that the audit is staged (it may run out of tokens and finish in a later session), he also gives the batch size, often smaller than the count. Start one `config-reviewer` per part of the batch, in parallel. Each brief holds the mode, "you are part K of N", the part's file list exactly as printed, and in a partial audit the `## Named in unchanged files` lines of that part's files. A part that times out, errors or returns no report is run once more; after that it is "not run" (`~/.claude/rules/verification.md`).
+A batch is as many parts as the owner's count. When the owner says at the start that the audit is staged (it may run out of tokens and finish in a later session), he also gives the batch size, often smaller than the count. Start one `config-reviewer` per part of the batch, in parallel. Each brief holds the mode, "you are part K of N", the part's file list exactly as printed, and in a partial audit the `## Named in unchanged files` lines of that part's files. A part that fails is handled as `~/.claude/rules/verification.md` says (a reviewer that failed).
 
 ## 4. Save each batch before the next
 
@@ -27,7 +27,7 @@ Nothing of a finished part may live only in the conversation, so that a session 
 
 1. For each report, compare its `Read in full:` list with the part's file list: a part file missing from it is "not read".
 2. Run `config_audit.py --record <every Read in full file of the batch>`, before any fix, so the files the fixes change count as changed at the next partial audit. A part that did not run records nothing.
-3. A report is a claim: check every finding against the file and give it a verdict (`~/.claude/rules/verification.md`: Fix, Contest, Escalate or Decline). Append the findings with their verdicts, under the part's number, to the memory `reviews-YYYY-MM-DD.md`, and give the audit's ticket that `--ref`.
+3. A report is a claim: check every finding against the file and give it a verdict (`~/.claude/rules/verification.md`: Fix, Contest, Escalate or Decline). Append the findings with their verdicts, under the part's number, to the memory the audit's ticket names as `--ref`; the first batch creates `.claude/memory/reviews-YYYY-MM-DD.md` with the audit's start date and sets it as that ref.
 4. Write on the ticket which parts are done (`tickets.py set ID notes`).
 
 **Resume** in a later session: run `/config-audit partial`. It reads only the files no finished part recorded, plus anything changed since; the findings saved so far stay in the memory for the merge.

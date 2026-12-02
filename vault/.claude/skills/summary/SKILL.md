@@ -30,7 +30,7 @@ State the file name, the folder and the planned figures in one line and continue
 
 - Format: `course_pdf_transcriptions.md` (common part, the course's section, `_rezolvat` files); open the course's example file it names.
 - Every value, formula and program output comes from the source or from running it, never from memory. What can't be located in a source is cut; a `> [!warning] Unverified` callout (naming what would settle it) as `~/.claude/rules/verification.md` allows.
-- Glossary: read the glossaries whose `folders:` hold the course folder (`setup/glossaries/glossary_map.md`) and use their terms. A term this file defines that passes the filter of `.claude/rules/glossary.md` (What goes in) gets an entry in that glossary, linked to the section that defines it; the first term creates the glossary (`.claude/rules/glossary.md`).
+- Glossary: read the glossaries whose `folders:` hold the course folder (`setup/glossaries/glossary_map.md`) and use their terms. Add the terms this file defines as `.claude/rules/glossary.md` (What goes in, Where they live) says.
 
 ## 4. Figures
 

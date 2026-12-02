@@ -1,6 +1,6 @@
 # License of mattpocock/skills
 
-Skills and knowledge files adapted from https://github.com/mattpocock/skills name this file in their header. The MIT license asks that its text travel with every copy; it is reproduced below unchanged, as fetched from the repo's `LICENSE` on 2026-11-25.
+Every setup file that adapts https://github.com/mattpocock/skills names this file. The MIT license asks that its text travel with every copy; it is reproduced below unchanged, as fetched from the repo's `LICENSE` on 2026-11-25.
 
 ```text
 MIT License

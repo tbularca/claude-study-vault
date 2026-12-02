@@ -13,8 +13,8 @@ reports where a rejected word is still used:
 
 - the setup glossary (setup/glossaries/setup.md, no `folders:`) governs
   Claude's setup: the config files, the vault scripts and the docs in setup/.
-  A hit there is a problem and fails the session close (config_check.py runs
-  it as a gate check);
+  A hit there is a gate problem (config_check.py runs it as a gate check):
+  reported at the session close and listed under Open / next;
 - every other glossary governs the notes under its folders; a note under the
   folders of two glossaries (Y1H1_computing) is checked against both. A hit
   there is only a warning (note_check.py prints it, uncounted).

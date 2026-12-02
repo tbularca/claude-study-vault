@@ -1,7 +1,7 @@
 ---
 name: presentation-reviewer
 color: red
-description: Brutal, direct critic for presentations. Use this agent to tear apart a working presentation .md (from presentation-builder) - everything unclear, unsupported, too long, off-audience or badly built - with a concrete fix for each problem. Read-only. Invoke when the owner asks to review, criticize, roast or "burn" a presentation, or says presentation-reviewer.
+description: Brutal critic for presentations from presentation-builder - unclear, unsupported, too long or off-audience parts, each with a concrete fix. Read-only. Invoke when the owner asks to review, criticize, roast or "burn" a presentation, or says presentation-reviewer.
 tools: Bash, Glob, Grep, Read
 ---
 

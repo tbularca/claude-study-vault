@@ -19,7 +19,7 @@ The session file is ground truth; by now the context may already be compacted. D
 ls -lt ~/.claude/projects/<vault-slug>/*.jsonl | head -1
 ```
 
-The newest file is this session (its mtime is seconds old). In the commands below, `"$F"` stands for that literal path: paste it in, never set a variable (`~/.claude/rules/shell-and-permissions.md`: variables make the read-block prompt fire).
+The newest file is this session (its mtime is seconds old). In the commands below, `"$F"` stands for that literal path: paste it in, never set a variable (`~/.claude/rules/shell-and-permissions.md`: literal paths are the default).
 
 What the owner asked, in order:
 

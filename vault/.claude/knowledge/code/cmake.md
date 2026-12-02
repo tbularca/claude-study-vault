@@ -7,9 +7,9 @@ The CMake docs, available offline: `cmake --help-command <name>`, `cmake --help-
 ## Check
 
 ```bash
-cmake -S <dir with the CMakeLists.txt> -B <scratch>/<task>/build
-cmake --build <scratch>/<task>/build
-ctest --test-dir <scratch>/<task>/build --output-on-failure
+cmake -S <dir with the CMakeLists.txt> -B <scratchpad>/<task>/build
+cmake --build <scratchpad>/<task>/build
+ctest --test-dir <scratchpad>/<task>/build --output-on-failure
 ```
 
 Configure from the directory the project docs name: in <project> each sample is its own CMake project and the root `CMakeLists.txt` does not configure (missing `tests/gcov`, tested). On a failure: `cmake --build <build> --verbose` shows the exact compile and link lines; `<build>/CMakeFiles/<target>.dir/flags.make` and `link.txt` show which flags reached which step. Read deprecation warnings from configure, don't skip them.

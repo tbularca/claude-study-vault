@@ -3,12 +3,12 @@
 The queue lives in .claude/tickets.yaml (tracked by git). This script is the
 only writer: it takes a lock, so two parallel sessions can't claim the same
 ticket or overwrite each other's changes. Reading the YAML by hand is fine;
-editing it by hand is fine too while no session is writing.
+it is changed only through this script.
 
 Usage (run with the vault venv, it has PyYAML):
     ~/.local/share/vault-verify/bin/python .verificare/tickets.py list
     tickets.py add "Rewrite gen_net.py" --priority high --deadline 2026-11-20 \
-        --ref .claude/memory/script-rewrite-progress.md --notes "wave 3"
+        --ref .claude/memory/git-object-gap.md --notes "wave 3"
     tickets.py claim 4 --owner "session 2026-11-11 transcription"
     tickets.py done 4              # clears the working notes; --notes "..."
                                    # leaves a closing remark instead
@@ -39,7 +39,7 @@ the claim), blocked_reason, ref (a file with the details, usually a memory),
 notes, added, closed.
 
 Every command that changes the queue also rewrites three read-only views in
-setup/. ticket-queue.md is a board for the Obsidian Kanban plugin with the
+setup/tickets/. ticket-queue.md is a board for the Obsidian Kanban plugin with the
 open work in one lane per priority: short cards (title, deadline, claim or
 block line, ref) that link to the ticket in ticket-details.md, a note with
 every open ticket in full. Priority tags use the terminal's colours, a
@@ -791,7 +791,7 @@ def cmd_show(args):
 
 
 def cmd_board(args):
-    """Rewrite the board by hand, e.g. after editing tickets.yaml directly.
+    """Rewrite the board on request, e.g. after a view was deleted or damaged.
     Every other write already rewrites it; this needs no lock, since it
     only reads the queue."""
     write_board(load_queue())
@@ -993,7 +993,7 @@ def build_parser():
     p.add_argument("value", help="new value, or 'none' to clear")
     p.set_defaults(func=cmd_set)
 
-    p = sub.add_parser("prune", help="delete old done tickets")
+    p = sub.add_parser("prune", help="delete tickets closed more than --days ago")
     p.add_argument("--days", type=int, default=PRUNE_DAYS)
     p.set_defaults(func=cmd_prune)
 

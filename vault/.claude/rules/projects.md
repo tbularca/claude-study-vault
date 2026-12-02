@@ -33,7 +33,7 @@ Standard doc format for every project. The reference implementation is `projects
 ## Writing
 
 - Intro block: "In short" only, no "Why you need it".
-- **Walkthrough, code first**: top to bottom through the file, one `###` per block with its line range (`### address (lines 24-54)`), then a ```cpp block copied verbatim from the file (at most about 25 lines), then the explanation in short prose, bullets only for parallel items, a numbered list for a flow. The text names the code; `file:line` prefixes stay out of it (line numbers belong in the bugs table). Done when every block of the file sits right above its explanation.
+- **Walkthrough, code first**: top to bottom through the file, one `###` per block with its line range (`### address (lines 24-54)`), then a ```cpp block copied verbatim from the file (at most about 25 lines), then the explanation in short prose, bullets only for parallel items, a numbered list for a flow. The text names the code; `file:line` prefixes stay out of it (line numbers belong in the bugs table). Done when every block of the file sits right above its explanation. A quoted block with `main(` that cannot compile alone gets `<!-- fragment -->` right above it (`cpp_blocks.py`).
 - **Theory links**: each C++ concept, at its first mention in a note, links the `c_cpp/` heading that explains it (`[[templates#5. Class templates|class template]]`).
 - Prose first, reference after: explain the idea, then the details. Tables only to compare several items on the same attributes (message catalogue, known bugs, file lists).
 - Every identifier, type, file name, byte string or anything with `<`, `>`, `_` or `\` goes in backticks, captions included: a bare `handler<T>` is read by Obsidian as an HTML tag and breaks the line.

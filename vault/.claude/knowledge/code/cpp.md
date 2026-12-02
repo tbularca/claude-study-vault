@@ -8,10 +8,10 @@ C++ Core Guidelines (https://isocpp.github.io/CppCoreGuidelines/CppCoreGuideline
 
 ```bash
 # a project with CMake: configure and build out of tree
-cmake -S <repo> -B <scratch>/<task>/build -DCMAKE_CXX_FLAGS="-Wall -Wextra -g -fsanitize=address,undefined"
-cmake --build <scratch>/<task>/build
+cmake -S <repo> -B <scratchpad>/<task>/build -DCMAKE_CXX_FLAGS="-Wall -Wextra -g -fsanitize=address,undefined"
+cmake --build <scratchpad>/<task>/build
 # a single file (vault notes use C++20)
-g++ -std=c++20 -Wall -Wextra -g -fsanitize=address,undefined file.cpp -o <scratch>/<task>/prog
+g++ -std=c++20 -Wall -Wextra -g -fsanitize=address,undefined file.cpp -o <scratchpad>/<task>/prog
 ```
 
 Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (`CMAKE_CXX_STANDARD`) and formatter config (`uncrustify.cfg`, `.clang-format`). Not installed here: `clang-tidy`, `cppcheck`, `valgrind`.

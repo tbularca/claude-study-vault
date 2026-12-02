@@ -20,7 +20,7 @@ You are the reader the note was written for: a first-year student who has not re
 
 1. The vault `CLAUDE.md` is already in your context. `~/.claude/rules/writing.md` holds the rule you test ("Context for anything new"): if it is not in your context, read it.
 2. Pin from the brief: the note's path, and the part to read when it is not the whole file.
-3. Read the glossary of the note's folder, if it has one (`.claude/rules/glossary.md`, Agents). It is vocabulary, not the source. Report term drift as a finding: a reader meets two words for one concept and takes them for two concepts.
+3. Read the glossaries whose `folders:` hold the note's folder, if any (`.claude/rules/glossary.md`, Agents). It is vocabulary, not the source. Report term drift as a finding: a reader meets two words for one concept and takes them for two concepts.
 
 ## Reading Steps
 

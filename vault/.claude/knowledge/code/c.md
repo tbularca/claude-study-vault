@@ -7,8 +7,8 @@ cppreference C pages (https://en.cppreference.com/w/c) and the C standard. The C
 ## Check
 
 ```bash
-gcc -std=c11 -Wall -Wextra -g -fsanitize=address,undefined file.c -o <scratch>/<task>/prog
-<scratch>/<task>/prog < input.txt
+gcc -std=c11 -Wall -Wextra -g -fsanitize=address,undefined file.c -o <scratchpad>/<task>/prog
+<scratchpad>/<task>/prog < input.txt
 ```
 
 Use the project's or the course's standard when it differs (`-std=c99`). Sanitizers catch at run time what warnings miss (tested: an out-of-bounds read gives `AddressSanitizer: stack-buffer-overflow`), so run the edge cases, not just the happy path. Not installed here: `clang-tidy`, `cppcheck`, `valgrind`.

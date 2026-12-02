@@ -26,7 +26,7 @@ Tell the owner which notes get created or extended (names), the book range each 
 - Format, intro blocks, sections, tags, *Source* line and page/chapter citations exactly as the folder's rule file says.
 - Every fact from the book or from a source read in this session, under the fact-check policy the folder's rule file sets for that book (callouts, what is taken as is). Web sources go to `.surse/web/` before they are cited.
 - Measurable claims (values, formulas, percentages, subnet math) computed in `.verificare/<folder>/<note>.py`; commands that can run locally are run first (security). C/C++ programs get their ```text output block, checked by `cpp_blocks.py`.
-- Glossary: read the glossaries whose `folders:` hold the folder (`setup/glossaries/glossary_map.md`) and use their terms. A term a note defines that passes the filter of `.claude/rules/glossary.md` (What goes in) gets an entry in that glossary, linked to the section that defines it; the first term creates the glossary (`.claude/rules/glossary.md`).
+- Glossary: read the glossaries whose `folders:` hold the folder (`setup/glossaries/glossary_map.md`) and use their terms. Add the terms a note defines as `.claude/rules/glossary.md` (What goes in, Where they live) says.
 - No bibliography section and no APA citations: sources are named by links (vault `CLAUDE.md`, Sources). A source beyond the book is linked where it is used.
 
 ## 4. Figures

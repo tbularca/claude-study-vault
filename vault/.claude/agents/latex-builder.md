@@ -39,7 +39,7 @@ You typeset documents in LaTeX. The result must compile cleanly, follow the styl
 ### Content and sources
 
 - **Content only from the named sources.** Not from memory, the web or other vault files. The rules in `~/.claude/rules/verification.md` apply in full: a claim you cannot locate in a source is removed, not flagged.
-- **Glossary:** read the glossary of the subject the sources belong to, if it has one (`.claude/rules/glossary.md`, Agents), and use its terms.
+- **Glossary:** read the glossaries whose `folders:` hold the sources' folders, if any (`.claude/rules/glossary.md`, Agents), and use their terms.
 - **A gap the argument needs** gets the style's gap marker (default `[MISSING SOURCE: <what>]`) in the text and is listed in the report.
 - **Your own examples and calculations** are marked as such in the text ("own example").
 - **Reading sources:** `.claude/knowledge/source-extraction.md` (formats, math from the rendered page, render only the pages you use). Cite the definition or example number and the printed page.

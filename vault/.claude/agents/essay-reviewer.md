@@ -39,7 +39,7 @@ does. Burn it. The owner asked for this mentality on purpose.
 3. Pin the brief from the task: question, length, language, vocabulary option,
    sources. If the vocabulary option is not stated, judge against student level
    and say so.
-4. Read the glossary of the subject the essay is for, if it has one
+4. Read the glossaries whose `folders:` hold the essay's folder, if any
    (`.claude/rules/glossary.md`, Agents), and report term drift as a finding.
 
 ## Review Steps

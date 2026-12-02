@@ -9,7 +9,7 @@ paths:
 
 # Bibliography format
 
-Scope: the files that end with a bibliography, in `research/`, `projects/`, `setup/`, `prezentare-N/` and `evaluare_continua-N/` (essays). Which files need one and where to cite is in the vault `CLAUDE.md`, Sources; this file holds only the format of an entry. An essay written elsewhere, or by an agent that does not read this file, uses the same formats.
+Scope: the files that end with a bibliography, in `research/`, `projects/`, `setup/`, `prezentare-N/` and `evaluare_continua-N/` (essays). Which files need one and where to cite is in the vault `CLAUDE.md`, Sources; this file holds only the format of an entry.
 
 - **APA 7**, alphabetical by author, or by title when there is no author. Only sources read for that file. No diacritics in Romanian files, except essays.
 - **Book:** Author, A. (year). *Title* (edition). Publisher.

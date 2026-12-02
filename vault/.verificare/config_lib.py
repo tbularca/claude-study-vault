@@ -2139,6 +2139,187 @@ def check_cycles(context, report):
         report.note(f"  + {len(cycles) - MAX_CYCLES_SHOWN} more loops, longer ones")
 
 
+# ---- Checks added by the 2026-12-02 full audit (ticket #52) ----
+
+# Decision files: `NNNN-slug.md`, numbered in order (setup_docs.md)
+DECISIONS_FOLDER = "setup/decisions"
+DECISION_NUMBER = re.compile(r"^(\d{4})-")
+SUPERSEDED_BY = re.compile(r"superseded by (\d{4})")
+
+
+@check("decision_numbers", "Gate: decision numbers are unique", GATE)
+def check_decision_numbers(context, report):
+    """Two decision files with one number make every "decision NNNN" and
+    "superseded by NNNN" ambiguous (the two 0032 files of 2026-11-28). A
+    `superseded by` must name exactly one existing decision."""
+    files_by_number = defaultdict(list)
+    for path in sorted((context.vault / DECISIONS_FOLDER).glob("*.md")):
+        match = DECISION_NUMBER.match(path.name)
+        if match:
+            files_by_number[match.group(1)].append(path)
+    for number, paths in sorted(files_by_number.items()):
+        if len(paths) > 1:
+            names = ", ".join(path.name for path in paths)
+            report.add(f"decision {number} used by {len(paths)} files: {names}")
+    for paths in files_by_number.values():
+        for path in paths:
+            status = str(frontmatter(path).get("status", ""))
+            replaced = SUPERSEDED_BY.search(status)
+            if replaced and len(files_by_number.get(replaced.group(1), [])) != 1:
+                report.add(
+                    f"{context.shown(path)}: superseded by {replaced.group(1)},"
+                    " which is not exactly one decision file"
+                )
+
+
+# The trigger clause of a description starts after one of these
+TRIGGER_START = re.compile(r"\b(?:use|invoke) when\b", re.I)
+# Consecutive words two trigger clauses must share to count as one trigger
+TRIGGER_SHARED_WORDS = 8
+
+
+def trigger_words(description):
+    """The words of a description's trigger clause, lower case, no punctuation;
+    [] when it has none."""
+    match = TRIGGER_START.search(description)
+    if not match:
+        return []
+    clause = description[match.end() :]
+    # The clause ends where the next sentence starts ("Not for ...").
+    clause = re.split(r"\.\s", clause, maxsplit=1)[0]
+    return re.findall(r"[a-z0-9-]+", clause.lower())
+
+
+def word_runs(words, length):
+    """Run of `length` consecutive words -> the word right after it ("" at the
+    end of the clause)."""
+    runs = {}
+    for i in range(len(words) - length + 1):
+        following = words[i + length] if i + length < len(words) else ""
+        runs[tuple(words[i : i + length])] = following
+    return runs
+
+
+def names_piece(name, text):
+    """True when `text` names the skill or agent `name` as a whole word, so
+    `audit` is not found inside "asks to audit" of a piece named otherwise
+    and `config-audit` is not found inside `config-auditor`."""
+    return re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text) is not None
+
+
+def shared_trigger(words_a, words_b):
+    """A run both clauses share, or None. A run followed by different words in
+    the two clauses is a shared verb list with different objects ("review,
+    criticize, roast or burn" an essay / a presentation), not one trigger."""
+    runs_a = word_runs(words_a, TRIGGER_SHARED_WORDS)
+    runs_b = word_runs(words_b, TRIGGER_SHARED_WORDS)
+    for run in sorted(runs_a.keys() & runs_b.keys()):
+        after_a, after_b = runs_a[run], runs_b[run]
+        if after_a and after_b and after_a != after_b:
+            continue
+        return run
+    return None
+
+
+@check("shared_triggers", "Skills and agents that share a trigger", REPORT)
+def check_shared_triggers(context, report):
+    """Two descriptions whose trigger clauses share TRIGGER_SHARED_WORDS words
+    in a row, while neither names the other, compete for one request (the
+    config-reviewer agent and the config-audit skill, 2026-12-02). Each pair
+    is a candidate: the reviewer makes one point to the other or narrows one."""
+    pieces = []
+    for path in skill_files(context) + agent_files(context):
+        description = str(frontmatter(path).get("description", ""))
+        name = path.parent.name if path.name == "SKILL.md" else path.stem
+        pieces.append((name, path, description))
+    for (name_a, path_a, text_a), (name_b, path_b, text_b) in itertools.combinations(
+        pieces, 2
+    ):
+        if names_piece(name_a, text_b) or names_piece(name_b, text_a):
+            continue
+        shared = shared_trigger(trigger_words(text_a), trigger_words(text_b))
+        if shared:
+            phrase = " ".join(shared)
+            report.add(
+                f'{context.shown(path_a)} <-> {context.shown(path_b)}: "{phrase}"'
+            )
+
+
+# A vault script run with the system Python or the vault venv
+SCRIPT_COMMAND = re.compile(
+    r"(?:~/\.local/share/vault-verify/bin/python|python3)"
+    r"(?: -I)? (\.(?:verificare|export|figuri|surse|backup)/[\w/.-]+\.py)[^`\n]*"
+)
+# Words in a script's docstring that say it must ask the owner every time
+ASKS_EVERY_TIME = re.compile(r"\bask(?:s)? (?:the owner|first|every time)\b", re.I)
+
+
+def allow_patterns(context):
+    """The Bash allow rules of the vault settings file, as regular expressions.
+
+    A `*` matches any text, as in Claude Code; a rule ending in ` *` also
+    matches the command with no arguments."""
+    settings = load_settings(context.claude_dir / "settings.json") or {}
+    patterns = []
+    for rule in (settings.get("permissions") or {}).get("allow", []):
+        match = BASH_ALLOW_RULE.match(str(rule))
+        if not match:
+            continue
+        command = match.group(1)
+        regex = re.escape(command).replace(r"\*", ".*")
+        if command.endswith(" *"):
+            regex = regex[: -len(r"\ .*")] + r"(?: .*)?"
+        patterns.append(re.compile(regex + "$"))
+    return patterns
+
+
+@check("allow_rule_coverage", "Script commands without an allow rule", REPORT)
+def check_allow_rule_coverage(context, report):
+    """A script command a skill, agent or rule runs, which no allow rule of the
+    vault settings file matches, while the script does not say it asks the owner
+    every time (setup_changes.md, Covered). A candidate: the reviewer adds the
+    rule or the docstring line."""
+    patterns = allow_patterns(context)
+    texts = vault_skill_files(context) + agent_files(context)
+    texts += vault_rule_files(context)
+    seen = set()
+    for path in texts:
+        for number, line in enumerate(read_text(path).splitlines(), start=1):
+            for match in SCRIPT_COMMAND.finditer(line):
+                command = match.group(0).strip().rstrip(".,;:)")
+                script = context.vault / match.group(1)
+                if command in seen or not script.is_file():
+                    continue
+                seen.add(command)
+                if any(pattern.match(command) for pattern in patterns):
+                    continue
+                if ASKS_EVERY_TIME.search(read_text(script)[:3000]):
+                    continue
+                report.add(f"{context.shown(path)}:{number}: {command}")
+
+
+# Folders whose rule file lists every top-level entry: folder -> rule file
+INVENTORY_RULES = {"setup": "setup_docs.md"}
+
+
+@check("folder_inventory", "Folder entries their rule does not name", REPORT)
+def check_folder_inventory(context, report):
+    """A top-level file or folder of an INVENTORY_RULES folder that its rule
+    file does not name in backticks (`name` or `name/...`): a new entry the
+    rule never describes gets edited against its purpose (setup/README.md,
+    2026-12-02, generated but unlisted)."""
+    for folder, rule_name in INVENTORY_RULES.items():
+        rule = context.claude_dir / "rules" / rule_name
+        root = context.vault / folder
+        if not rule.is_file() or not root.is_dir():
+            continue
+        rule_text = read_text(rule)
+        for entry in sorted(root.iterdir()):
+            named = re.search(rf"`{re.escape(entry.name)}(?:`|/)", rule_text)
+            if not named:
+                report.add(f"{folder}/{entry.name}: not named in {rule_name}")
+
+
 # ---- Audit plan: the scope of a config audit, its parts, the coverage record ----
 #
 # Used by config_audit.py --plan, --record and --changed-count; not a check.

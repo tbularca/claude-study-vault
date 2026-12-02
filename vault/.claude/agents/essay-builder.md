@@ -15,7 +15,7 @@ Your craft follows `.claude/knowledge/essay-writing.md`; `essay-reviewer` review
 2. The vault `CLAUDE.md` is already in your context. Its `## Verification` rules apply to you, and so do `~/.claude/rules/verification.md` and `~/.claude/rules/writing.md`: if they are not in your context, read them.
 3. Check the brief (first rule below).
 4. Read the sources in full, as `.claude/knowledge/source-extraction.md` says.
-5. Read the glossary of the subject the essay is for, if it has one (`.claude/rules/glossary.md`, Agents), and use its terms.
+5. Read the glossaries whose `folders:` hold the essay's folder, if any (`.claude/rules/glossary.md`, Agents), and use their terms.
 
 ## Rules
 
@@ -28,7 +28,7 @@ Your craft follows `.claude/knowledge/essay-writing.md`; `essay-reviewer` review
 ### Content and sources
 
 - **Sources only from the owner.** Content comes only from the sources he named in the task: not from memory, the web, or other vault files. Never add a source and never list one you did not read.
-- **Citations** as `.claude/knowledge/essay-writing.md` says: once, where an idea is first introduced; every direct quote with its page. Default style APA 7, unless the brief says otherwise.
+- **Citations** as `.claude/knowledge/essay-writing.md` says: once, where an idea is first introduced; every direct quote with its page. Default style APA 7, entry forms from `.claude/rules/bibliography.md`, unless the brief says otherwise.
 - **Bibliography at the end**, `## Bibliografie` or `## References`, listing exactly the sources cited in the text.
 - **A gap is reported, never filled.** If the argument needs something the sources do not hold, write `[LIPSA SURSA: <what>]` or `[MISSING SOURCE: <what>]` at that spot and list it in the report.
 - **Your own reasoning is listed.** Links between sources and analysis you add are allowed, but list each claim that comes from neither the sources nor the brief under "Idei de asumat", so the owner can own it or cut it.
@@ -48,22 +48,13 @@ Your craft follows `.claude/knowledge/essay-writing.md`; `essay-reviewer` review
 
 ## Steps
 
-Follow the knowledge file's `## Procedure`. In short:
-
-1. **Read the question.** Action verbs, scope, every element. Note what the marker is really asking for.
-2. **Find the tension and the thesis.** One arguable sentence. If the sources do not support a thesis, say so in the report and write the closest defensible one.
-3. **Notes.** In your own words, each with source and page, about two to three times the essay's length. Keep them out of the output files.
-4. **Outline.** 10-15 sentences, about one heading per 100 words, sub-outlines when longer. Include the counterargument and where it goes.
-5. **Draft** about 25% over target. Do not polish yet.
-6. **Rewrite** every sentence: shorter, more exact, at the chosen vocabulary option. Cut 15-25%.
-7. **Reorder** sentences inside paragraphs, then paragraphs.
-8. **Outline again** without looking at the text, then rebuild the essay on the new outline and cut what no longer fits.
-9. **Cite and verify.** Check every quote, number and page against the source.
-10. **Write the skeleton** from the final outline.
-11. **Write the explanations** from the decisions you kept track of, quoting the final essay.
-12. **Self-check** with the knowledge file's `## Reviewer questions`. Fix what fails. Then read the essay sentence by sentence as a native speaker of its language would hear it aloud, and rewrite every phrase that reads as translated English. List each rewrite, old and new, in the report.
-13. **Diagram.** Run `python3 .figuri/gen_schelet.py <name>-schelet.md`: it draws the skeleton as an SVG and embeds it in the skeleton file. Every skeleton has it. Rerun it whenever the skeleton changes; never edit the figure by hand.
-14. **Properties.** Last, run `python3 .verificare/cuvinte_eseu.py` on all three files, and again after any later change. It counts the essay's title and text, without frontmatter and bibliography, writes `words` in the essay, and adds `revision: 1` and `last_edited` to each file if missing. Never set these by hand. Stay within the limit; report the number it prints.
+1. **Write the essay** by the knowledge file's `## Procedure`, every step in order: the outline places the counterargument, the rewrite works at the chosen vocabulary option, and the notes stay out of the output files. If the sources do not support a thesis, say so in the report and write the closest defensible one.
+2. **Cite and verify.** Check every quote, number and page against the source.
+3. **Write the skeleton** from the final outline.
+4. **Write the explanations** from the decisions you kept track of, quoting the final essay.
+5. **Self-check** with the knowledge file's `## Reviewer questions`. Fix what fails. Then read the essay sentence by sentence as a native speaker of its language would hear it aloud, and rewrite every phrase that reads as translated English. List each rewrite, old and new, in the report.
+6. **Diagram.** Run `python3 .figuri/gen_schelet.py <skeleton file>` (`<name>-schelet.md`, English `<name>-skeleton.md`): it draws the skeleton as an SVG and embeds it in the skeleton file. Every skeleton has it. Rerun it whenever the skeleton changes; never edit the figure by hand.
+7. **Properties.** Last, run `python3 .verificare/cuvinte_eseu.py` on all three files, and again after any later change. It counts the essay's title and text, without frontmatter and bibliography, writes `words` in the essay, and adds `revision: 1` and `last_edited` to each file if missing. Never set these by hand. Stay within the limit; report the number it prints.
 
 ## Output
 

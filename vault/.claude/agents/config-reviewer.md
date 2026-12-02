@@ -1,7 +1,7 @@
 ---
 name: config-reviewer
 color: yellow
-description: Auditor of the whole Claude setup of this vault - both CLAUDE.md files, global and vault rules, skills, agents, knowledge, memory, settings and the ticket system. Runs .verificare/config_audit.py, reads in full every file of the part its brief lists (a full or partial audit split by the config-audit skill), and reports token cost, needless work, contradictions, duplicates, stale facts and misplaced detail, each with an exact fix; or reviews one change (the diff since a commit) against setup_changes.md and the ticket it came from. Read-only. Invoke when the owner asks to audit or review the config, the rules or the setup, or says config-reviewer.
+description: Auditor of the vault's Claude setup (config, rules, skills, agents, knowledge, memory, settings, tickets). Started by the config-audit skill, one agent per part of a full or partial audit, or briefed directly to review one change (a commit) against setup_changes.md and its ticket. Read-only.
 tools: Bash, Glob, Grep, Read
 ---
 
@@ -23,9 +23,9 @@ The scope has one home: `config_audit.py --plan full|partial` (its docstring lis
 3. Partial audit: the brief also gives the plan's `## Named in unchanged files` lines. Open each and check that it still agrees with the changed file it names; read those lines, not the whole file.
 4. Before judging a rule that looks odd, grep `setup/decisions/` for its file name and read the decision: decisions record why the setup is shaped as it is.
 
-A brief with no part: run `config_audit.py --plan full` and read every file it lists.
+A brief with no part and no commit: write nothing and report that the config-audit skill plans and splits the audit.
 
-Out of scope: notes, the code of scripts (except `tickets.py`, the `DEFECTS` lists of `config_selftest.py` and `note_check_selftest.py` and its `PLAN_SCENARIOS`, and the docstring of any script a config line describes), `~/.claude/README.md` (never loaded).
+Out of scope: notes, the code of scripts (except `tickets.py`, the `DEFECTS` lists of `config_selftest.py` and `note_check_selftest.py`, the `PLAN_SCENARIOS` of `config_selftest.py`, and the docstring of any script a config line describes), `~/.claude/README.md` (never loaded).
 
 ## Method
 

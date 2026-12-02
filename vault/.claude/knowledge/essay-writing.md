@@ -2,7 +2,7 @@
 
 Shared by `essay-builder` and `essay-reviewer`. Essays only: no licenta, dissertation or research-paper rules.
 
-Distilled from the four guides summarized in `misc/`. Source tags: [P] Peterson ([[peterson-essay-guide]]), [Pa] Payne ([[payne-essay-handout]]), [H] Harvard ([[harvard-essay-strategies]]), [F] Burcea et al., ASE ([[ghid-redactare-academica]]). [T] = set by the owner. Scope tags: no tag = both languages, [EN] = English essays only, [RO] = Romanian essays only.
+Distilled from the four guides summarized in `misc/`. Source tags: [P] Peterson ([[peterson-essay-guide]]), [Pa] Payne ([[payne-essay-handout]]), [H] Harvard ([[harvard-essay-strategies]]), [F] Burcea et al., ASE, the FAMP guide ([[ghid-redactare-academica]]). [T] = set by the owner. Scope tags: no tag = both languages, [EN] = English essays only, [RO] = Romanian essays only.
 
 ## Priority
 
@@ -19,7 +19,7 @@ Distilled from the four guides summarized in `misc/`. Source tags: [P] Peterson 
 ## Standing rules [T]
 
 - **Student level, in options a and b.** the owner must be able to have written it: no word or construction he would not use himself. Option c lifts this limit, not the duty to defend the text: the explanations gloss every word above student level.
-- **Romanian essays always with diacritics.** The vault's no-diacritics rule covers notes, not essays.
+- **Romanian essays with diacritics**, per the "Essays are not notes" bullet of the vault CLAUDE.md.
 - **Bibliography only from sources the owner names.** Never add a source of your own, and never cite one that was not read. If a claim needs a source he did not give, flag it in the reply; do not invent or substitute one.
 - **Cite an idea once, where it is first introduced**. An idea that is not the owner's is cited in the sentence that introduces it. Later sentences of the same paragraph that develop it carry no new citation. Cite again when a new idea from a source starts, the source changes, or a new paragraph returns to an idea already cited (APA: "If the paraphrase continues into a new paragraph, reintroduce the citation"). A direct quote always carries its own citation with the page (APA 7). Peterson's 5-10 sources per 1,000 words does not override this: a thin list gets a warning, not extra sources.
 - **Skeleton in parallel, always.** Every essay is delivered with its skeleton, so the owner can write it himself. See Skeleton.
