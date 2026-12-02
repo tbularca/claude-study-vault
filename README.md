@@ -14,7 +14,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Agents:** 12.
 - **Rules:** 21 (5 global, 16 vault folder rules).
 - **Scripts:** 16 (.verificare 16), 7,040 lines of code.
-- **Checks:** 34 config checks (16 of them gates), proven by 48 planted defects and 10 audit plan scenarios; `note_check.py` proven by 29 planted defects.
+- **Checks:** 34 config checks (16 of them gates).
 - **Hooks:** 3.
 
 ## Modes and key concepts
