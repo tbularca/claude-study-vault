@@ -87,6 +87,7 @@
       "Bash(~/.local/share/vault-verify/bin/python .verificare/setup_changes.py *)",
       "Bash(python3 .verificare/note_check_selftest.py)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/push_check_selftest.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/setup_export_selftest.py)",
       "Bash(~/.local/share/vault-verify/bin/python .export/setup_export.py --out *)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/research_check.py *)",
       "Bash(python3 .verificare/termeni_en.py *)",

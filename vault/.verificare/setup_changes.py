@@ -1,4 +1,4 @@
-"""List the changes to Claude (Claude's setup) since the last commit, or check
+"""List the changes to Claude's setup since the last commit, or check
 that the change log documents every one of them.
 
 "Claude" here means the files that steer how Claude works, in both git repos:

@@ -35,6 +35,8 @@ python3 .verificare/setup_changes.py --check | grep -v " 0 problems$"
 # The setup bundle for other vaults must stay buildable: every skill, agent
 # and rule classified, no personal word left, no cleaning rule gone dead.
 $VERIFY_PYTHON .export/setup_export.py --check | grep -v ": 0 problems, "
+# The build checks of the export must still catch their planted defects.
+$VERIFY_PYTHON .verificare/setup_export_selftest.py | grep -v " 0 problems$"
 # The code our Obsidian plugins share must stay identical in every copy.
 python3 .verificare/plugin_shared_check.py | grep -v "^0 problem(s) in "
 # The anonymity check before every push must still catch its planted leaks.
