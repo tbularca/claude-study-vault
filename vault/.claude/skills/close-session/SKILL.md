@@ -40,16 +40,16 @@ Other sessions half-closed with the `pending-log` skill leave entries in `setup/
 3. Include the verification result: files checked, N/N passed, fixes made.
 4. Read the log back to confirm it landed, and that `setup/logs/pending/` holds only `.gitkeep`.
 
-## 6. Export and commit the export repos
+## 6. Export, commit and push the export repos
 
-The export repos (vault `CLAUDE.md`, `.export/` line) are committed by their scripts, with this session's commit message (step 7). Both are silent when nothing changed:
+The export repos (vault `CLAUDE.md`, `.export/` line) are committed by their scripts, with this session's commit message (step 7), then pushed to GitHub after the anonymity check (the scripts' docstrings). Both are silent when nothing changed and nothing is left to push:
 
 ```
-python3 .export/plugin_export.py --default-message "Session YYYY-MM-DD N: <topic>"
+~/.local/share/vault-verify/bin/python .export/plugin_export.py --default-message "Session YYYY-MM-DD N: <topic>"
 ~/.local/share/vault-verify/bin/python .export/setup_export.py --tree --commit "Session YYYY-MM-DD N: <topic>"
 ```
 
-A printed problem stops the close: report it to the owner.
+A printed problem stops the close: report it to the owner. Except a line that starts with "push" (a failed anonymity check or a rejected push): the commits are made and stay local, so report it to the owner and go on with the close; the next run pushes them once the cause is fixed.
 
 ## 7. Commit the vault
 

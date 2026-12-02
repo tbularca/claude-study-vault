@@ -31,7 +31,7 @@ One line where its kind is listed:
 - a skill or an agent: the tables of `setup/docs/setup-skills-and-agents.md`; a check: `setup/docs/setup-checks-and-gates.md`;
 - a folder: the Vault map; a knowledge file: its "Shared by" line;
 - a new kind of setup file: the file lists of `setup_changes.py`, so the change log gate sees it;
-- a skill, agent, rule, knowledge file or Claude note: a part or `exclude` in `.export/setup_export.yaml`; a new personal name or place: its `forbidden` list.
+- a skill, agent, rule, knowledge file or Claude note: a part or `exclude` in `.export/setup_export.yaml`; a new personal name or place: its `forbidden_personal` list (the owner's identity, checked by both exports), or `forbidden` for words only the setup export must drop.
 
 ## Covered
 

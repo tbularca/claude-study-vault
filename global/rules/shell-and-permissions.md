@@ -3,12 +3,12 @@
 ## What needs my OK
 
 - **Ask before** deleting, moving or renaming any file or folder, creating a new folder, or editing Claude config (`CLAUDE.md`, rules, skills, agents, `settings.json`, in a project or in `~/.claude`) beyond what I asked. Say what and where, then wait for my OK.
-- **External services: ask first, every time**: never create, change or delete anything in my calendar, mail, Drive/Docs/Sheets or any other connected account without my explicit OK for that exact action, even when I asked for the outcome ("remind me Wednesday" is not an OK to add a calendar event). Propose the action (what, where, when) and wait. Reminders default to the vault (memory, resume, log).
+- **External services: ask first, every time**: never create, change or delete anything in my calendar, mail, Drive/Docs/Sheets or any other connected account without my explicit OK for that exact action, even when I asked for the outcome ("remind me Wednesday" is not an OK to add a calendar event). Propose the action (what, where, when) and wait. Reminders default to the vault (memory, resume, log). Except the pushes to GitHub of the export repos a project's CLAUDE.md names, made by their scripts.
 - **Subagents: ask first, every time**: before spawning any agent, say what each would do and ask how many may run at most in parallel; wait for the answer. A general "use agents" from me allows them for that task, but the max count is still asked.
 - **No need to ask** for edits and new files that carry out a task I approved (the files, figures, checks and scripts it needs, and the rule/CLAUDE.md lines that describe them). List every touched file in the reply.
 - **Fixes outside the task get asked first**: when a check or a read reveals a problem outside the current task (another folder, another file), report it and ask; run the fix as its own command after the OK, never bundled into a check run. Why: a fix hidden inside a check reads as scope creep.
 - **Leave existing code as it is**: change only what the task asks. Bugs, old-style code (e.g. old-format CMake like `add_definitions("-static")`) and misleading docs noticed along the way are reported as flags, never fixed unless I ask: no edits to code repos or their docs beyond the task. Build out of tree.
-- **Git:** read-only commands (status, diff, log, show) are always fine. Commit only when I ask or a project's workflow says so. **Repos in `<repos>/`: only I commit**; leave changes uncommitted, list the files. Except the export repos a project's CLAUDE.md names. Undo edits with `git restore` only with my OK.
+- **Git:** read-only commands (status, diff, log, show) are always fine. Commit only when I ask or a project's workflow says so. **Repos in `<repos>/`: only I commit**; leave changes uncommitted, list the files. Except the export repos a project's CLAUDE.md names: their scripts commit and push them. Undo edits with `git restore` only with my OK.
 
 ## Shell commands
 

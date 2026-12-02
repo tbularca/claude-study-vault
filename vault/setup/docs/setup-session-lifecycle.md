@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 42
+revision: 43
 last_edited: 2026-12-02
 ---
 
@@ -52,7 +52,7 @@ Which ending to use depends on whether the owner will continue soon and whether 
 1. update the MOC entries and check files of this session, settle its tickets, and document setup changes in `setup/changelog/`;
 2. run `bash .verificare/inchidere.sh` and fix only what it prints (config problems are reported to the owner instead, since config edits need his OK);
 3. merge the pending entries into the day's logs, oldest first, then append this session's entry; any changed file that no entry claims is listed under "Open / next";
-4. read the log back, run the two exports, which commit the export repos (the plugin repos and `claude-study-vault`, listed in the vault `CLAUDE.md`) when they changed, then commit the vault and, if it changed, `~/.claude`, all with the message `Session YYYY-MM-DD N: <topic>`.
+4. read the log back, run the two exports, which commit the export repos (the plugin repos and `claude-study-vault`, listed in the vault `CLAUDE.md`) when they changed and push them to GitHub after an anonymity check (a failed push is reported, not a reason to stop), then commit the vault and, if it changed, `~/.claude`, all with the message `Session YYYY-MM-DD N: <topic>`.
 
 ## What carries over
 
