@@ -71,7 +71,11 @@ Nothing printed: skip this step.
 
 ## 9. Confirm
 
-Say it is done, with the commit hash (and the hash of every other repo committed in steps 6 and 8). Don't suggest what to do next session.
+Say it is done, then two short tables, filled from commands run now, not from memory. Don't suggest what to do next session.
+
+**Repos**, one row per repository the close handles, never grouped: the vault, `~/.claude`, `<repos>/claude-study-vault` and each plugin repository of `plugin_export.py`, one row each. Columns: Repo, Commit (short hash and "new", or "no change"), Remote (`git -C <repo> status -sb`: "pushed", "N ahead, not pushed" with the reason from step 6, or "no remote"), Tree ("clean" or the count of uncommitted files).
+
+**Vault**, one row per item: the log file and the session number written (plus the merged pending entries), `setup/logs/pending/` (empty or not), `inchidere.sh` (passed, or what was fixed), change log entries added today, MOCs updated, tickets settled this session and the open count, and the Open / next items of the entry in a few words ("none" when empty). An item with nothing to say gets "none", not a dropped row.
 
 ## Log format
 
