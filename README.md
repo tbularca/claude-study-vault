@@ -53,6 +53,7 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 - **Loop**: Config files that point to each other for the same content, or skills and agents that hand work to each other, so the content lives nowhere or a run can bounce; `config-reviewer` reports it from the `cycles` candidates.
 - **Coverage record**: The list of setup files with the content each had when an audit last read it in full; a partial audit reads what differs from it.
 - **Check file**: The script that verifies the calculations of one note, at `.verificare/<folder>/<note>.py`.
+- **Glossary**: A file in `setup/glossaries/` that records one agreed word per concept, so notes, config, code and chat use the same word; it is read on demand before writing in its area, never always loaded.
 - **Term drift**: A reviewer's finding that a concept a glossary names is written under another word, or that a glossary word is used for another concept.
 - **Group glossary**: A glossary whose `folders:` frontmatter lists more than one folder, so the notes of several similar subjects share one agreed word per concept.
 - **Code style**: A named set of rules for how code is written, chosen per task: `professional` (the code rule and the language checklists).
