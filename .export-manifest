@@ -16,6 +16,8 @@ vault/.claude/agents/config-reviewer.md
 vault/.claude/agents/essay-builder.md
 vault/.claude/agents/essay-reviewer.md
 vault/.claude/agents/latex-builder.md
+vault/.claude/agents/network-designer.md
+vault/.claude/agents/network-reviewer.md
 vault/.claude/agents/note-reviewer.md
 vault/.claude/agents/presentation-builder.md
 vault/.claude/agents/presentation-reviewer.md
@@ -33,6 +35,9 @@ vault/.claude/knowledge/config/mattpocock-skills-license.md
 vault/.claude/knowledge/config/writing-for-agents.md
 vault/.claude/knowledge/essay-writing.md
 vault/.claude/knowledge/latex/formal-academic-paper.md
+vault/.claude/knowledge/network/conduct.md
+vault/.claude/knowledge/network/design-checklist.md
+vault/.claude/knowledge/network/packet-tracer.md
 vault/.claude/knowledge/public-speaking.md
 vault/.claude/knowledge/source-extraction.md
 vault/.claude/rules/bibliography.md
@@ -44,6 +49,7 @@ vault/.claude/rules/glossary.md
 vault/.claude/rules/latex.md
 vault/.claude/rules/math_format.md
 vault/.claude/rules/mocs.md
+vault/.claude/rules/network_designs.md
 vault/.claude/rules/projects.md
 vault/.claude/rules/research.md
 vault/.claude/rules/setup_changes.md

@@ -44,8 +44,8 @@ Referenced by the rules but left out, so a rule that names one needs a replaceme
 
 - **The original owner's personal files:** the personality and name of the assistant, the learning profile, every memory, and the folder rules of their own subjects. The notes for those subjects followed the same pattern as the course rules in `.claude/rules/`.
 - **Figure scripts** (`.figuri/`), the **PDF export** (`.export/md2pdf.py`) and the **source extraction tools** (`.surse/`). Write smaller ones when a rule needs them.
-- **Other checks** in `.verificare/`: the self-tests of the checks, `cpp_blocks.py`, `termeni_en.py`, `research_check.py`, `figure_drift.py`, `vault_map.py`, `materii.py`, `backup_age.py` and the network design tools. `.claude/rules/verificare.md` describes each one in a line.
-- **The backup skill and the network design agents.**
+- **Other checks** in `.verificare/`: the self-tests of the checks, `cpp_blocks.py`, `termeni_en.py`, `research_check.py`, `figure_drift.py`, `vault_map.py`, `materii.py`, `backup_age.py` and the network design tools. `.claude/rules/verificare.md` describes each one in a line. The network design agents and their rule ship without these tools and without the certification notes they check designs against, so they need both before they run.
+- **Two skills tied to the original machine:** `backup`, which checks and starts the backups of the vault and the config, and `setup-export`, which builds this export. Write your own if you want either.
 
 The included scripts keep the original folder names and some Romanian messages, and expect a Python venv at `~/.local/share/vault-verify` with sympy and pyyaml; the edit hook also needs `jq`. Adapt them before use: run nothing from this export as it stands.
 

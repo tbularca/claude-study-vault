@@ -56,6 +56,7 @@ Folders only, one line each: what it holds and its rule file; details live in th
 - `daily_notes/` — my daily notes, MOC 140. Rules: `mocs.md`.
 - Course folders `Y<year>H<semester>_<subject>/`: `Y1H1_calculus/` (MOC 020), `Y1H1_algebra/` (030), `Y1H1_programming/` (040), `Y1H1_ethics/` (070), `Y1H1_computing/` (080), `Y1H1_english/` (090), `Y1H1_cad/` (AutoCAD, 100). Layout, subfolders, per-course facts: `cursuri.md`; transcriptions: `course_pdf_transcriptions.md` (`summary` skill) and `course_scan_transcriptions.md`.
 - `projects/` — docs of my code projects, one subfolder each (code in `<repos>/<name>`). Rules: `projects.md`.
+- `network_designs/` — Packet Tracer designs, one subfolder each. Rules: `network_designs.md`.
 - `research/` — web research by the `researcher` agent: leads, never sources. Rules: `research.md`.
 - `latex/` — `latex-builder` documents, one subfolder each. Rules: `latex.md`.
 - `setup/` — Claude's docs and records: `setup/docs/`, `setup/tickets/` (generated), `setup/changelog/`, `setup/decisions/`, `setup/glossaries/`, `setup/logs/` and `setup/logs/pending/` (see Session logs). Rules: `setup_docs.md`.
