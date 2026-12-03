@@ -5,7 +5,7 @@ paths:
 
 # Spec sheets (`specs/`)
 
-Scope: `specs/` only. Format: as in `hindsight-spec.md`.
+Scope: `specs/` only. Format: its Format section.
 
 A spec sheet is the one design document of an idea or project worked out with Claude, from draft to accepted (glossary term "Spec sheet", `setup/glossaries/setup.md`). It covers any idea or project designed with Claude: setup changes, code projects, vault ideas, things to set up or buy. Not network designs (their network spec lives in `network_designs/`), essays or presentations (their own builders). The grill memory keeps only the question rounds and links the sheet.
 
