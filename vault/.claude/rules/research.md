@@ -48,6 +48,6 @@ Scope: `research/` only. Notes written by the `researcher` agent from web pages,
 
 ## Checks
 
-- `research_check.py <note>`: the quotes against their saved pages (`verificare.md`).
+- `research_check.py <note>`: the quotes against their saved pages (`verificare.md`); it also checks spec sheets (`specs.md`), which use the same quote lines.
 - `note_check.py`: the tag, the callout, the name, links, the bibliography.
 - `.surse/web/` is git-ignored and not regenerable (`surse.md`): a saved page is the only copy if the web page disappears.

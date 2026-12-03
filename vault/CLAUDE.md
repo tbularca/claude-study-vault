@@ -34,7 +34,7 @@ The general rules (who I am, answer style, verification, permissions and shell, 
 
 A file with content from sources names them in one of two ways. Not for MOCs, logs, config, check files and chat.
 
-- **Bibliography, only where it matters:** essays (`essay: true`), every file of a `prezentare-N/` folder (the slides themselves carry none), `research/`, `projects/`, `setup/` and LaTeX documents (in their style's form). The file ends with `## Bibliografie` (Romanian) or `## References` (English), after whatever the folder rule calls its last section. APA 7; the entry formats are in `.claude/rules/bibliography.md`.
+- **Bibliography, only where it matters:** essays (`essay: true`), every file of a `prezentare-N/` folder (the slides themselves carry none), `research/`, `specs/`, `projects/`, `setup/` and LaTeX documents (in their style's form). The file ends with `## Bibliografie` (Romanian) or `## References` (English), after whatever the folder rule calls its last section. APA 7; the entry formats are in `.claude/rules/bibliography.md`.
 - **Links, everywhere else** (notes, transcriptions, daily notes): no bibliography and no APA citations. The folder rule's source line links the main source; any other source is linked where it is used: a PDF page link, a wikilink, or the URL as a Markdown link.
 - `note_check.py` enforces both: a bibliography missing where it is required, and one present in a note that cites by links.
 - **Where to cite, in both kinds**: once, where an idea from a source is first introduced; its development carries none. Cite again on a new idea or a source change, also mid-paragraph. Test: the nearest citation or link before any statement names its source and where to find it. Own examples and calculations are marked "Exemplu propriu" / "Own example".
@@ -58,6 +58,7 @@ Folders only, one line each: what it holds and its rule file; details live in th
 - `projects/` — docs of my code projects, one subfolder each (code in `<repos>/<name>`). Rules: `projects.md`.
 - `network_designs/` — Packet Tracer designs, one subfolder each. Rules: `network_designs.md`.
 - `research/` — web research by the `researcher` agent: leads, never sources. Rules: `research.md`.
+- `specs/` — spec sheets: one design document per idea or project, draft to built. Rules: `specs.md`.
 - `latex/` — `latex-builder` documents, one subfolder each. Rules: `latex.md`.
 - `setup/` — Claude's docs and records: `setup/docs/`, `setup/tickets/` (generated), `setup/changelog/`, `setup/decisions/`, `setup/glossaries/`, `setup/logs/` and `setup/logs/pending/` (see Session logs). Rules: `setup_docs.md`.
 - `.obsidian/` — Obsidian config, editable; our plugins `obsidian-interface-tweaks`, `obsidian-md-minimap`, `obsidian-setup-tweaks` (vault-only tweaks), each tweak behind a toggle; repos of the same name in `<repos>`, except `obsidian-setup-tweaks`, published as `obsidian-vault-tweaks`.

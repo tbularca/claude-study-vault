@@ -50,7 +50,7 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_setup_flow.py` | its companion: how the setup connects, triggers to scripts to state | `setup/docs/img/setup-claude-flow.svg`; no arguments, run by `inchidere.sh` |
 | `gen_setup_guide.py` | the readable guide to one session | `setup/docs/img/setup-claude-guide.svg`; no arguments, run by `inchidere.sh` |
 | `gen_setup_docs.py` | figures of the how-Claude-works notes | `setup/docs/img/` |
-| `gen_net.py` | a network design's topology, from its spec | `network_designs/<name>/img/`; argument = design name |
+| `gen_net.py` | a network design's topology, from its network spec | `network_designs/<name>/img/`; argument = design name |
 | `gen_drawio.py` | the editable `.drawio.svg` of a design (when and how: `network_designs.md`) | argument = design name |
 
 The three setup maps are embedded in `setup/docs/setup_brain.md`.

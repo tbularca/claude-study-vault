@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 6
-last_edited: 2026-11-27
+revision: 7
+last_edited: 2026-12-03
 ---
 
 # How Claude works: from a source to a note
@@ -30,7 +30,7 @@ The procedure comes from a skill, the format from the folder rule:
 | handwritten scan | none (the rule is the procedure) | `course_scan_transcriptions.md` | `cursuri_md/<same name>.md`, a 1:1 transcription |
 | book or long source outside the courses | `book-notes` | `cert.md`, `c_cpp.md`, `psychology.md`, `security.md`, `misc.md`, `networking.md` | topic notes in that folder |
 
-Course notes are in Romanian without diacritics, with the English technical term in parentheses at first use. The folders `cert/`, `c_cpp/`, `misc/`, `development/`, `psychology/`, `security/`, `networking/`, `projects/` and `network_designs/` are in English only. Math notes follow `math_format.md` as well. Before writing a new file, Claude reads the folder rule and one existing note of the same kind, to copy its shape.
+Course notes are in Romanian without diacritics, with the English technical term in parentheses at first use. The folders `cert/`, `c_cpp/`, `misc/`, `development/`, `psychology/`, `security/`, `networking/`, `projects/`, `network_designs/` and `specs/` are in English only. Math notes follow `math_format.md` as well. Before writing a new file, Claude reads the folder rule and one existing note of the same kind, to copy its shape.
 
 ## 4. The note
 
@@ -38,7 +38,7 @@ A transcription of a course PDF opens with two short blocks (a summary, and why 
 
 A worked solution (`_rezolvat`) has one section per exercise: what it tests, the steps, the answer. In Programming, from lab 8 on, each section opens with the exercise statement copied word for word from the PDF, code included, without diacritics. In Calculus, when the owner asks for a detailed explanation of one exercise, Claude rewrites that section in a longer form, written into the note with a short summary in chat: a plan first (the target form and why the method leads there), then one step per operation, each explained before its formula and checked where it can be, and the final arithmetic line by line.
 
-A note names its sources by links: the source line under the intro links the course PDF or the book, and any other source is linked at the spot where it is used. A bibliography in APA 7 (`## Bibliografie` or `## References`) is kept only for essays, the files of a presentation folder (the presentation, its reading list and reading summaries; the slides themselves carry none), research notes, project docs, Claude's own docs and LaTeX documents. In both kinds, an idea taken from a source is cited once, where it first appears.
+A note names its sources by links: the source line under the intro links the course PDF or the book, and any other source is linked at the spot where it is used. A bibliography in APA 7 (`## Bibliografie` or `## References`) is kept only for essays, the files of a presentation folder (the presentation, its reading list and reading summaries; the slides themselves carry none), research notes, spec sheets, project docs, Claude's own docs and LaTeX documents. In both kinds, an idea taken from a source is cited once, where it first appears.
 
 ## 5. Figures
 
@@ -57,6 +57,8 @@ Every note is listed in its folder's MOC (map of content, `NNN_<folder>.md`) wit
 At the end of the day, `close-session` runs `inchidere.sh`, which checks every changed note again, bumps its revision number, and the session is committed to git. From then on the note's history is in the git log.
 
 ## References
+
+Files read on 2026-12-03 (spec sheets, ticket #61): the vault `CLAUDE.md` (Notes, Sources: bibliography or links), `.claude/rules/specs.md`.
 
 Files read on 2026-11-13: the vault `CLAUDE.md` (Notes, Sources: bibliography or links, Vault structure), `.claude/rules/surse.md`, `.claude/rules/course_pdf_transcriptions.md`, `.claude/rules/course_scan_transcriptions.md`, `.claude/rules/cursuri.md`, `.claude/rules/math_format.md`, `.claude/rules/figures.md`, `.claude/rules/verificare.md`, `.claude/rules/mocs.md`, the outlines of `.claude/skills/summary/SKILL.md` and `.claude/skills/book-notes/SKILL.md`, the Scope lines of the other folder rules. Read on 2026-11-15: `.claude/rules/math_format.md` (Detailed explanations), `.claude/rules/course_scan_transcriptions.md` (Solved homework). Read on 2026-11-25: `.claude/rules/verificare.md` (Per-note check files) and, from the GitHub repo `mattpocock/skills`, `skills/engineering/tdd/SKILL.md` and `tests.md`.
 https://github.com/mattpocock/skills

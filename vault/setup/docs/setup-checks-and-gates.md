@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 29
+revision: 30
 last_edited: 2026-12-03
 ---
 
@@ -19,10 +19,11 @@ The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It r
 - links and headings that do not resolve, and course PDF links in the wrong form;
 - diacritics, banned words, emoji and accidental Obsidian tags (`#word`) in prose;
 - the tags each folder allows, kebab-case names, captions under figures, the `moc` property;
-- a bibliography as the last `##` section where one is required (essays, presentation folders, research notes, project docs, Claude's how-it-works notes; never in an `.excalidraw.md` drawing), and none in a note that cites by links; inside it, every URL starts its own line;
+- a bibliography as the last `##` section where one is required (essays, presentation folders, research notes, spec sheets, project docs, Claude's how-it-works notes; never in an `.excalidraw.md` drawing), and none in a note that cites by links; inside it, every URL starts its own line;
 - AI research kept apart: the `ai-research` tag only in `research/`, the warning callout on every research note, and no link into `research/` from any other note;
 - exercise files the progress plugin can read: in an `exercitii/` or `exercises/` folder, every exercise starts with a `**N.**` line and no number repeats;
 - decision files in `setup/decisions/`: an NNNN-slug name, a `status`, the Door, Blast radius and Source lines, no bibliography;
+- spec sheets in `specs/`: a `<topic>-spec.md` name, the `spec` tag used nowhere else, a `status` of draft, accepted, built or dropped, and the sections that status requires, in order (a draft from Goal to Comparison plus Open questions and References; an accepted or built sheet also Decision, Design and Build plan);
 - glossaries in their agreed form: a file in `setup/glossaries/` (a `glossary.md` or `glosar.md` left anywhere else is reported), only the `glossary` tag, a `language:` and a `folders:` list naming existing folders, no `moc:`, a terms section, a source line under every term. A word rejected by a glossary that governs the note is printed as a warning and not counted, so a study note is never blocked by it.
 
 `note_check_selftest.py` keeps the checker honest: it builds a fake vault with one planted defect per check and fails if a check misses its defect.
@@ -35,8 +36,8 @@ The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It r
 | `cpp_blocks.py <note>` | compiles the C/C++ programs in a note and compares their output with the note |
 | `export_check.py <note>` | the note renders in the PDF export without raw Markdown or KaTeX errors |
 | `termeni_en.py` | Programming and Computing: the English term after every Romanian technical term |
-| `net_check.py <design>` | a network design's spec, before configs are generated |
-| `research_check.py <note>` | an AI research note: every quote is in its saved web page word for word, every claim has a quote |
+| `net_check.py <design>` | a design's network spec, before configs are generated |
+| `research_check.py <note>` | an AI research note or a spec sheet: every quote is in its saved web page word for word; in a research note, every claim has a quote |
 
 ## At the session close
 
@@ -61,6 +62,8 @@ Problems in step 1 under Config are reported to the owner instead of fixed, beca
 A check that silently stops working looks exactly like a check that finds nothing. `note_check.py`, the config checks, the export build checks and the push anonymity check therefore each have a self-test that plants a known defect for every check and expects it to be caught. A new check is only accepted together with its planted defect, so the safety net cannot quietly develop holes.
 
 ## References
+
+Files read on 2026-12-03 (spec sheets, ticket #61): `.verificare/note_check.py` (docstring, `spec_problems`), `.verificare/research_check.py` (docstring), `.claude/rules/specs.md`.
 
 Files read on 2026-12-02 (export README, ticket #57): `.export/setup_export.py` (docstring, `readme_text`, `readme_link_problems`), `.verificare/setup_readme.py` (docstring, `View`), `.verificare/setup_export_selftest.py`, `.verificare/push_check_selftest.py` (docstring), `.verificare/inchidere.sh` (export steps).
 

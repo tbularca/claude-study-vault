@@ -4,15 +4,15 @@ Used by `network-designer` (while building) and `network-reviewer` (item by item
 
 ## Requirements and topology
 
-- Manual: every requirement in the note's `## Requirements` maps to something in the spec (a VLAN, a link, a service). Nothing in the spec lacks a reason.
+- Manual: every requirement in the note's `## Requirements` maps to something in the network spec (a VLAN, a link, a service). Nothing in the network spec lacks a reason.
 - Manual: roles match the tiers. Access connects endpoints (PoE, port security, DHCP snooping); distribution aggregates access and does inter-VLAN routing, FHRP, ACLs, STP root; a core only in large multi-building campuses; two-tier (collapsed core) otherwise [[campus-hierarchy]].
 - Manual: single points of failure. With redundancy required: every access switch dual-homed to two distribution switches, two gateways per VLAN with an FHRP [[campus-hierarchy]], [[fhrp]]. Without it: say in the note that it is a single-path design.
-- Manual: parallel links between the same two switches go in an EtherChannel; members match in speed, duplex, mode, VLANs and native VLAN [[etherchannel]]. The spec schema has no EtherChannel yet: report it as a gap, do not fake it.
+- Manual: parallel links between the same two switches go in an EtherChannel; members match in speed, duplex, mode, VLANs and native VLAN [[etherchannel]]. The network spec schema has no EtherChannel yet: report it as a gap, do not fake it.
 
 ## Addressing
 
 - Auto: no duplicate IPs, no network/broadcast address on an interface, one subnet per segment, no overlaps, gateway inside the host subnet [[address-planning]], [[ipv4-addressing]].
-- Auto: with `hosts:` set on a VLAN, the subnet fits it with 20% growth, the DHCP pool leases enough addresses and the switches have enough access ports [[vlsm]]. Manual: every VLAN with a stated host count in the requirements has `hosts:` in the spec.
+- Auto: with `hosts:` set on a VLAN, the subnet fits it with 20% growth, the DHCP pool leases enough addresses and the switches have enough access ports [[vlsm]]. Manual: every VLAN with a stated host count in the requirements has `hosts:` in the network spec.
 - Manual: /30 (or /31) on router-to-router links, /32 loopbacks [[vlsm]], [[address-planning#3. VLANs and subnets in practice]].
 - Manual: one convention for the gateway (`.1`) and VLAN ID in the third octet; each site a contiguous block that summarizes [[address-planning]].
 - Manual: every subnet has a static range (gateways, servers, switch SVIs) and a DHCP range, at opposite ends [[address-planning#2. Static and DHCP ranges]].
@@ -58,4 +58,4 @@ Used by `network-designer` (while building) and `network-reviewer` (item by item
 
 ## Packet Tracer
 
-- Manual: every model in the spec, every command in `packet-tracer.md`'s tables that the configs use, and every verification command the note uses, is either confirmed in `packet-tracer.md` or named under `## Open points` as unverified. While nothing is confirmed, one Open points bullet listing them is enough.
+- Manual: every model in the network spec, every command in `packet-tracer.md`'s tables that the configs use, and every verification command the note uses, is either confirmed in `packet-tracer.md` or named under `## Open points` as unverified. While nothing is confirmed, one Open points bullet listing them is enough.

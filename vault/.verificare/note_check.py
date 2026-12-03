@@ -19,7 +19,7 @@ What is checked, per note:
 - every embedded .svg has an italic caption on the next line;
 - the last ## section is `## Bibliografie` or `## References`, only in the
   files that must have one: essays, the files of a presentation folder,
-  research notes, project docs and Claude docs (needs_bibliography); in any
+  research notes, spec sheets, project docs and Claude docs (needs_bibliography); in any
   other note a bibliography section is flagged, since it cites by links;
 - in a bibliography, every URL starts its own line (no entry text before it);
 - in an exercitii/ or exercises/ folder: every exercise starts with a **N.**
@@ -31,6 +31,12 @@ What is checked, per note:
 - a decision file in setup/decisions/: an NNNN-slug name, a `status`, the
   `Door:`, `Blast radius:` and `Source:` lines, no bibliography
   (decision_problems);
+- AI research kept apart: the `ai-research` tag only in research/, the
+  warning callout on every research note, no link into research/ from
+  outside it;
+- a spec sheet in specs/: a <topic>-spec.md name, only the `spec` tag (used
+  nowhere else), a known `status`, and the sections its status requires,
+  in order (spec_problems);
 - a word rejected by a glossary whose folders hold the note (`_Avoid_` /
   `_Evita_`): printed as a "warning:" line, never counted
   (glossary_check.py, note_warnings).
@@ -105,6 +111,7 @@ KEBAB_FOLDERS = (
     "projects",
     "network_designs",
     "research",
+    "specs",
 )
 
 DIACRITICS = re.compile("[ăâîșțşţĂÂÎȘȚŞŢ]")
@@ -136,10 +143,10 @@ TAG_IN_PROSE = re.compile(
 # the MOCs that list it.
 # A bibliography is required only where it matters (vault CLAUDE.md,
 # Sources; ): essays, the files of a presentation folder,
-# research notes, project docs and Claude docs. Every other note cites its
-# sources by link.
+# research notes, spec sheets, project docs and Claude docs. Every other note
+# cites its sources by link.
 BIBLIOGRAPHY_HEADINGS = ("## Bibliografie", "## References")
-BIBLIOGRAPHY_FOLDERS = ("research/", "projects/", "setup/")
+BIBLIOGRAPHY_FOLDERS = ("research/", "specs/", "projects/", "setup/")
 # A bibliography line with text before a URL: the URL must start its own line
 # (bibliography.md, ). Text = any non-space character before it.
 URL_AFTER_TEXT = re.compile(r"\S.*?https?://")
@@ -185,6 +192,39 @@ BIBLIOGRAPHY_OPTIONAL = re.compile(
 RESEARCH_FOLDER = "research/"
 RESEARCH_TAG = "ai-research"
 RESEARCH_CALLOUT = "> [!warning] AI research: leads, not facts"
+# Spec sheets (.claude/rules/specs.md): one design document
+# per idea or project. A draft holds the options; once the owner picks one, the
+# sheet also holds the decision, the design and the build plan. A dropped
+# sheet is kept, at whatever stage it stopped, so it needs only the draft set.
+SPECS_FOLDER = "specs/"
+SPEC_TAG = "spec"
+SPEC_NAME_SUFFIX = "-spec.md"
+SPEC_STATUS = re.compile(r"^status: (\S+)\s*$", re.M)
+SPEC_DRAFT_SECTIONS = (
+    "Goal",
+    "Constraints",
+    "Options",
+    "Comparison",
+    "Open questions",
+    "References",
+)
+SPEC_ACCEPTED_SECTIONS = (
+    "Goal",
+    "Constraints",
+    "Options",
+    "Comparison",
+    "Decision",
+    "Design",
+    "Build plan",
+    "Open questions",
+    "References",
+)
+SPEC_SECTIONS_BY_STATUS = {
+    "draft": SPEC_DRAFT_SECTIONS,
+    "dropped": SPEC_DRAFT_SECTIONS,
+    "accepted": SPEC_ACCEPTED_SECTIONS,
+    "built": SPEC_ACCEPTED_SECTIONS,
+}
 LEVEL_TWO_HEADING = re.compile(r"^## .*$", re.M)
 MOC_FILE = re.compile(r"(^|/)\d{3}_[^/]*\.md$")
 MOC_PROPERTY = re.compile(r"^moc:.*\n(?:[ \t]+-.*\n)*", re.M)
@@ -443,6 +483,8 @@ def check_tags(path: str, tags: list[str] | None) -> str | None:
         ok = tag_set == {"network-design"}  # .claude/rules/network_designs.md
     elif folder == "research":
         ok = tag_set == {RESEARCH_TAG}  # .claude/rules/research.md
+    elif folder == "specs":
+        ok = tag_set == {SPEC_TAG}  # .claude/rules/specs.md
     elif folder.startswith("Y1H1_"):
         # course tag + note type; notes without a type carry only the course tag
         note_type = course_note_type(path)
@@ -612,6 +654,42 @@ def decision_problems(path: str, text: str) -> list[str]:
     return problems
 
 
+def spec_problems(path: str, text: str) -> list[str]:
+    """A spec sheet that breaks the layout of .claude/rules/specs.md.
+
+    The status says how far the design got, and each stage has its sections:
+    a draft holds the options, an accepted or built sheet also the decision,
+    the design and the build plan. Only the required sections are checked,
+    in their order; any other ## section between them is allowed.
+    """
+    if not path.startswith(SPECS_FOLDER):
+        return []
+
+    problems = []
+    if not os.path.basename(path).endswith(SPEC_NAME_SUFFIX):
+        problems.append(f"spec sheet name does not end in {SPEC_NAME_SUFFIX}")
+    status_match = SPEC_STATUS.search(text)
+    status = status_match.group(1) if status_match else None
+    if status not in SPEC_SECTIONS_BY_STATUS:
+        allowed = "/".join(SPEC_SECTIONS_BY_STATUS)
+        problems.append(f"spec sheet status {status!r}, must be one of {allowed}")
+        return problems
+
+    # Code blocks are blanked first, so a "## " comment is not a heading.
+    found = [
+        heading[3:].strip() for heading in LEVEL_TWO_HEADING.findall(strip_code(text))
+    ]
+    required = SPEC_SECTIONS_BY_STATUS[status]
+    missing = [section for section in required if section not in found]
+    if missing:
+        problems.append(f"spec sheet ({status}) without ## {', ## '.join(missing)}")
+        return problems
+    in_found_order = sorted(required, key=found.index)
+    if in_found_order != list(required):
+        problems.append(f"spec sheet sections out of order: {', '.join(required)}")
+    return problems
+
+
 def banned_word_allowed(word: str, folder: str, path: str) -> bool:
     """Places where a banned word is legitimate content, not chat style."""
     if folder == "c_cpp" and word == "try":
@@ -691,6 +769,8 @@ def check(path: str) -> list[str]:
         problems.append(f"tag {RESEARCH_TAG} outside {RESEARCH_FOLDER}")
     if in_research and RESEARCH_CALLOUT not in lines:
         problems.append(f"research note without the callout: {RESEARCH_CALLOUT}")
+    if SPEC_TAG in (tags or []) and not path.startswith(SPECS_FOLDER):
+        problems.append(f"tag {SPEC_TAG} outside {SPECS_FOLDER}")
 
     listed_in, declared = MOCS.get(path, []), moc_property(text)
     # A glossary is linked by every MOC of its folders and points back to none
@@ -734,6 +814,7 @@ def check(path: str) -> list[str]:
     problems += bibliography_url_problems(prose)
     problems += exercise_problems(path, prose)
     problems += decision_problems(path, text)
+    problems += spec_problems(path, text)
     if glossary_check.is_glossary_file(path):
         problems += glossary_check.format_problems(path, text, VAULT)
     elif glossary_check.is_misplaced_glossary(path):

@@ -6,7 +6,7 @@ Packet Tracer version: not recorded yet (Help > About).
 
 ## Device models used by the specs
 
-| Model (spec `model:`) | Role | Interface names assumed | Status |
+| Model (network spec `model:`) | Role | Interface names assumed | Status |
 |---|---|---|---|
 | ISR4331 | router | G0/0/0 - G0/0/2 | unverified |
 | 2911 | router | G0/0 - G0/2 | unverified |

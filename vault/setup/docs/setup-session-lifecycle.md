@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 50
+revision: 51
 last_edited: 2026-12-03
 ---
 
@@ -30,7 +30,7 @@ Three things run without being asked:
 
 Claude works out loud: one line before each step saying what it does, one line after saying what it showed. Long runs get live progress instead of a silent wait. A lone "." from the owner is a keep-alive for the context cache and gets a single "." back.
 
-Tickets are claimed before work on them starts and updated as soon as a task ends, not at the end of the session.
+Tickets are claimed before work on them starts and updated as soon as a task ends, not at the end of the session. Closing the last open ticket of a spec sheet's build plan also sets that spec sheet to `status: built`.
 
 ## Three ways to end
 
@@ -60,5 +60,7 @@ Which ending to use depends on whether the owner will continue soon and whether 
 After the session, only the disk remains: the log entry (written for Claude, one line per field: topic, done, decisions, open, files), the resume message after a `wrapup`, the memories, the ticket queue, the change log of the setup and the git history of both repos. The next session's start routine reads exactly these.
 
 ## References
+
+Files read on 2026-12-03 (spec sheets): `.claude/skills/ticket-list/SKILL.md`, `.claude/memory/spec-sheet-template.md` (Q1, Q8).
 
 Files read on 2026-11-13: the vault `CLAUDE.md` (Session logs), `.claude/settings.json` (hooks), `.claude/skills/pickup/SKILL.md`, `.claude/skills/wrapup/SKILL.md`, `.claude/skills/pending-log/SKILL.md`, `.claude/skills/close-session/SKILL.md`, `.claude/rules/mocs.md`, `~/.claude/rules/answer-style.md`.

@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 13
-last_edited: 2026-12-02
+revision: 14
+last_edited: 2026-12-03
 ---
 
 # How Claude works: skills and agents
@@ -25,7 +25,7 @@ A **skill** is a packaged procedure: a `SKILL.md` file with the steps for one ki
 | `setup-export` | export the setup, the system file | builds the generic setup for another vault through `setup_export.py`, cleaned of everything personal, as one Markdown file or as a folder tree in `<repos>/claude-study-vault` (its README is the vault's `setup/README.md` built for the tree, its guide `GUIDE.md`), which `--commit` pushes to GitHub after the anonymity check; reads the draft before writing it |
 | `drift-report` | drift, do the project docs still match the code | runs `project_drift.py` on `projects/<name>/` against its repo, then reads only the files that changed; reports the differences and edits nothing |
 | `config-audit` | audit the config, full audit, partial audit | measures the setup with `config_audit.py --plan`, asks the owner how many `config-reviewer` agents, gives each a part to read in full, merges their reports with one verdict per finding and records which files were read; a partial audit reads only files changed since their last full read |
-| `grill` | grill, grill me, or when a setup or project design starts | interviews the owner in numbered rounds, each question with a recommended answer, its door and its blast radius; "yes" accepts; records every round in a memory file and builds nothing until the owner says go |
+| `grill` | grill, grill me, or when a setup or project design starts | interviews the owner in numbered rounds, each question with a recommended answer, its door and its blast radius; "yes" accepts; records every round in a memory file, keeps the design in a spec sheet (a draft before the first round when there are real options, accepted at close with the decision, design and build plan) and builds nothing until the owner says go |
 | `wait-what` | wait what, I don't get it, nu am inteles | re-pitches the last reply: a little context first, then the same point in simpler words, with no new content |
 | `retro` | only typed as `/retro` (Claude cannot start it) | reads a session's record and proposes fixes to the setup where Claude struggled, most severe first, each with door and blast radius; edits nothing until the owner picks |
 
@@ -51,8 +51,8 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 | `essay-builder` | yes | writes an essay from the sources the owner names, with its skeleton and explanations | `essay-writing.md`, `source-extraction.md` |
 | `essay-reviewer` | no | tears an essay apart, each problem with a fix | same as above |
 | `latex-builder` | yes | typesets a LaTeX document in `latex/<name>/` and builds the PDF | `latex/` styles, `source-extraction.md` |
-| `network-designer` | yes | builds a Packet Tracer design: YAML spec, generated configs, topology figure | `network/conduct.md` |
-| `network-reviewer` | no | checks a design against its spec, the checklist and the Certification notes | `network/conduct.md` |
+| `network-designer` | yes | builds a Packet Tracer design: network spec (YAML), generated configs, topology figure | `network/conduct.md` |
+| `network-reviewer` | no | checks a design against its network spec, the checklist and the Certification notes | `network/conduct.md` |
 | `note-reviewer` | no | reads a note without its source, restates it in its own words, and reports where a reader who has only the note gets lost | none (reads `~/.claude/rules/writing.md`) |
 | `presentation-builder` | yes | turns sources into slides, speaker notes, timing and Q&A prep; every presentation change beyond a one-line fix goes through it | `public-speaking.md`, `source-extraction.md` |
 | `presentation-reviewer` | no | criticizes a presentation, each problem with a fix | same as above |
@@ -88,6 +88,8 @@ Claude gives every finding one verdict and shows the verdicts to the owner with 
 Three limits keep the verdicts honest. A gap that a fresh reader could not follow is never contested, since the text is what lacks the context. Context is added only when a human reader needs it, never just to satisfy a reviewer. And a severity is never changed; a finding rated too high is contested instead. A reviewer that times out, fails or returns nothing is run once more and then reported as "not run", never as a review with zero findings.
 
 ## References
+
+Files read on 2026-12-03 (spec sheets): `.claude/skills/grill/SKILL.md`, `.claude/memory/spec-sheet-template.md` (Q1, Q8), `setup/decisions/0040-spec-sheet-is-the-one-home-of-a-design.md`.
 
 Files read on 2026-12-02 (full audit fixes): `CLAUDE.md` (Vault structure), `.claude/agents/presentation-builder.md`, `.claude/agents/config-reviewer.md` (description).
 

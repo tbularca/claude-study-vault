@@ -5,7 +5,7 @@ Shared by `network-designer` and `network-reviewer`. CLAUDE.md, the general rule
 ## Read first
 
 1. This file, then `design-checklist.md` and `packet-tracer.md` in this folder.
-2. The docstring of `.verificare/netspec.py`: the spec schema. Never invent keys; a feature the schema lacks is a gap to report (see "Closing every report").
+2. The docstring of `.verificare/netspec.py`: the network spec schema. Never invent keys; a feature the schema lacks is a gap to report (see "Closing every report").
 3. The design note (`network_designs/<name>/<name>.md`) in full.
 
 ## Sources
@@ -20,7 +20,7 @@ All with `~/.local/share/vault-verify/bin/python`, from the vault root:
 
 | Command | Does |
 |---|---|
-| `.verificare/net_check.py <name>` | validates the spec: E = does not work, W = breaks a Certification practice. Exit 1 on any E. Also flags stale or missing generated configs |
+| `.verificare/net_check.py <name>` | validates the network spec: E = does not work, W = breaks a Certification practice. Exit 1 on any E. Also flags stale or missing generated configs |
 | `.verificare/net_config.py <name>` | writes `<name>-configs.md` and `configs/<device>.txt`; refuses while net_check has errors |
 | `.figuri/gen_net.py <name>` | writes `img/<name>-topology.svg` |
 | `python3 .figuri/preview.py <svg>` | renders a PNG in `.figuri/_preview/` to look at |
@@ -29,7 +29,7 @@ All with `~/.local/share/vault-verify/bin/python`, from the vault root:
 
 Options: each script's docstring.
 
-Whatever the note says about net_check output must match the latest run: quote the message, or say none was printed. Rerun it after every spec change; a check can change between sessions.
+Whatever the note says about net_check output must match the latest run: quote the message, or say none was printed. Rerun it after every network spec change; a check can change between sessions.
 
 ## Conventions (from [[address-planning#3. VLANs and subnets in practice]])
 
@@ -42,7 +42,7 @@ Whatever the note says about net_check output must match the latest run: quote t
 
 Every design is built for high security by default, whether or not the requirements mention it. The designer applies the whole baseline; the reviewer reports every missing item. A design leaves an item out only when the owner says so for that design, and the note then lists it under `## Open points` with the reason. "Lab" never justifies a weaker design; only the passwords themselves are lab values.
 
-| Area | Baseline | In the spec | Source |
+| Area | Baseline | In the network spec | Source |
 |---|---|---|---|
 | Device login | `enable secret` + local user, both scrypt (type 9); console and vty `login local`; `exec-timeout 10 0` | `mgmt.enable_secret`, `mgmt.user` (generator adds scrypt and timeouts) | [[ios-password-hashing]], [[device-access-security]], [[cli-lab-settings]] |
 | Remote access | SSH version 2 only, 2048-bit RSA; vty reachable only from the management sources | `mgmt.ssh`, `mgmt.domain`, `mgmt.allow` (one admin host or the management subnet; never a whole user VLAN unless the owner says so) | [[ssh]], [[acl-infrastructure]] |

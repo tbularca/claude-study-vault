@@ -24,7 +24,7 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 - `fixlinks.py NOTE 'old heading' 'new heading'`: after renaming headings, rewrites every link to them; run `note_check.py --all` after.
 - `export_check.py [notes] [--pdf]`: regression check for `.export/md2pdf.py` (raw Markdown or KaTeX errors in the HTML); after every md2pdf change, and on math notes after colouring.
 - `glossary_check.py [--map]`: glossary form and rejected words (setup: gate in `config_check.py`; notes: uncounted warning in `note_check.py`); `--map` rewrites the list in `setup/glossaries/glossary_map.md`; `inchidere.sh` runs `--map` before the config gate.
-- `research_check.py NOTE...`: an AI research note against its saved pages: every quote is in `.surse/web/<name>.txt` word for word, every claim under Findings has a quote (`research.md`). `note_check.py` enforces the rest: the `ai-research` tag only in `research/`, the callout, no link into `research/` from outside.
+- `research_check.py NOTE...`: an AI research note or a spec sheet against its saved pages: every quote is in `.surse/web/<name>.txt` word for word; in research notes, every claim under Findings has a quote (`research.md`, `specs.md`). `note_check.py` enforces the rest: the `ai-research` tag only in `research/`, the callout, no link into `research/` from outside; a spec sheet's name, `spec` tag, status and sections.
 
 ## Session close (`inchidere.sh`, all steps; never run by `pending-log`)
 
@@ -44,7 +44,7 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 - `config_audit.py [--sizes]`: one section per check of `config_lib.py` for the `config-reviewer` agent: load cost, candidates (never a verdict), then the gate checks. `--plan full|partial [--agents N]`: the audit scope packed into parts by the reading budget; `--record PATH...`: the only writer of `.claude/audit_coverage.yaml`; `--changed-count`: the Audit row at close.
 - `config_lib.py`: the config checks and the discovery of config files, shared by the three `config_*` scripts. A new config check goes here as one `@check` function, with its planted defect in `config_selftest.py` (how: its docstring).
 - `tickets.py`: the ticket queue in `.claude/tickets.yaml` and its read-only views in `setup/tickets/` (commands and views: its docstring); hooks `welcome` (SessionStart) and `sync` (UserPromptSubmit); `show` feeds the `ticket-list` skill; `inchidere.sh` runs `prune`.
-- `netspec.py` (spec schema, docstring), `net_check.py <design>`, `net_config.py <design> [--stdout]`: the network design pipeline (`network_designs.md`).
+- `netspec.py` (network spec schema, docstring), `net_check.py <design>`, `net_config.py <design> [--stdout]`: the network design pipeline (`network_designs.md`).
 - `project_drift.py [name...]`: the docs in `projects/<name>/` against their repo (file tables, repo paths named in the notes, repo changes after a note's last edit); every line is a candidate. Run by the `drift-report` skill, never at session close.
 
 All scripts print only problems plus a total. Python: `~/.local/share/vault-verify/bin/python` (sympy + pyyaml venv; if missing: `python3 -m venv ~/.local/share/vault-verify && ~/.local/share/vault-verify/bin/pip install sympy pyyaml`).
