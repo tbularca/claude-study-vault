@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 30
-last_edited: 2026-12-03
+revision: 31
+last_edited: 2026-12-04
 ---
 
 # How Claude works: checks and gates
