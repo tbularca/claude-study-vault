@@ -36,7 +36,7 @@ Files with no printed line are not read: nothing in the repo says they changed a
 
 In chat, nothing written to a file. One block per note that has findings, each finding on one line: `note:line` and `repo file:line`, what differs, and which side looks out of date. End with the Dismissed lines and the skipped projects. A project with nothing to report gets one line: "No drift."
 
-The owner decides for each finding whether the note or the code changes. Updating the notes is then a normal `projects/` task under `projects.md`; the repo is edited only when he asks.
+The owner decides for each finding whether the note or the code changes. Updating the notes is then a `code-docs-builder` run with `mode: update` (`projects.md`); the repo is edited only when he asks.
 
 ## Never
 

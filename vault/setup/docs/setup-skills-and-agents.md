@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 14
-last_edited: 2026-12-03
+revision: 15
+last_edited: 2026-12-05
 ---
 
 # How Claude works: skills and agents
@@ -47,6 +47,8 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 |---|---|---|---|
 | `code-developer` | yes | writes and fixes code in the owner's repos and new or multi-file programs, in the code style the brief names; small code in notes stays in the main session | `code/conduct.md` (its Code styles table), the checklist for the language and the style's files |
 | `code-reviewer` | no | reviews code or a diff for bugs, security and best practice | same as above |
+| `code-docs-builder` | yes | writes or updates the docs of a project in `projects/<name>/`, only on the owner's command, in one of three styles: `learning` teaches the code (overview with a reading path, file maps, hub notes, one code-first note per source file with a practice section, changelog, a project glossary), `man` and `google` are the professional API reference (overview, one page per module, changelog, diagrams); every behaviour checked by an out-of-tree build and probes | `code-docs/` styles (`learning-style.md`; `man-style.md` and `google-style.md`, which point to the `documentation` notes in `development/`) |
+| `code-docs-reviewer` | no | reviews a project's docs against the style its overview names, the code at the Documented commit and the projects rules: runs the checks, rebuilds and reruns every example, checks each claim, errno value and changelog row, each finding with a fix | same as above |
 | `config-reviewer` | no | audits its part of the Claude setup (from the `config-audit` skill) with `config_audit.py`, reads every file of it in full and lists them, each finding with a fix; besides contradictions, duplicates and stale facts it reports checks nothing runs, one concept under two names, rules whose reason is gone, one meaning in two files, files doing several jobs and loops between files; with a commit in its brief it reviews only that change, on two separate axes: the setup standards of `setup_changes.md` and the ticket that asked for it | `config/writing-for-agents.md` (also read by the `rule-change` and `retro` skills) |
 | `essay-builder` | yes | writes an essay from the sources the owner names, with its skeleton and explanations | `essay-writing.md`, `source-extraction.md` |
 | `essay-reviewer` | no | tears an essay apart, each problem with a fix | same as above |
@@ -66,7 +68,7 @@ The owner sets the depth of each run: quick (up to 5 saved pages), standard (up 
 
 ## Rules around agents
 
-Claude asks before spawning any agent: what each would do, and how many may run in parallel. A general "use agents" from the owner allows them for that task, but the count is still asked. Some agents need a full brief before they start: `essay-builder` always gets the language and the vocabulary level from the owner, and `latex-builder` the style and its fields.
+Claude asks before spawning any agent: what each would do, and how many may run in parallel. A general "use agents" from the owner allows them for that task, but the count is still asked. Some agents need a full brief before they start: `essay-builder` always gets the language and the vocabulary level from the owner, `latex-builder` the style and its fields, and `code-docs-builder` the project, the mode and, for new docs, the style (`learning`, `man` or `google`) and which parts of the repo are the project's code.
 
 What an agent reports is a claim, not evidence. Before repeating a result, Claude reads the file or the output on disk. Agents also never see the ticket queue, since its hooks run only in the main session.
 
@@ -102,6 +104,12 @@ Files read on 2026-11-25 (retro, audit types): `.claude/skills/retro/SKILL.md`, 
 Files read on 2026-11-25 (glossaries): `.claude/rules/glossary.md`, the glossary steps of `.claude/skills/grill/SKILL.md`, `.claude/skills/rule-change/SKILL.md`, `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`, `.claude/skills/close-session/SKILL.md`, and the glossary lines of the eleven agents named above.
 
 Files read on 2026-11-28 (setup export tree): `.export/setup_export.py`, `.export/setup_export.yaml` (`tree`), `.claude/skills/setup-export/SKILL.md`.
+
+Files read on 2026-12-05: `.claude/agents/code-docs-builder.md`, `.claude/knowledge/code-docs/man-style.md`, `.claude/knowledge/code-docs/google-style.md`, `.claude/rules/projects_professional.md`.
+
+Files read on 2026-12-05 (learning style): `.claude/agents/code-docs-builder.md`, `.claude/knowledge/code-docs/learning-style.md`, `.claude/rules/projects.md`.
+
+Files read on 2026-12-05 (docs reviewer): `.claude/agents/code-docs-reviewer.md`, `.claude/agents/network-reviewer.md` (its layout).
 
 Files read on 2026-11-14: `.claude/skills/setup-export/SKILL.md`, `.export/setup_export.py` (docstring), `.claude/agents/note-reviewer.md`, `.claude/skills/drift-report/SKILL.md`, `.verificare/project_drift.py` (docstring), `~/.claude/rules/verification.md`, the ends of `.claude/skills/summary/SKILL.md` and `.claude/skills/book-notes/SKILL.md`, and from `github.com/google/elephant-goldfish-model`: `README.md`, `docs/designs/architecture.md`, `agents/comprehension.md`, `skills/egm-resolve/SKILL.md`, `skills/egm-review-loop/SKILL.md`, `skills/egm-drift-report/SKILL.md`.
 

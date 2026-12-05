@@ -11,9 +11,9 @@ This is Claude Code set up as one student's assistant for studies and code, work
 ## At a glance
 
 - **Skills:** 13.
-- **Agents:** 12.
-- **Rules:** 22 (5 global, 17 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 7,121 lines of code.
+- **Agents:** 14.
+- **Rules:** 23 (5 global, 18 vault folder rules).
+- **Scripts:** 16 (.verificare 16), 7,175 lines of code.
 - **Checks:** 34 config checks (16 of them gates).
 - **Hooks:** 3.
 
@@ -90,6 +90,7 @@ An agent is a separate Claude with its own instructions and tools, started for o
 ### Builders
 
 - [code-developer](vault/.claude/agents/code-developer.md): Senior developer for any language with a checklist in .claude/knowledge/code/. Use this agent to implement features, fix bugs, refactor, or change source and build files in the owner's project repos (<repos>/\<name>), and to write new or multi-file programs (vault scripts, course programs). (writes; knowledge: `code/.`, `code/conduct`)
+- [code-docs-builder](vault/.claude/agents/code-docs-builder.md): Writes or updates the docs of a code project in projects/\<name>/ in a style of .claude/knowledge/code-docs/ - learning (teaching notes per file) or the professional API reference, man or google. Brief - project, mode (new or update), and for new the style and the project-code scope; ask the owner for what is missing. (writes; knowledge: `code-docs/`)
 - [essay-builder](vault/.claude/agents/essay-builder.md): Essay writer for the owner's university essays, in Romanian or English, at student level or full formal. Use this agent to turn the sources the owner names into a finished essay plus its parallel skeleton and detailed explanations of every choice. (writes; knowledge: `essay-writing`, `source-extraction`)
 - [latex-builder](vault/.claude/agents/latex-builder.md): LaTeX typesetter - turns the sources the owner names (vault notes, course PDFs, other files) into a .tex document in latex/\<name>/ or edits one there, builds it and leaves the PDF there. Styles in .claude/knowledge/latex/ (first style - formal-academic-paper). (writes; knowledge: `latex/`, `source-extraction`)
 - [network-designer](vault/.claude/agents/network-designer.md): Network engineer that builds and changes network designs in network_designs/ for Packet Tracer - requirements to a network spec in YAML, validated with net_check.py, then generated IOS configs and topology figure, every rule checked against the vault's Certification notes. Invoke when the owner asks to design, extend or fix a network, a topology, an addressing plan or device configs, or asks for an editable draw.io diagram of a design. (writes; knowledge: `network/conduct`)
@@ -98,6 +99,7 @@ An agent is a separate Claude with its own instructions and tools, started for o
 
 ### Reviewers
 
+- [code-docs-reviewer](vault/.claude/agents/code-docs-reviewer.md): Reviews the docs of a code project in projects/\<name>/ against the style its overview names (.claude/knowledge/code-docs/ - learning, man or google), the code at the Documented commit and the projects rules; rebuilds and reruns the examples out of tree. Read-only. (read-only; knowledge: `code-docs/`)
 - [code-reviewer](vault/.claude/agents/code-reviewer.md): Expert code reviewer for any language with a checklist in .claude/knowledge/code/. Use this agent to review a commit, a range, working-tree changes, or given files for correctness, undefined behaviour, security, error handling and the language's best practices. (read-only; knowledge: `code/.`, `code/conduct`)
 - [config-reviewer](vault/.claude/agents/config-reviewer.md): Auditor of the vault's Claude setup (config, rules, skills, agents, knowledge, memory, settings, tickets). Started by the config-audit skill, one agent per part of a full or partial audit, or briefed directly to review one change (a commit) against setup_changes.md and its ticket. (read-only; knowledge: `config/writing-for-agents`)
 - [essay-reviewer](vault/.claude/agents/essay-reviewer.md): Burn-me critic for essays. Use this agent to tear apart an essay (from essay-builder or written by the owner) - weak thesis, unsupported claims, uncited ideas, padding, words above the chosen vocabulary level - with a concrete fix for each problem. (read-only; knowledge: `essay-writing`, `source-extraction`)
@@ -125,6 +127,7 @@ Global rules in `~/.claude/rules/` load in every project; a vault folder rule lo
 - [mocs.md](vault/.claude/rules/mocs.md) (`[0-9][0-9][0-9]_*.md`, `**/[0-9][0-9][0-9]_*.md`): MOC files (`NNN_*.md`), `001_materii.md` and the `moc` property of notes. Not a format rule for the notes themselves.
 - [network_designs.md](vault/.claude/rules/network_designs.md) (`network_designs/`): `network_designs/` only. Does not apply to `cert/` notes.
 - [projects.md](vault/.claude/rules/projects.md) (`projects/`): `projects/` only (code documentation). Does not apply to `c_cpp/`, course or any other notes.
+- [projects_professional.md](vault/.claude/rules/projects_professional.md) (`projects/<learning-project>/`): the `projects/` folders whose docs are professional, listed in `paths:` above; it loads only there. A new project that gets professional docs adds its folder to `paths:`. `projects.md` still applies (place, names, scope, writing, figures, verification).
 - [research.md](vault/.claude/rules/research.md) (`research/`): `research/` only. Notes written by the `researcher` agent from web pages, English, kebab-case names, no MOC and no `moc` property. Nothing here applies to any other folder.
 - [setup_changes.md](vault/.claude/rules/setup_changes.md) (`.claude/skills/`, `.claude/agents/`, `.claude/knowledge/`, `.claude/settings.json`, `.claude/budget.tsv`, `.verificare/*.py`, `.verificare/*.sh`, `.export/`, `.figuri/gen_setup_*.py`): every file that steers Claude in this vault: `.claude/` (rules, skills, agents, knowledge, `settings.json`, `budget.tsv`), the scripts in `.verificare/` and `.export/`, the setup map generators in `.figuri/`, both `CLAUDE.md` files and `~/.claude/rules/`. Not for notes. Rule files are not in `paths:` because they are read during note work; a rule is changed through the `rule-change` skill, which ends with this list.
 - [setup_docs.md](vault/.claude/rules/setup_docs.md) (`setup/`): `setup/` only. Documentation of Claude's setup, in English, tag `setup`, no `moc` property. The how-Claude-works notes end with `## References`; `setup_brain.md` and the change log have none, nor do the files below that say so. `note_check.py` enforces these forms; its docstring lists what it skips.
@@ -198,7 +201,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 1 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 0 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.

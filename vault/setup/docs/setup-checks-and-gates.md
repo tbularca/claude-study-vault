@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 31
-last_edited: 2026-12-04
+revision: 32
+last_edited: 2026-12-05
 ---
 
 # How Claude works: checks and gates
@@ -24,6 +24,7 @@ The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It r
 - exercise files the progress plugin can read: in an `exercitii/` or `exercises/` folder, every exercise starts with a `**N.**` line and no number repeats;
 - decision files in `setup/decisions/`: an NNNN-slug name, a `status`, the Door, Blast radius and Source lines, no bibliography;
 - spec sheets in `specs/`: a `<topic>-spec.md` name, the `spec` tag used nowhere else, a `status` of draft, accepted, built or dropped, and the sections that status requires, in order (a draft from Goal to Comparison plus Open questions and References; an accepted or built sheet also Decision, Design and Build plan);
+- professional project docs: a `docs_style` field in a `projects/` note's frontmatter must name a style that has its file in `.claude/knowledge/code-docs/` (`<value>-style.md`), so a new style is accepted as soon as its file exists;
 - glossaries in their agreed form: a file in `setup/glossaries/` (a `glossary.md` or `glosar.md` left anywhere else is reported), only the `glossary` tag, a `language:` and a `folders:` list naming existing folders, no `moc:`, a terms section, a source line under every term. A word rejected by a glossary that governs the note is printed as a warning and not counted, so a study note is never blocked by it.
 
 `note_check_selftest.py` keeps the checker honest: it builds a fake vault with one planted defect per check and fails if a check misses its defect.
@@ -62,6 +63,8 @@ Problems in step 1 under Config are reported to the owner instead of fixed, beca
 A check that silently stops working looks exactly like a check that finds nothing. `note_check.py`, the config checks, the export build checks and the push anonymity check therefore each have a self-test that plants a known defect for every check and expects it to be caught. A new check is only accepted together with its planted defect, so the safety net cannot quietly develop holes.
 
 ## References
+
+Files read on 2026-12-05 (docs_style field, ticket #68): `.verificare/note_check.py` (docstring, `docs_style_problems`), `.verificare/note_check_selftest.py` (`DEFECTS`), `.claude/rules/projects_professional.md`.
 
 Files read on 2026-12-03 (spec sheets, ticket #61): `.verificare/note_check.py` (docstring, `spec_problems`), `.verificare/research_check.py` (docstring), `.claude/rules/specs.md`.
 

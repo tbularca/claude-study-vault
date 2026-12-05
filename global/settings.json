@@ -60,10 +60,6 @@
   "enabledPlugins": {
     "data@synced": false
   },
-  "tui": "default",
-  "skipDangerousModePermissionPrompt": true,
-  "theme": "custom:setup",
-  "switchModelsOnFlag": false,
   "modelSettings": {
     "claude-opus-5-5": {
       "autoCompactWindow": 1000000
@@ -95,5 +91,9 @@
     "claude-opus-4-7": {
       "autoCompactWindow": 1000000
     }
-  }
+  },
+  "tui": "default",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "custom:setup",
+  "switchModelsOnFlag": false
 }

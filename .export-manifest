@@ -11,6 +11,8 @@ global/settings.json
 global/statusline.sh
 global/themes/setup.json
 vault/.claude/agents/code-developer.md
+vault/.claude/agents/code-docs-builder.md
+vault/.claude/agents/code-docs-reviewer.md
 vault/.claude/agents/code-reviewer.md
 vault/.claude/agents/config-reviewer.md
 vault/.claude/agents/essay-builder.md
@@ -22,6 +24,9 @@ vault/.claude/agents/note-reviewer.md
 vault/.claude/agents/presentation-builder.md
 vault/.claude/agents/presentation-reviewer.md
 vault/.claude/agents/researcher.md
+vault/.claude/knowledge/code-docs/google-style.md
+vault/.claude/knowledge/code-docs/learning-style.md
+vault/.claude/knowledge/code-docs/man-style.md
 vault/.claude/knowledge/code/c.md
 vault/.claude/knowledge/code/cmake.md
 vault/.claude/knowledge/code/conduct.md
@@ -51,6 +56,7 @@ vault/.claude/rules/math_format.md
 vault/.claude/rules/mocs.md
 vault/.claude/rules/network_designs.md
 vault/.claude/rules/projects.md
+vault/.claude/rules/projects_professional.md
 vault/.claude/rules/research.md
 vault/.claude/rules/setup_changes.md
 vault/.claude/rules/setup_docs.md

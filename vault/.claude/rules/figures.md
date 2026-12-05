@@ -37,7 +37,8 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_computing.py` | Computing figures | `Y1H1_computing/img/` |
 | `gen_english.py` | English figures | `Y1H1_english/img/` |
 | `gen_<project>.py` | <project> project figures | `projects/<project>/img/` |
-| `gen_<learning-project>.py` | <learning-project> figures; reuses `gen_<project>.py`'s UML, sequence and flowchart helpers | `projects/<learning-project>/img/` |
+| `gen_<learning-project>_ref.py` | <learning-project>-ref figures (learning docs of the old code); reuses `gen_<project>.py`'s UML, sequence and flowchart helpers | `projects/<learning-project>-ref/img/` |
+| `gen_<learning-project>.py` | <learning-project> figures (professional docs of the rewrite): class diagram, modules, wait cycle; the class diagram is data, `CLASS_MODEL`, also read by `gen_drawio.py --uml`; reuses `gen_<project>.py` and `gen_<learning-project>_ref.py` helpers | `projects/<learning-project>/img/` |
 | `gen_networking.py` | networking notes | `networking/img/` |
 | `gen_misc.py` | new misc notes | `misc/img/` |
 | `gen_development.py` | development notes: backup, backend, React, Git, Linear, UI library figures | `development/img/` |
@@ -51,6 +52,6 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_setup_guide.py` | the readable guide to one session | `setup/docs/img/setup-claude-guide.svg`; no arguments, run by `inchidere.sh` |
 | `gen_setup_docs.py` | figures of the how-Claude-works notes | `setup/docs/img/` |
 | `gen_net.py` | a network design's topology, from its network spec | `network_designs/<name>/img/`; argument = design name |
-| `gen_drawio.py` | the editable `.drawio.svg` of a design (when and how: `network_designs.md`) | argument = design name |
+| `gen_drawio.py` | the editable `.drawio.svg` of a design (when and how: `network_designs.md`), or with `--uml <project>` of a project's class diagram from its generator's `CLASS_MODEL` (`projects.md`); run with the vault-verify Python | argument = design name, or `--uml <project>` |
 
 The three setup maps are embedded in `setup/docs/setup_brain.md`.

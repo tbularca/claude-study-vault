@@ -37,6 +37,9 @@ What is checked, per note:
 - a spec sheet in specs/: a <topic>-spec.md name, only the `spec` tag (used
   nowhere else), a known `status`, and the sections its status requires,
   in order (spec_problems);
+- a project doc in projects/ with a `docs_style` property: the value names
+  a style file .claude/knowledge/code-docs/<value>-style.md that exists
+  (docs_style_problems; the property is not yet required);
 - a word rejected by a glossary whose folders hold the note (`_Avoid_` /
   `_Evita_`): printed as a "warning:" line, never counted
   (glossary_check.py, note_warnings).
@@ -82,6 +85,7 @@ DEVELOPMENT_TOPICS = {  # .claude/rules/development.md
     "backend",
     "frontend",
     "product",
+    "documentation",
 }
 PSYCHOLOGY_TOPICS = {  # .claude/rules/psychology.md
     "behavior",
@@ -225,6 +229,13 @@ SPEC_SECTIONS_BY_STATUS = {
     "accepted": SPEC_ACCEPTED_SECTIONS,
     "built": SPEC_ACCEPTED_SECTIONS,
 }
+# Professional project docs name their style in the overview's frontmatter,
+# `docs_style: man` (projects_professional.md). A value is
+# valid when its style file exists, so a new style needs no change here.
+PROJECTS_FOLDER = "projects/"
+CODE_DOCS_STYLE_FOLDER = os.path.join(".claude", "knowledge", "code-docs")
+STYLE_FILE_SUFFIX = "-style.md"
+DOCS_STYLE = re.compile(r"^docs_style:[ \t]*(.*?)[ \t]*$", re.M)
 LEVEL_TWO_HEADING = re.compile(r"^## .*$", re.M)
 MOC_FILE = re.compile(r"(^|/)\d{3}_[^/]*\.md$")
 MOC_PROPERTY = re.compile(r"^moc:.*\n(?:[ \t]+-.*\n)*", re.M)
@@ -261,6 +272,25 @@ for path in FILES:
     BY_NAME.setdefault(os.path.basename(path), []).append(path)
     if path.endswith(".md"):
         BY_NAME.setdefault(os.path.basename(path)[:-3], []).append(path)
+
+
+def docs_styles() -> set[str]:
+    """The docs styles that have a style file in .claude/knowledge/code-docs/.
+
+    Read here because all_vault_files skips hidden folders like .claude/.
+    """
+    folder = os.path.join(VAULT, CODE_DOCS_STYLE_FOLDER)
+    if not os.path.isdir(folder):
+        return set()
+    return {
+        name.removesuffix(STYLE_FILE_SUFFIX)
+        for name in os.listdir(folder)
+        if name.endswith(STYLE_FILE_SUFFIX)
+    }
+
+
+# Read once for the whole run, not once per note.
+DOCS_STYLES = docs_styles()
 
 
 def headings(path: str) -> set[str]:
@@ -690,6 +720,29 @@ def spec_problems(path: str, text: str) -> list[str]:
     return problems
 
 
+def docs_style_problems(path: str, text: str) -> list[str]:
+    """A project doc whose `docs_style` names no style file.
+
+    code-docs-builder writes the docs in the style this property names, so
+    a value without its style file leaves it with no layout to follow.
+    Only the frontmatter is read: the same text in prose is not the property.
+    """
+    if not path.startswith(PROJECTS_FOLDER):
+        return []
+    frontmatter = re.match(r"---\n(.*?)\n---", text, re.S)
+    match = DOCS_STYLE.search(frontmatter.group(1)) if frontmatter else None
+    if not match:
+        return []
+    style = match.group(1).strip("'\"")
+    if style in DOCS_STYLES:
+        return []
+    style_file = f"{CODE_DOCS_STYLE_FOLDER}/{style}{STYLE_FILE_SUFFIX}"
+    known = ", ".join(sorted(DOCS_STYLES)) or "niciunul"
+    return [
+        f"docs_style '{style}' necunoscut: nu exista {style_file} (stiluri: {known})"
+    ]
+
+
 def banned_word_allowed(word: str, folder: str, path: str) -> bool:
     """Places where a banned word is legitimate content, not chat style."""
     if folder == "c_cpp" and word == "try":
@@ -815,6 +868,7 @@ def check(path: str) -> list[str]:
     problems += exercise_problems(path, prose)
     problems += decision_problems(path, text)
     problems += spec_problems(path, text)
+    problems += docs_style_problems(path, text)
     if glossary_check.is_glossary_file(path):
         problems += glossary_check.format_problems(path, text, VAULT)
     elif glossary_check.is_misplaced_glossary(path):
