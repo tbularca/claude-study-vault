@@ -551,7 +551,7 @@ def pdf_form(path: str, target: str) -> str | None:
     matematica_baza.md, course_pdf_transcriptions.md):
     - course MOC: materiale/<file>.pdf
     - matematica_baza/: the full vault path
-    - materiale_md/: <file>.pdf
+    - materiale_md/ and rezolvari/: <file>.pdf
     Elsewhere no rule applies. A rename in Obsidian rewrites links to the
     short form, which is why this is checked.
     """
@@ -562,7 +562,7 @@ def pdf_form(path: str, target: str) -> str | None:
     if re.match(r"Y\d+H\d+_[^/]+/\d{3}_[^/]+\.md$", path):
         course_dir = os.path.dirname(path) + "/"
         return target[len(course_dir) :] if target.startswith(course_dir) else target
-    if re.match(r"Y\d+H\d+_[^/]+/materiale_md/", path):
+    if re.match(r"Y\d+H\d+_[^/]+/(materiale_md|rezolvari)/", path):
         return os.path.basename(target)
     return None
 

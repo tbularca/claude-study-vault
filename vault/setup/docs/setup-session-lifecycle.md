@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 56
+revision: 57
 last_edited: 2026-12-05
 ---
 
@@ -30,7 +30,7 @@ Three things run without being asked:
 
 Claude works out loud: one line before each step saying what it does, one line after saying what it showed. Long runs get live progress instead of a silent wait. A lone "." from the owner is a keep-alive for the context cache and gets a single "." back.
 
-Tickets are claimed before work on them starts and updated as soon as a task ends, not at the end of the session. Closing the last open ticket of a spec sheet's build plan also sets that spec sheet to `status: built`.
+A big task of Claude's own (setup or vault upkeep, never faculty work) is split into one ticket per part before work starts; a small one gets none. Tickets are claimed before work on them starts and closed as soon as their part is done, not at the end of the session. Closing the last open ticket of a spec sheet's build plan also sets that spec sheet to `status: built`.
 
 ## Three ways to end
 
@@ -60,6 +60,8 @@ Which ending to use depends on whether the owner will continue soon and whether 
 After the session, only the disk remains: the log entry (written for Claude, one line per field: topic, done, decisions, open, files), the resume message after a `wrapup`, the memories, the ticket queue, the change log of the setup and the git history of both repos. The next session's start routine reads exactly these.
 
 ## References
+
+Files read on 2026-12-05 (big tasks split into tickets): the vault `CLAUDE.md` (Session logs).
 
 Files read on 2026-12-03 (spec sheets): `.claude/skills/ticket-list/SKILL.md`, `.claude/memory/spec-sheet-template.md` (Q1, Q8).
 

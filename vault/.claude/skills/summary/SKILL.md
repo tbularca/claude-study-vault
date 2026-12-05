@@ -1,6 +1,6 @@
 ---
 name: summary
-description: Write the Romanian md version (transcriere, same name as the source) or a worked solution (_rezolvat) of a course material in a Y*H*_ course folder - lecture or lab PDF, book chapter, exercise sheet or exam model - into materiale_md/ (Ethics readings - prezentare-N/). Use when the owner asks to summarize, transcribe, solve or "fa rezumatul/transcrierea/rezolvarea" for a course file. Not for scanned handwritten notes in cursuri_scan/ (those get 1:1 transcriptions in cursuri_md/).
+description: Write the Romanian md version (transcriere, same name as the source) or a worked solution (_rezolvat) of a course material in a Y*H*_ course folder - lecture or lab PDF, book chapter, exercise sheet or exam model - into materiale_md/ (solutions - rezolvari/; Ethics readings - prezentare-N/). Use when the owner asks to summarize, transcribe, solve or "fa rezumatul/transcrierea/rezolvarea" for a course file. Not for scanned handwritten notes in cursuri_scan/ (those get 1:1 transcriptions in cursuri_md/).
 ---
 
 # Course source transcription or solution
@@ -22,7 +22,7 @@ Arguments: $ARGUMENTS (the source file, or the course and topic)
 | lecture, lab guide, book chapter | `<source>.md` (same name as the source) | course tag(s) only |
 | exercise sheet, exam model, test | `<source>_rezolvat.md` | course tag(s) + `rezolvat` |
 
-The file goes in the course `materiale_md/` (naming: `cursuri.md`, Layout). Exception: Ethics book chapters are summaries in `prezentare-N/`, named and formatted as in `cursuri.md` (Y1H1_ethics). `Y1H1_english/`: solve tests or exercises only when the owner asks.
+A transcription goes in the course `materiale_md/`, a `_rezolvat` solution in its `rezolvari/` (naming and folders: `cursuri.md`, Layout). Exception: Ethics book chapters are summaries in `prezentare-N/`, named and formatted as in `cursuri.md` (Y1H1_ethics). `Y1H1_english/`: solve tests or exercises only when the owner asks.
 
 State the file name, the folder and the planned figures in one line and continue. Wait for the owner's OK only for a chapter set or a whole book (the big-task report of `answer-style.md`).
 

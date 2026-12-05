@@ -1,15 +1,16 @@
 ---
 paths:
   - "Y*H*_*/materiale_md/**"
+  - "Y*H*_*/rezolvari/**"
 ---
 
-# Transcriptions of course PDFs (`Y*H*_*/materiale_md/`)
+# Transcriptions and solutions of course PDFs (`Y*H*_*/materiale_md/`, `Y*H*_*/rezolvari/`)
 
-Scope: `materiale_md/` in the course folders only: the md version of a source from `materiale/` (lecture, lab guide) and solved exercise sheets / exam models / tests. Not for handwritten scans (`cursuri_md/`, rule `course_scan_transcriptions.md`), not for `matematica_baza/` notes. Procedure: the `summary` skill. Each course keeps the format its existing transcriptions already use: the common part below, plus its own section. When unsure, open the course's existing transcription named in its section and copy its shape.
+Scope: `materiale_md/` and `rezolvari/` in the course folders only: the md version of a source from `materiale/` (lecture, lab guide) in `materiale_md/`, and solved exercise sheets / exam models / tests / homework in `rezolvari/` (`cursuri.md`, Layout). Not for handwritten scans (`cursuri_md/`, rule `course_scan_transcriptions.md`), not for `matematica_baza/` notes. Procedure: the `summary` skill. Each course keeps the format its existing transcriptions already use: the common part below, plus its own section. When unsure, open the course's existing transcription named in its section and copy its shape.
 
 ## Name and tags
 
-- Name: as in `cursuri.md` (Layout): same name as the source; solved exercise sheets, exam models and tests `<source>_rezolvat.md`.
+- Name: as in `cursuri.md` (Layout): same name as the source; solved exercise sheets, exam models and tests `<source>_rezolvat.md`, in `rezolvari/`.
 - Tags: the course tag(s) from `cursuri.md` (Per course); a solution adds `rezolvat`. Transcriptions get no type tag.
 
 ## Common format (every course)
@@ -55,7 +56,7 @@ Examples: `Y1H1_computing/materiale_md/cap1_introducere_calculator.md` (course),
 
 ## `_rezolvat` files (every course)
 
-Examples: `Y1H1_programming/materiale_md/examen_model_rezolvat.md`, `Y1H1_calculus/materiale_md/cap3_serii_numere_reale_aplicatii_rezolvat.md`.
+Examples: `Y1H1_programming/rezolvari/examen_model_rezolvat.md`, `Y1H1_calculus/rezolvari/cap3_serii_numere_reale_aplicatii_rezolvat.md`.
 
 - Title: Programming `# Programming 1 model de examen: rezolvat pas cu pas`; math `# Cap. <N> <source title>` (e.g. `# Cap. 3 Serii de numere reale, aplicatii`). Then a short paragraph: link to the PDF, what each answer contains, and how the answers were verified. Exam facts from the PDF (points, time, weight) when the source has them.
 - A map of the questions first, as a table: Programming `## Harta intrebarilor` (Nr. / Tema / Raspuns / Ce trebuie sa stii); math `## 1. Harta exercitiilor` (Ex. / Ce se cere / Tehnica / Pagina).

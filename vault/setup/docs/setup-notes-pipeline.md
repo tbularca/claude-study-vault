@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 7
-last_edited: 2026-12-03
+revision: 8
+last_edited: 2026-12-05
 ---
 
 # How Claude works: from a source to a note
@@ -26,7 +26,7 @@ The procedure comes from a skill, the format from the folder rule:
 
 | Source | Skill | Folder rule | Result |
 |---|---|---|---|
-| course PDF (lecture, lab, exercise sheet) | `summary` | `course_pdf_transcriptions.md` | `materiale_md/<same name>.md` or `_rezolvat.md` |
+| course PDF (lecture, lab, exercise sheet) | `summary` | `course_pdf_transcriptions.md` | `materiale_md/<same name>.md` or `rezolvari/<same name>_rezolvat.md` |
 | handwritten scan | none (the rule is the procedure) | `course_scan_transcriptions.md` | `cursuri_md/<same name>.md`, a 1:1 transcription |
 | book or long source outside the courses | `book-notes` | `cert.md`, `c_cpp.md`, `psychology.md`, `security.md`, `misc.md`, `networking.md` | topic notes in that folder |
 

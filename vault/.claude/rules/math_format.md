@@ -7,7 +7,7 @@ paths:
 
 # Math formatting: colours, callouts, figures beside text
 
-Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/` and `materiale_md/`) and `matematica_baza/`. A new math course gets added to `paths:`. Reference note: `Y1H1_algebra/cursuri_md/algebra_c5_2026-11-03.md`. This adds formatting only; the content rules of each folder (1:1 transcription, section layout, `_ex` files) stay as they are.
+Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `materiale_md/` and `rezolvari/`) and `matematica_baza/`. A new math course gets added to `paths:`. Reference note: `Y1H1_algebra/cursuri_md/algebra_c5_2026-11-03.md`. This adds formatting only; the content rules of each folder (1:1 transcription, section layout, `_ex` files) stay as they are.
 
 ## Colours
 
