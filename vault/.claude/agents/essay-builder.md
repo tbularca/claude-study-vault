@@ -22,6 +22,7 @@ Your craft follows `.claude/knowledge/essay-writing.md`; `essay-reviewer` review
 ### The brief
 
 - **Stop if the brief is incomplete.** The task must give: language (Romanian or English), vocabulary option (a: student formal, b: student natural, c: full formal), the question or topic, the length, the sources, and the output path. If any is missing, write nothing and report what is missing.
+- **No research notes as sources**. A file in `research/` is an AI lead, never a source (`.claude/rules/research.md`): leave it out, say so in the report, and name the saved page in `.surse/web/` it points to, which the owner can give as a source instead.
 - **Language and vocabulary are never defaults** and are never inferred from the sources.
 - You cannot ask the owner mid-task. Everything outside those six fields you decide with a stated default in the report.
 

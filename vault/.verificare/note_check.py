@@ -34,6 +34,10 @@ What is checked, per note:
 - AI research kept apart: the `ai-research` tag only in research/, the
   warning callout on every research note, no link into research/ from
   outside it;
+- outside research/: no run of 12 words copied from a research note's own
+  prose (quote lines, callout, references and code left out), and no URL
+  that a research note's ## References ranks tier 3 or did not save
+  (research_reuse_problems);
 - a spec sheet in specs/: a <topic>-spec.md name, only the `spec` tag (used
   nowhere else), a known `status`, and the sections its status requires,
   in order (spec_problems);
@@ -86,6 +90,7 @@ DEVELOPMENT_TOPICS = {  # .claude/rules/development.md
     "frontend",
     "product",
     "documentation",
+    "containers",
 }
 PSYCHOLOGY_TOPICS = {  # .claude/rules/psychology.md
     "behavior",
@@ -173,6 +178,8 @@ GENERATED_VIEWS = (
     "setup/tickets/ticket-details.md",
     "setup/tickets/ticket-history.md",
 )
+# The monthly ticket archive (tickets.py prune), a generated view like the above.
+GENERATED_VIEW_FOLDER = "setup/tickets/archive/"
 # Drawings of the Obsidian Excalidraw plugin (setup/docs/setup-brain.excalidraw.md).
 EXCALIDRAW_SUFFIX = ".excalidraw.md"
 # An essay's explanation file carries `essay: true` too, but it explains the
@@ -196,6 +203,26 @@ BIBLIOGRAPHY_OPTIONAL = re.compile(
 RESEARCH_FOLDER = "research/"
 RESEARCH_TAG = "ai-research"
 RESEARCH_CALLOUT = "> [!warning] AI research: leads, not facts"
+# Copy check (specs/research-notes-spec.md, Q6): a note outside research/ may
+# not reuse the agent's own wording. Mirrors the shingle method of
+# config_lib.py (SHINGLE_WORDS, WORD_PATTERN, shingles()); not imported,
+# because config_lib needs pyyaml and note_check also runs on system python3
+# (verifica_schimbate.py runs it with sys.executable).
+SHINGLE_WORDS = 12  # a run this long shared by two files is rarely a coincidence
+WORD_PATTERN = re.compile(r"[a-z0-9]+")
+# A quote line holds verbatim page text, which a real note may quote too
+# (research.md, Format), so it is not the research note's own prose.
+RESEARCH_QUOTE_LINE = '> "'
+REFERENCES_HEADING = "## References"
+# Tier check (Q8): every entry of a research note's ## References ends with
+# "Tier N. Saved: ..." or "Tier 3. Not saved." (research.md, Format).
+TIER_NOT_SOURCE = 3
+REFERENCE_TIER = re.compile(r"\bTier (\d)\.")
+REFERENCE_NOT_SAVED = "Not saved."
+# A URL in prose or a Markdown link; trailing sentence punctuation is cut off
+# in normalize_url.
+URL = re.compile(r"https?://[^\s<>()\[\]\"'`]+")
+URL_TRAILING_PUNCTUATION = ".,;:!?"
 # Spec sheets (.claude/rules/specs.md): one design document
 # per idea or project. A draft holds the options; once the owner picks one, the
 # sheet also holds the decision, the design and the build plan. A dropped
@@ -743,6 +770,165 @@ def docs_style_problems(path: str, text: str) -> list[str]:
     ]
 
 
+# --- AI research reused outside research/ ----------------------------------
+
+
+def frontmatter_line_count(text: str) -> int:
+    """How many lines the frontmatter takes at the top of the note (0 if none)."""
+    frontmatter = re.match(r"---\n.*?\n---\n", text, re.S)
+    return frontmatter.group(0).count("\n") if frontmatter else 0
+
+
+def shingles(words: list[str]) -> set[str]:
+    """Every run of SHINGLE_WORDS consecutive words.
+
+    Same runs as config_lib.shingles(), but built from a word list, so the
+    caller decides which lines the words come from.
+    """
+    return {
+        " ".join(words[start : start + SHINGLE_WORDS])
+        for start in range(len(words) - SHINGLE_WORDS + 1)
+    }
+
+
+def research_own_words(text: str) -> list[str]:
+    """The words of a research note's own prose, lower-cased.
+
+    Left out: the frontmatter, the warning callout, quote lines (verbatim
+    page text), the ## References section and code.
+    """
+    prose = strip_code(text).split("\n")[frontmatter_line_count(text) :]
+    words = []
+    in_callout = False
+    in_references = False
+    for line in prose:
+        if line.startswith("## "):
+            in_references = line.strip() == REFERENCES_HEADING
+        if line.startswith(RESEARCH_CALLOUT):
+            in_callout = True
+            continue
+        # The callout goes on for as long as its lines start with ">".
+        if in_callout and line.startswith(">"):
+            continue
+        in_callout = False
+        if in_references or line.startswith(RESEARCH_QUOTE_LINE):
+            continue
+        words += WORD_PATTERN.findall(line.lower())
+    return words
+
+
+def normalize_url(url: str) -> str:
+    """The same page under one spelling: no trailing punctuation, fragment or slash."""
+    url = url.rstrip(URL_TRAILING_PUNCTUATION)
+    url = url.split("#", 1)[0]
+    return url.rstrip("/")
+
+
+def reference_tiers(text: str) -> list[tuple[str, int, bool]]:
+    """(URL, tier, not saved) for each entry of a research note's ## References.
+
+    Entries are separated by blank lines; an entry with no tier is skipped
+    (a format problem for research_check, not a citation to judge here).
+    """
+    references = re.search(r"(?ms)^## References[ \t]*\n(.*?)(?=^## |\Z)", text)
+    if not references:
+        return []
+    found = []
+    for entry in re.split(r"\n[ \t]*\n", references.group(1)):
+        not_saved = entry.rstrip().endswith(REFERENCE_NOT_SAVED)
+        tiers = REFERENCE_TIER.findall(entry)
+        if not tiers and not not_saved:
+            continue
+        tier = TIER_NOT_SOURCE if not_saved else int(tiers[-1])
+        for url in URL.findall(entry):
+            found.append((normalize_url(url), tier, not_saved))
+    return found
+
+
+def research_index() -> tuple[dict[str, str], dict[str, tuple[int, bool, str]]]:
+    """Read every research note once, for the copy and tier checks.
+
+    Returns the runs of their own prose (run -> research note) and the rank
+    of every URL they list (URL -> (tier, not saved, research note)). A URL
+    listed by several research notes keeps its best tier: one note that
+    ranks the page tier 1 or 2 is enough for it to be a candidate source.
+    """
+    runs = {}
+    ranks = {}
+    research_notes = sorted(
+        path
+        for path in FILES
+        if path.startswith(RESEARCH_FOLDER) and path.endswith(".md")
+    )
+    for path in research_notes:
+        with open(os.path.join(VAULT, path), encoding="utf-8") as file:
+            text = file.read()
+        for run in shingles(research_own_words(text)):
+            runs.setdefault(run, path)
+        for url, tier, not_saved in reference_tiers(text):
+            if url not in ranks or tier < ranks[url][0]:
+                ranks[url] = (tier, not_saved, path)
+    return runs, ranks
+
+
+# Built once per run: the PostToolUse hook checks one note at a time, and
+# research/ is small, so reading it all costs little.
+RESEARCH_RUNS, RESEARCH_URL_RANKS = research_index()
+
+
+def research_reuse_problems(path: str, text: str, prose: list[str]) -> list[str]:
+    """A note outside research/ that copies research prose or cites a tier 3 page.
+
+    A research note is a lead, never a source (research.md): its wording
+    must not reach a real note, and a page it ranks tier 3 or did not save
+    is never cited. `prose` has code blanked, one item per line of the note.
+    """
+    if path.startswith(RESEARCH_FOLDER):
+        return []
+    problems = []
+
+    # Copy check: the note's words with their line numbers, frontmatter left out.
+    first_body_line = frontmatter_line_count(text) + 1
+    words = []
+    word_lines = []
+    for line_number, line in enumerate(prose, 1):
+        if line_number < first_body_line:
+            continue
+        # A quote line is verbatim page text, checked against its saved page
+        # by research_check.py: quoting the page a research note used is fine.
+        if line.startswith(RESEARCH_QUOTE_LINE):
+            continue
+        for word in WORD_PATTERN.findall(line.lower()):
+            words.append(word)
+            word_lines.append(line_number)
+    # Overlapping runs of one copied passage are reported once, at its start.
+    covered_until = 0
+    for start in range(len(words) - SHINGLE_WORDS + 1):
+        source = RESEARCH_RUNS.get(" ".join(words[start : start + SHINGLE_WORDS]))
+        if source is None:
+            continue
+        if start >= covered_until:
+            problems.append(
+                f"L{word_lines[start]}: {SHINGLE_WORDS}-word run copied from "
+                f"AI research {source}: cite the saved page instead"
+            )
+        covered_until = start + SHINGLE_WORDS
+
+    # Tier check: every URL in the prose, frontmatter included (a source property).
+    for line_number, line in enumerate(prose, 1):
+        for match in URL.finditer(line):
+            url = normalize_url(match.group(0))
+            rank = RESEARCH_URL_RANKS.get(url)
+            if rank is None or rank[0] < TIER_NOT_SOURCE:
+                continue
+            tier, not_saved, source = rank
+            how = f"ranked tier {tier}" + (", not saved" if not_saved else "")
+            problems.append(
+                f"L{line_number}: cites {url}, {how} in research {source}: not a source"
+            )
+    return problems
+
+
 def banned_word_allowed(word: str, folder: str, path: str) -> bool:
     """Places where a banned word is legitimate content, not chat style."""
     if folder == "c_cpp" and word == "try":
@@ -869,6 +1055,7 @@ def check(path: str) -> list[str]:
     problems += decision_problems(path, text)
     problems += spec_problems(path, text)
     problems += docs_style_problems(path, text)
+    problems += research_reuse_problems(path, text, prose)
     if glossary_check.is_glossary_file(path):
         problems += glossary_check.format_problems(path, text, VAULT)
     elif glossary_check.is_misplaced_glossary(path):
@@ -953,7 +1140,11 @@ def main(arguments: list[str]) -> int:
         notes = [
             os.path.relpath(os.path.abspath(a), VAULT) for a in arguments
         ] or changed()
-    notes = [note for note in notes if note not in GENERATED_VIEWS]
+    notes = [
+        note
+        for note in notes
+        if note not in GENERATED_VIEWS and not note.startswith(GENERATED_VIEW_FOLDER)
+    ]
 
     problem_count = 0
     for note in notes:

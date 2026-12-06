@@ -15,4 +15,4 @@ The queue is `.claude/tickets.yaml`, written only through `.verificare/tickets.p
 2. **Always then:** run `show` and paste its output to the owner verbatim in a code block, with nothing added inside it. `show` prints the welcome-screen layout: overdue tickets, then the top 10, then "+ N more".
 3. After the block, one line at most: what changed, or a ticket that needs the owner (blocked on his go, overdue). Nothing else.
 
-For every ticket, done ones included, run `list --all` instead of `show`.
+For open tickets and those closed in the last 14 days, done ones included, run `list --all` instead of `show`; an older one was pruned to the archive: `grep -rh "Ticket N " setup/tickets/archive/`.

@@ -1,6 +1,6 @@
 # Code agent conduct
 
-Shared by `code-developer`, `code-reviewer` and `summary`; the main session reads its Code styles section. CLAUDE.md is already in your context; the verification, permissions and shell-command rules are in `~/.claude/rules/` (`verification.md`, `shell-and-permissions.md`): if they are not in your context, read those two files first. This file holds what they do not say. Based on an earlier public Claude setup `knowledge/agent-conduct.md` and its cpp agents, with the ECC `code-reviewer` filters.
+Shared by `code-developer`, `code-reviewer`, `note-builder` and `summary`; the main session reads its Code styles section. CLAUDE.md is already in your context; the verification, permissions and shell-command rules are in `~/.claude/rules/` (`verification.md`, `shell-and-permissions.md`): if they are not in your context, read those two files first. This file holds what they do not say. Based on an earlier public Claude setup `knowledge/agent-conduct.md` and its cpp agents, with the ECC `code-reviewer` filters.
 
 ## Languages
 
@@ -29,7 +29,7 @@ Every piece of code is written in one code style (term in `setup/glossaries/setu
 
 - **Choice:** the default comes from the table; a `Style: <name>` line in the brief overrides it. Code copied from a course source keeps the source's form, and C course code follows Context below.
 - **Review:** the reviewer judges the code against its style and reports a break of it as a finding.
-- **Who writes it**: `code-developer` takes project repos (`<repos>/`) and new or multi-file programs. Code blocks in notes, `_rezolvat` solutions, `.verificare/` check files and one-line fixes stay in the main session. Every spawn is asked first (subagent rule).
+- **Who writes it**: `code-developer` takes project repos (`<repos>/`) and new or multi-file programs. `.verificare/` check files and one-line fixes stay in the main session. Code blocks in notes and `_rezolvat` solutions are written by whoever writes the note: the main session, or `note-builder` when a skill handed it the note. Every spawn is asked first (subagent rule).
 - **Updates:** as the vault CLAUDE.md says (Code styles learn from my code); an agent proposes it under Practices worth adopting.
 
 ## Boundaries

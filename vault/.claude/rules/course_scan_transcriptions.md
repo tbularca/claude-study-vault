@@ -8,6 +8,8 @@ paths:
 
 Scope: `cursuri_scan/` and `cursuri_md/` in the course folders only. Not for PDF transcriptions (`materiale_md/`, rule `course_pdf_transcriptions.md`): no "Pe scurt", no sections per topic, no Tehnici/Greseli frecvente here.
 
+Who writes: several scans at once, or any scan when the owner asks, go to the `note-builder` agent, one file each (type: scan transcription), asked first like any agent; the main session draws the figures and writes the check file from its report. One scan is transcribed in the main session, and its own additions (callouts, footnotes, answers) get a writing pass with `.claude/knowledge/note-writing.md`.
+
 ## Sources
 
 - Lecture/seminar notes: `<subj>_<c|s><N>_<YYYY-MM-DD>.pdf`, handwritten, no text layer. Render the pages (`pdftoppm`, zoom dense areas); `.surse/` has nothing for them.

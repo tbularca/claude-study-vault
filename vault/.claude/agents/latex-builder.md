@@ -26,6 +26,7 @@ You typeset documents in LaTeX. The result must compile cleanly, follow the styl
 ### The brief
 
 - **Stop if the brief is incomplete.** In `new` mode the task must give: `style`, the fields the style file asks for, language, the sources and the title. In `edit` mode: the path and the change. If anything is missing, write nothing and report what is missing. You cannot ask the owner mid-task.
+- **No research notes as sources**. A file in `research/` is an AI lead, never a source (`.claude/rules/research.md`): leave it out, say so in the report, and name the saved page in `.surse/web/` it points to, which the owner can give as a source instead.
 - **Author default:** <author>, <faculty>, <university>.
 
 ### Files

@@ -17,6 +17,7 @@ Scope: every figure in the vault (`.figuri/` scripts and all `img/` folders). Co
 - Generate only the figures you created or changed (call the script with the figure function names, e.g. `python3 .figuri/gen_svg.py fig_name`); never regenerate others.
 - Before naming a new figure, check that the name is free in the target `img/` folder: `save()` overwrites an existing figure with the same name.
 - `save()` writes a figure where it already exists in the vault, else to the script's default `img/` folder, or to `out=` when given.
+- **Source first**: before a figure function is written, every label, arrow and grouping in it is tied to a place in a source read in the session (the note's source, or the output of a run for a measured figure), and the function's docstring names that source. A label no source supports is left out, and no example name (a file, a host, a process) is invented where the source gives none. The visual check below then judges only the layout.
 - Visual check: only new or modified figures, one at a time (`python3 .figuri/preview.py <file.svg>` → PNG in `.figuri/_preview/`, then view it).
 
 ## The scripts in `.figuri/`
@@ -41,7 +42,8 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_<learning-project>.py` | <learning-project> figures (professional docs of the rewrite): class diagram, modules, wait cycle; the class diagram is data, `CLASS_MODEL`, also read by `gen_drawio.py --uml`; reuses `gen_<project>.py` and `gen_<learning-project>_ref.py` helpers | `projects/<learning-project>/img/` |
 | `gen_networking.py` | networking notes | `networking/img/` |
 | `gen_misc.py` | new misc notes | `misc/img/` |
-| `gen_development.py` | development notes: backup, backend, React, Git, Linear, UI library figures | `development/img/` |
+| `gen_research.py` | the figures of explained research notes, from the builder's plan (`research.md`) | `research/img/` |
+| `gen_development.py` | development notes: backup, backend, React, Git, Linear, UI library, documentation and Docker figures | `development/img/` |
 | `gen_psychology.py` | psychology notes: Nolan, Hughes, Willink figures | `psychology/img/` |
 | `gen_pom.py` | Housel "The Psychology of Money" figures, kept apart from `gen_psychology.py` | `psychology/img/` |
 | `gen_moc_map.py` | MOC maps, from the MOC itself (`mocs.md`) | argument = MOC file(s), `--changed` or `--all` |

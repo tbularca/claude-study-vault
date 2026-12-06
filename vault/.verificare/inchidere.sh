@@ -11,7 +11,8 @@
 #   materii.py regenerates "## Materii" in 001_materii.md; revizie.py
 #   bumps revision/last_edited on changed notes and MOCs; the MOC map scripts
 #   redraw changed maps; cuvinte_eseu.py updates essays' "words" property;
-#   tickets.py prune drops old closed tickets from .claude/tickets.yaml.
+#   tickets.py prune moves old closed tickets from .claude/tickets.yaml to
+#   one line each in setup/tickets/archive/YYYY-MM.md.
 # Needs: python3, the vault-verify venv (~/.local/share/vault-verify), git.
 
 cd "$(dirname "$0")/.." || exit 1
@@ -46,7 +47,8 @@ $VERIFY_PYTHON .verificare/push_check_selftest.py | grep -v " 0 problems$"
 echo "## 1. Backup"
 python3 .verificare/backup_age.py | grep -v " 0 problems$"
 
-# Closed tickets older than 14 days leave the queue (git history keeps them);
+# Closed tickets older than 14 days leave the queue (one line each stays in
+# setup/tickets/archive/);
 # nothing else ever calls prune, so the file would only grow.
 echo "## 1. Tickets"
 $VERIFY_PYTHON .verificare/tickets.py prune | grep -v "^Pruned 0 "

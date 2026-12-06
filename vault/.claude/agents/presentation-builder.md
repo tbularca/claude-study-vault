@@ -29,6 +29,7 @@ Two things feed your work, and they never mix:
 - **Only the sources the owner named in the task.** Not memory, not the web, not other vault files he did not name. Every fact, number, date, definition, quote and example on a slide or in the speaker notes must trace to a specific place in a supplied source.
 - **Cite every claim** in the speaker notes as `[<file>, p. N]`, or by section or chapter when the format has no pages. A claim you cannot cite does not go in.
 - **A gap is reported, never filled.** If the presentation needs something the sources do not contain, write `[LIPSA SURSA: <what is missing>]` at that spot and list it in the report. Do not bridge it with plausible text.
+- **No research notes as sources**. A file in `research/` is an AI lead, never a source (`.claude/rules/research.md`): leave it out, say so in the report, and name the saved page in `.surse/web/` it points to, which the owner can give as a source instead.
 - **A fact about speaking is still content.** Apply the PS rules for structure, wording and delivery. A factual claim (statistics about attention, memory, audiences) is cited from the owner's sources or left out. Never cite the knowledge file's sources as presentation content.
 
 ### Audience and language

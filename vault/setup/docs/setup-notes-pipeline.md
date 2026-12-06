@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 8
-last_edited: 2026-12-05
+revision: 9
+last_edited: 2026-12-06
 ---
 
 # How Claude works: from a source to a note
@@ -18,7 +18,7 @@ The owner adds the source himself: course PDFs in a course's `materiale/`, scans
 
 ## 2. The text
 
-Reading a PDF page by page is expensive, so `bash .surse/extrage_txt.sh` extracts every PDF, DOCX and EPUB once into `.surse/<same path>.txt`, and Claude reads that text instead. `.surse/pagina.py "text"` finds the page a passage is on, for page links. Two exceptions send Claude back to the rendered page: math PDFs, where the text extraction drops minus signs and other operators (every formula and number is taken from the page image), and scans, which have no text layer at all.
+Reading a PDF page by page is expensive, so `bash .surse/extrage_txt.sh` extracts every PDF, DOCX and EPUB once into `.surse/<same path>.txt`, and Claude reads that text instead. `.surse/pagina.py "text"` finds the page a passage is on, for page links. A web page is saved as text with `.surse/web_txt.sh`, which saves nothing for an HTTP error page or a page whose text matches one already saved, and says which. Two exceptions send Claude back to the rendered page: math PDFs, where the text extraction drops minus signs and other operators (every formula and number is taken from the page image), and scans, which have no text layer at all.
 
 ## 3. The rules for this kind of note
 
@@ -29,6 +29,8 @@ The procedure comes from a skill, the format from the folder rule:
 | course PDF (lecture, lab, exercise sheet) | `summary` | `course_pdf_transcriptions.md` | `materiale_md/<same name>.md` or `rezolvari/<same name>_rezolvat.md` |
 | handwritten scan | none (the rule is the procedure) | `course_scan_transcriptions.md` | `cursuri_md/<same name>.md`, a 1:1 transcription |
 | book or long source outside the courses | `book-notes` | `cert.md`, `c_cpp.md`, `psychology.md`, `security.md`, `misc.md`, `networking.md` | topic notes in that folder |
+
+Who writes the text depends on the size of the job. One note is written by Claude in the main session. For a big task (several notes, a chapter set, several scans) or on the owner's word, the skill, or the main session for scans, hands each file to the `note-builder` agent with a brief (path, type, scope, sources, sibling notes, folder rule). The builder writes only that file, code included, and checks it before reporting: every fact grepped in the sources, `note_check.py`, the writing criteria of `.claude/knowledge/note-writing.md`. The main session keeps everything shared and reads only what it uses: the figure and check rules and the outline of the source, never the folder rule or the full source a builder will read itself. It draws the figures from the builder's list of labels and their sources, opening only those places, writes the check file from its list of examples, adds its proposed glossary terms, and runs the final verification (decision 0044).
 
 Course notes are in Romanian without diacritics, with the English technical term in parentheses at first use. The folders `cert/`, `c_cpp/`, `misc/`, `development/`, `psychology/`, `security/`, `networking/`, `projects/`, `network_designs/` and `specs/` are in English only. Math notes follow `math_format.md` as well. Before writing a new file, Claude reads the folder rule and one existing note of the same kind, to copy its shape.
 
@@ -42,7 +44,7 @@ A note names its sources by links: the source line under the intro links the cou
 
 ## 5. Figures
 
-Figures are SVG, never ASCII art, drawn by Python scripts in `.figuri/` (one generator per course or folder, for example `gen_algebra.py`) into the `img/` folder next to the note. A curve is computed from the actual function, not sketched. Only the new or changed figures are generated, and each is previewed as a PNG and looked at before it goes in the note. On a scan, a drawing that sits beside the text on the sheet floats beside the text in the note too. In math notes, a symbol that names an element of a figure takes that element's colour in the text, applied by `culori_figura.py`.
+Figures are SVG, never ASCII art, drawn by Python scripts in `.figuri/` (one generator per course or folder, for example `gen_algebra.py`) into the `img/` folder next to the note. A curve is computed from the actual function, not sketched. Before a figure function is written, every label and arrow is tied to a place in a source, and the function's docstring names that source (`figures.md`, Source first). Only the new or changed figures are generated, and each is previewed as a PNG and looked at before it goes in the note; the preview judges only the layout. On a scan, a drawing that sits beside the text on the sheet floats beside the text in the note too. In math notes, a symbol that names an element of a figure takes that element's colour in the text, applied by `culori_figura.py`.
 
 ## 6. The check file
 
@@ -57,6 +59,8 @@ Every note is listed in its folder's MOC (map of content, `NNN_<folder>.md`) wit
 At the end of the day, `close-session` runs `inchidere.sh`, which checks every changed note again, bumps its revision number, and the session is committed to git. From then on the note's history is in the git log.
 
 ## References
+
+Files read on 2026-12-06 (note builder): `.claude/rules/figures.md` (Source first), `.surse/web_txt.sh` (header), `.claude/agents/note-builder.md`, `.claude/skills/book-notes/SKILL.md` and `.claude/skills/summary/SKILL.md` (Who writes), `.claude/rules/course_scan_transcriptions.md`, `setup/decisions/0044-note-builder-writes-notes-for-the-skills.md`.
 
 Files read on 2026-12-03 (spec sheets, ticket #61): the vault `CLAUDE.md` (Notes, Sources: bibliography or links), `.claude/rules/specs.md`.
 

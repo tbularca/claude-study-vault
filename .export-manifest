@@ -20,6 +20,7 @@ vault/.claude/agents/essay-reviewer.md
 vault/.claude/agents/latex-builder.md
 vault/.claude/agents/network-designer.md
 vault/.claude/agents/network-reviewer.md
+vault/.claude/agents/note-builder.md
 vault/.claude/agents/note-reviewer.md
 vault/.claude/agents/presentation-builder.md
 vault/.claude/agents/presentation-reviewer.md
@@ -43,6 +44,7 @@ vault/.claude/knowledge/latex/formal-academic-paper.md
 vault/.claude/knowledge/network/conduct.md
 vault/.claude/knowledge/network/design-checklist.md
 vault/.claude/knowledge/network/packet-tracer.md
+vault/.claude/knowledge/note-writing.md
 vault/.claude/knowledge/public-speaking.md
 vault/.claude/knowledge/source-extraction.md
 vault/.claude/rules/bibliography.md

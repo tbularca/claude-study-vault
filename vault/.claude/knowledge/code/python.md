@@ -30,6 +30,7 @@ Run it on real input and the edge cases (empty file, missing file, no match). Va
 - Shared state across threads without a lock; mixing sync and async calls.
 - Writing a file in place without a failure plan: a crash half-way leaves it truncated. Write to a temp file, then `os.replace(tmp, path)` (renames over the destination).
 - Shadowing builtins (`list`, `dict`, `str`, `id`).
+- **System `python3` has no PyYAML**: a `.verificare/` script that a hook or `verifica_schimbate.py` runs under system `python3` (`note_check.py`, for one) does not import `yaml` or `config_lib.py`. Copy the helper it needs, with a comment naming the original.
 
 ## Suggestions
 

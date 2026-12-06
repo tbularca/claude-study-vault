@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 15
-last_edited: 2026-12-05
+revision: 16
+last_edited: 2026-12-06
 ---
 
 # How Claude works: skills and agents
@@ -45,7 +45,7 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 
 | Agent | Writes? | What it does | Knowledge files it reads |
 |---|---|---|---|
-| `code-developer` | yes | writes and fixes code in the owner's repos and new or multi-file programs, in the code style the brief names; small code in notes stays in the main session | `code/conduct.md` (its Code styles table), the checklist for the language and the style's files |
+| `code-developer` | yes | writes and fixes code in the owner's repos and new or multi-file programs, in the code style the brief names; code in notes and `_rezolvat` solutions goes with the note (main session or `note-builder`) | `code/conduct.md` (its Code styles table), the checklist for the language and the style's files |
 | `code-reviewer` | no | reviews code or a diff for bugs, security and best practice | same as above |
 | `code-docs-builder` | yes | writes or updates the docs of a project in `projects/<name>/`, only on the owner's command, in one of three styles: `learning` teaches the code (overview with a reading path, file maps, hub notes, one code-first note per source file with a practice section, changelog, a project glossary), `man` and `google` are the professional API reference (overview, one page per module, changelog, diagrams); every behaviour checked by an out-of-tree build and probes | `code-docs/` styles (`learning-style.md`; `man-style.md` and `google-style.md`, which point to the `documentation` notes in `development/`) |
 | `code-docs-reviewer` | no | reviews a project's docs against the style its overview names, the code at the Documented commit and the projects rules: runs the checks, rebuilds and reruns every example, checks each claim, errno value and changelog row, each finding with a fix | same as above |
@@ -55,14 +55,15 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 | `latex-builder` | yes | typesets a LaTeX document in `latex/<name>/` and builds the PDF | `latex/` styles, `source-extraction.md` |
 | `network-designer` | yes | builds a Packet Tracer design: network spec (YAML), generated configs, topology figure | `network/conduct.md` |
 | `network-reviewer` | no | checks a design against its network spec, the checklist and the Certification notes | `network/conduct.md` |
-| `note-reviewer` | no | reads a note without its source, restates it in its own words, and reports where a reader who has only the note gets lost | none (reads `~/.claude/rules/writing.md`) |
+| `note-builder` | yes | writes one note from its source for `book-notes`, `summary` or the scan rule (topic note, transcription, summary, scan transcription, `_rezolvat` with its code) and the explained note of a research run, in Romanian or English, on a big task or the owner's word; checks it before reporting (facts grepped in the sources, `note_check.py`, the writing criteria) and returns figure plans with their sources, check-file examples and glossary proposals for the main session | `note-writing.md`; reads the folder rule, `~/.claude/rules/writing.md` and `verification.md` |
+| `note-reviewer` | no | reads a note without its source, restates it in its own words, and reports where a reader who has only the note gets lost; a separate writing pass flags sentences that read unclear or unclean, each with a rewrite that keeps its facts, in Romanian or English | `note-writing.md` (shared with `note-builder`); reads `~/.claude/rules/writing.md` |
 | `presentation-builder` | yes | turns sources into slides, speaker notes, timing and Q&A prep; every presentation change beyond a one-line fix goes through it | `public-speaking.md`, `source-extraction.md` |
 | `presentation-reviewer` | no | criticizes a presentation, each problem with a fix | same as above |
-| `researcher` | only in `research/` | answers a question from web pages, each claim tied to a quote from a saved page | `source-extraction.md` |
+| `researcher` | only in `research/` | answers a question from web pages, each claim tied to a quote from a saved page; its lead map is the plan of the explained note `note-builder` writes next from the same pages | `source-extraction.md`, `note-writing.md` |
 
 ## The researcher is different
 
-The other builders work from sources the owner names; the `researcher` goes to the web, which is never the vault's source of truth. Its notes are therefore leads, not sources, and three mechanisms keep them from passing as facts. Every claim carries a verbatim quote from a page saved with `.surse/web_txt.sh`, and `research_check.py` proves each quote is in its page word for word. Every note sits in `research/` with the tag `ai-research` and a fixed warning callout. And `note_check.py` fails any note outside that folder that links to a research note, so a fact reaches a real note only after Claude reads the saved page itself and cites that page.
+The other builders work from sources the owner names; the `researcher` goes to the web, which is never the vault's source of truth. Its notes are therefore leads, not sources, and three mechanisms keep them from passing as facts. Every claim carries a verbatim quote from a page saved with `.surse/web_txt.sh`, and `research_check.py` proves each quote is in its page word for word. Every note sits in `research/` with the tag `ai-research` and a fixed warning callout. And `note_check.py` fails any note outside that folder that links to a research note, so a fact reaches a real note only after Claude reads the saved page itself and cites that page. Since 2026-12-06 every run writes a second note, `<name>-explained.md`, built by `note-builder` from the saved tier 1 and tier 2 pages, ordered for learning and held to the writing criteria; it sits in `research/` with the same tag and callout, so it is a lead too (decision 0045).
 
 The owner sets the depth of each run: quick (up to 5 saved pages), standard (up to 12) or deep (up to 25, with two independent sources for each claim of the short answer), or a number of pages. The agent runs on the Fable model, set in its definition.
 
@@ -74,7 +75,7 @@ What an agent reports is a claim, not evidence. Before repeating a result, Claud
 
 ## The fresh reader
 
-The session that writes a note has read the source, so it cannot see what the note leaves out: it fills every gap from what it knows. `note-reviewer` is a reader without that knowledge. It is forbidden to open the source, and its first step is to restate the note in its own words, before it lists anything. A section it cannot restate is a blocking finding even when every term in it is defined, because a list of undefined terms does not catch a note whose parts do not connect. Its findings say what kind of thing is missing, never the content: that comes from the source, through the main session. The method is the comprehension reviewer of the Elephant-Goldfish Model, a plugin whose idea is that a document is written by an agent with full context and reviewed by agents with none.
+The session that writes a note has read the source, so it cannot see what the note leaves out: it fills every gap from what it knows. `note-reviewer` is a reader without that knowledge. It is forbidden to open the source, and its first step is to restate the note in its own words, before it lists anything. A section it cannot restate is a blocking finding even when every term in it is defined, because a list of undefined terms does not catch a note whose parts do not connect. Its findings say what kind of thing is missing, never the content: that comes from the source, through the main session. Since 2026-12-06 it also makes a writing pass with the sentence-level criteria of `.claude/knowledge/note-writing.md` (padding, announcing instead of saying, passive or overlong sentences, calques in Romanian), and gives that pass its own verdict, CLEAN or ROUGH, because a note can be easy to follow and still read stiffly. A writing finding is the one place the reviewer writes note text: a rewrite of the quoted sentence that carries exactly its facts. The method is the comprehension reviewer of the Elephant-Goldfish Model, a plugin whose idea is that a document is written by an agent with full context and reviewed by agents with none.
 
 ## What happens to a reviewer's findings
 
@@ -90,6 +91,12 @@ Claude gives every finding one verdict and shows the verdicts to the owner with 
 Three limits keep the verdicts honest. A gap that a fresh reader could not follow is never contested, since the text is what lacks the context. Context is added only when a human reader needs it, never just to satisfy a reviewer. And a severity is never changed; a finding rated too high is contested instead. A reviewer that times out, fails or returns nothing is run once more and then reported as "not run", never as a review with zero findings.
 
 ## References
+
+Files read on 2026-12-06 (research notes): `.claude/rules/research.md`, `.claude/agents/researcher.md`, `specs/research-notes-spec.md`.
+
+Files read on 2026-12-06 (note builder): `.claude/agents/note-builder.md`, `specs/note-builder-spec.md`, `.claude/knowledge/code/conduct.md` (Who writes it).
+
+Files read on 2026-12-06 (writing pass): `.claude/agents/note-reviewer.md`, `.claude/knowledge/note-writing.md`, `.claude/skills/book-notes/SKILL.md`, `.claude/skills/summary/SKILL.md` (Report).
 
 Files read on 2026-12-03 (spec sheets): `.claude/skills/grill/SKILL.md`, `.claude/memory/spec-sheet-template.md` (Q1, Q8), `setup/decisions/0040-spec-sheet-is-the-one-home-of-a-design.md`.
 

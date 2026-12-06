@@ -18,7 +18,8 @@ Usage (run with the vault venv, it has PyYAML):
     tickets.py set 5 priority low  # change one field: title, priority,
                                  # deadline (YYYY-MM-DD or none), ref, notes
     tickets.py list --all          # include done and cancelled tickets
-    tickets.py prune --days 14     # delete tickets closed more than 14 days ago
+    tickets.py prune --days 14     # delete tickets closed more than 14 days ago,
+                                   # after archiving each as one line
     tickets.py show                # the welcome screen as text
     tickets.py board               # rewrite the board and history by hand
     tickets.py welcome             # JSON for the SessionStart hook
@@ -48,8 +49,16 @@ when overdue and amber within 3 days. ticket-history.md holds the done and
 cancelled tickets. Tickets are changed only here; the obsidian-setup-tweaks
 plugin locks the board and opens it from the ribbon.
 
+prune keeps the queue small: the YAML and the history hold only open tickets
+and those closed in the last PRUNE_DAYS days. Before deleting a ticket it
+appends one line to setup/tickets/archive/YYYY-MM.md (the month it closed):
+"- Ticket N · status YYYY-MM-DD · title". An old ticket is found with
+`grep -rh "Ticket N " setup/tickets/archive/`, never by reading the archive
+or git history whole.
+
 Reads and writes: .claude/tickets.yaml; the three views in setup/tickets/
-(tracked in git, ); git-ignored: lock file
+and the monthly archive in setup/tickets/archive/ (tracked in git, the owner,
+2026-11-27); git-ignored: lock file
 .claude/tickets.lock, per-session snapshots .claude/tickets.seen.json.
 Needs: Python 3, PyYAML (the vault-verify venv).
 """
@@ -141,6 +150,9 @@ DETAILS_FILE = VAULT / "setup" / "tickets" / "ticket-details.md"
 HISTORY_FILE = VAULT / "setup" / "tickets" / "ticket-history.md"
 HISTORY_SECTIONS = [("Done", "done"), ("Cancelled", "cancelled")]
 PRUNE_DAYS = 14  # prune's default; the history note names it
+# One file per month of closing date, one line per pruned ticket: small enough
+# that a grep for "Ticket N " finds an old ticket without reading git history.
+ARCHIVE_DIR = VAULT / "setup" / "tickets" / "archive"
 BOARD_TAG_PREFIX = (
     "ticket/"  # a nested tag, so #ticket/high stays apart from other tags
 )
@@ -553,8 +565,9 @@ def history_text(data):
     lines = ["---", "tags:", "  - setup", "---", "", "# Ticket history", ""]
     lines.append(
         "Closed tickets, newest first. A read-only view: `.verificare/tickets.py` "
-        f"rewrites it after every change, and `prune` drops tickets closed more "
-        f"than {PRUNE_DAYS} days ago. Open work is on [[ticket-queue|the board]]."
+        f"rewrites it after every change, and `prune` moves tickets closed more "
+        f"than {PRUNE_DAYS} days ago to one line each in `setup/tickets/archive/`. "
+        "Open work is on [[ticket-queue|the board]]."
     )
     lines.append("")
     for section_title, status in HISTORY_SECTIONS:
@@ -733,17 +746,45 @@ def cmd_set(args):
     print(f"Set #{args.id} {args.field}")
 
 
+def archive_line(ticket):
+    """The archive's line for a closed ticket. "Ticket N", not "#N": the
+    vault treats a "#" stuck to text as an Obsidian tag."""
+    return f"- Ticket {ticket['id']} · {ticket['status']} {ticket['closed']} · {board_escape(ticket['title'])}"
+
+
+def archive_tickets(tickets):
+    """Append each ticket's line to the archive file of the month it closed,
+    creating the file with its frontmatter and title when it is new."""
+    by_month = {}
+    for ticket in sorted(tickets, key=lambda t: (t["closed"], t["id"])):
+        by_month.setdefault(ticket["closed"].strftime("%Y-%m"), []).append(ticket)
+    for month, month_tickets in by_month.items():
+        path = ARCHIVE_DIR / f"{month}.md"
+        if path.exists():
+            text = path.read_text(encoding="utf-8").rstrip("\n") + "\n"
+        else:
+            text = (
+                "---\ntags:\n  - setup\n---\n\n"
+                f"# Ticket archive, {month}\n\n"
+                "Tickets closed this month and pruned from the queue, one line "
+                "each, appended by `.verificare/tickets.py prune`; never edited.\n\n"
+            )
+        text += "\n".join(archive_line(t) for t in month_tickets) + "\n"
+        write_atomically(path, text)
+
+
 def cmd_prune(args):
     cutoff = today() - datetime.timedelta(days=args.days)
     with LockedQueue() as data:
-        before = len(data["tickets"])
-        data["tickets"] = [
-            t
-            for t in data["tickets"]
-            if not (is_closed(t) and t["closed"] and t["closed"] < cutoff)
-        ]
-        removed = before - len(data["tickets"])
-    print(f"Pruned {removed} ticket(s)")
+
+        def is_old(ticket):
+            return is_closed(ticket) and ticket["closed"] and ticket["closed"] < cutoff
+
+        old = [t for t in data["tickets"] if is_old(t)]
+        # Archive first: if writing the archive fails, the queue keeps the tickets.
+        archive_tickets(old)
+        data["tickets"] = [t for t in data["tickets"] if not is_old(t)]
+    print(f"Pruned {len(old)} ticket(s), archived in {ARCHIVE_DIR.relative_to(VAULT)}/")
 
 
 def section(title, tickets, use_color):

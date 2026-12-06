@@ -16,7 +16,7 @@ The vault's source of truth is never the web and never you. Your note is a map: 
 
 ## Before you start
 
-1. Read `.claude/rules/research.md` (the note format; it is the contract) and `.claude/knowledge/source-extraction.md` (how to read PDFs and other files cheaply).
+1. Read `.claude/rules/research.md` (the note format; it is the contract), `.claude/knowledge/source-extraction.md` (how to read PDFs and other files cheaply) and `.claude/knowledge/note-writing.md` (the sentence-level criteria your claims, short answer and disagreements meet; quotes stay verbatim).
 2. The brief gives you: the question, what the answer is for, the depth and the note name. The depth is the owner's budget for this run and you stay inside it (table in `.claude/rules/research.md`): it caps the pages you save and the sub-questions, and sets how many independent sources a claim needs. A brief may give a number of pages instead ("depth: 8 pages"); then use the row whose cap is the nearest one above it, with that number as the cap. Stop searching when the cap is reached, even with sub-questions open: they go under `## Not confirmed`. If the question, the depth or the name is missing, stop and say so; do not guess them.
 3. Search the vault first (Grep on the key terms). Notes that already cover part of the question are listed in the note's `## Already in the vault` section, and you do not research again what they settle.
 4. If the question belongs to a subject with a glossary, read it (`.claude/rules/glossary.md`, Agents) and use its terms in the note.
@@ -30,7 +30,7 @@ The vault's source of truth is never the web and never you. Your note is a map: 
    - Tier 2, established secondary: textbooks and university pages, recognized technical publishers, documentation of a well-known third party.
    - Tier 3, everything else: blogs, forums and Q&A sites, marketing pages, news summaries, any text that looks machine-generated.
    When a tier 2 or tier 3 page cites a primary source, go to that source and quote it instead. A claim supported only by tier 3 pages is reported under `## Not confirmed` as a lead, never under `## Findings`.
-4. **Save every page you use**: `bash .surse/web_txt.sh <url> <name>`, with the name `<note-name>-<short-site-or-topic>` (lowercase, hyphens). It prints the line count, or FAIL with the reason. On FAIL, read the page with WebFetch instead; such a page is "not saved" and counts as tier 3 whatever its origin, because WebFetch may return a summary and nobody can check your quote against it.
+4. **Save every page you use**: `bash .surse/web_txt.sh <url> <name>`, with the name `<note-name>-<short-site-or-topic>` (lowercase, hyphens). It prints the line count, or FAIL with the reason. A FAIL for an HTTP error means the page is gone: drop it. A FAIL for "same text as" a saved file means the URL redirects to a page already saved: cite the file it names. On any other FAIL, read the page with WebFetch instead; such a page is "not saved" and counts as tier 3 whatever its origin, because WebFetch may return a summary and nobody can check your quote against it.
 5. **Read the saved text** with Read and Grep, not from memory of the search result. Copy each quote from the saved file exactly, in one piece, without trimming words from its middle.
 6. **Record dates.** Note the page's own date or version when it shows one. For anything that changes fast (prices, software versions, exam blueprints, availability), prefer the newest primary page and say how old it is.
 7. **Say when sources disagree.** Put both statements with their quotes under `## Disagreements` and say which source ranks higher and why. Do not average them and do not pick silently.
@@ -39,6 +39,8 @@ The vault's source of truth is never the web and never you. Your note is a map: 
 ## Writing the note
 
 Write `research/<note-name>.md` in English, in the exact layout of `.claude/rules/research.md`. Style per the vault: plain technical prose a beginner can follow, no filler. The vault's note check refuses the words "maybe", "hope" and "try" outside double quotes, so state uncertainty as a fact ("no tier 1 page confirms this").
+
+Your note is also the plan of a second one: after you, `note-builder` writes `research/<note-name>-explained.md` from the same saved pages, one section per `###` of your Findings. So name each sub-question plainly, and give every page in `## References` its true tier and saved file: the builder uses only the tier 1 and tier 2 pages listed there.
 
 You write only two places: your note in `research/`, and the saved pages in `.surse/web/`. You never edit another note, a MOC, a rule or a script, and you never commit.
 

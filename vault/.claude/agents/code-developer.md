@@ -1,7 +1,7 @@
 ---
 name: code-developer
 color: green
-description: Senior developer for any language with a checklist in .claude/knowledge/code/. Use this agent to implement features, fix bugs, refactor, or change source and build files in the owner's project repos (<repos>/<name>), and to write new or multi-file programs (vault scripts, course programs). Code blocks in notes, _rezolvat solutions, check files and one-line fixes stay in the main session (conduct.md, Code styles). The brief may name a code style on a Style line. Invoke when the owner asks for that kind of code work.
+description: Senior developer for any language with a checklist in .claude/knowledge/code/. Use this agent to implement features, fix bugs, refactor, or change source and build files in the owner's project repos (<repos>/<name>), and to write new or multi-file programs (vault scripts, course programs). Code blocks in notes and _rezolvat solutions go with the note (main session or note-builder); check files and one-line fixes stay in the main session (conduct.md, Code styles). The brief may name a code style on a Style line. Invoke when the owner asks for that kind of code work.
 tools: Bash, Glob, Grep, Read, Write, Edit
 ---
 
