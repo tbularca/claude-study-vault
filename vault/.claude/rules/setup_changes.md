@@ -31,6 +31,7 @@ One line where its kind is listed:
 - a skill or an agent: the tables of `setup/docs/setup-skills-and-agents.md`; a check: `setup/docs/setup-checks-and-gates.md`;
 - a folder: the Vault map; a knowledge file: its "Shared by" line;
 - a new kind of setup file: the file lists of `setup_changes.py`, so the change log gate sees it;
+- a piece adapted from someone else's work (its method, structure or wording, not one passing idea; ): a credit near the top of the file, `Adapted from <owner>/<repo> (<license>), <file>`, and the repo in the Credits section of `.export/setup_export_guide.md` (gate `credits`); copied wording under a license that asks for it also saves the license text once in `.claude/knowledge/config/`, like `mattpocock-skills-license.md`;
 - a skill, agent, rule, knowledge file or Claude note: a part or `exclude` in `.export/setup_export.yaml`; a new personal name or place: its `forbidden_personal` list (the owner's identity, checked by both exports), or `forbidden` for words only the setup export must drop.
 
 ## Covered

@@ -38,6 +38,14 @@ Some folder and script names are Romanian. `.verificare/` holds the checks, `.fi
 - `.claude/settings.json` holds the allowlist, the hooks (a check after every edit, the ticket queue at session start) and the spinner tips. `~/.claude/settings.json` selects the status line script and the colour theme of Part 10.
 - Everything that loads in every session shares one size budget, kept in `.claude/budget.tsv` and checked at every session close. Start the new owner with a small budget: an always-loaded rule costs tokens in every session.
 
+### Credits
+
+Parts of this setup are adapted from other people's work. Each adapted file says so near its top, in a line of the form `Adapted from <owner>/<repo> (<license>), <file>`, so searching the export for "Adapted from" lists every borrowed piece with its origin. The sources:
+
+- `mattpocock/skills` (https://github.com/mattpocock/skills, MIT), Matt Pocock's skill collection: the `grill`, `wait-what` and `retro` skills, the writing-for-agents knowledge file, the glossary and decision file formats, the door and blast radius labels, the bug-fixing loop of the code agents, the rule against tautological checks and several checks of `config-reviewer`. Its license text travels in `.claude/knowledge/config/mattpocock-skills-license.md`.
+- `affaan-m/ECC` (https://github.com/affaan-m/ECC, MIT), the "Everything Claude Code" collection of Claude Code configuration: the confidence filter of the `code-reviewer` agent.
+- An earlier public Claude setup: the conduct rules and report format of the code agents.
+
 ### Not in this export
 
 Referenced by the rules but left out, so a rule that names one needs a replacement or has to go:

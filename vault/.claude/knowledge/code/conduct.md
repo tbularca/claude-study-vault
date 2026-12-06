@@ -1,6 +1,6 @@
 # Code agent conduct
 
-Shared by `code-developer`, `code-reviewer`, `note-builder` and `summary`; the main session reads its Code styles section. CLAUDE.md is already in your context; the verification, permissions and shell-command rules are in `~/.claude/rules/` (`verification.md`, `shell-and-permissions.md`): if they are not in your context, read those two files first. This file holds what they do not say. Based on an earlier public Claude setup `knowledge/agent-conduct.md` and its cpp agents, with the ECC `code-reviewer` filters.
+Shared by `code-developer`, `code-reviewer`, `note-builder` and `summary`; the main session reads its Code styles section. CLAUDE.md is already in your context; the verification, permissions and shell-command rules are in `~/.claude/rules/` (`verification.md`, `shell-and-permissions.md`): if they are not in your context, read those two files first. This file holds what they do not say. Adapted from an earlier public Claude setup, `knowledge/agent-conduct.md` and its cpp agents, and from affaan-m/ECC (MIT), the confidence filter of its `code-reviewer` agent.
 
 ## Languages
 

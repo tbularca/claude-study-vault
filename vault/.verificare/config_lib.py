@@ -1725,6 +1725,64 @@ def check_export_discovery(context, report):
             )
 
 
+# The export guide: its Credits section lists every repo the setup adapts
+EXPORT_GUIDE = ".export/setup_export_guide.md"
+CREDITS_HEADING = "### Credits"
+# The credit line of an adapted file: "Adapted from <owner>/<repo> (...)"
+ADAPTED_FROM = re.compile(r"adapted from ([\w.-]+/[\w.-]+)", re.IGNORECASE)
+
+
+def credits_section(context):
+    """The text of the guide's Credits section, "" when the guide or the
+    section is missing."""
+    guide = context.vault / EXPORT_GUIDE
+    if not guide.is_file():
+        return ""
+    text = read_text(guide)
+    start = text.find(CREDITS_HEADING)
+    if start < 0:
+        return ""
+    body_start = start + len(CREDITS_HEADING)
+    # The section ends at the next heading of any level
+    next_heading = re.search(r"^#", text[body_start:], re.MULTILINE)
+    end = body_start + next_heading.start() if next_heading else len(text)
+    return text[body_start:end]
+
+
+def export_name(context, repo):
+    """The name the export gives a repo: the `with` text of the first
+    `replace` rule of the export config that matches the whole name, or the
+    name itself. The guide is checked for personal words, not cleaned, so a
+    repo named after the owner is credited there under this name."""
+    config_path = context.vault / EXPORT_CONFIG
+    if not config_path.is_file():
+        return repo
+    config = yaml.safe_load(read_text(config_path)) or {}
+    for rule in config.get("replace", []):
+        if re.fullmatch(rule["pattern"], repo):
+            return rule["with"]
+    return repo
+
+
+@check("credits", "Gate: adapted repos missing from the export guide's Credits", GATE)
+def check_credits(context, report):
+    """Every repo a setup file says it is adapted from must be listed in the
+    Credits section of the export guide, under its own name or the name the
+    export gives it, so the export credits each source (setup_changes.md,
+    Registered; )."""
+    credited = credits_section(context).lower()
+    for path in config_paths(context):
+        if not path.is_file() or path.suffix != ".md":
+            continue
+        for repo in sorted(set(ADAPTED_FROM.findall(read_text(path)))):
+            names = {repo.lower(), export_name(context, repo).lower()}
+            if not any(name in credited for name in names):
+                report.add(
+                    f"{context.shown(path)}: adapted from `{repo}`, which the"
+                    f" Credits section of {EXPORT_GUIDE} does not list"
+                )
+
+
 # ---- Report: scope and budget headroom ----
 
 

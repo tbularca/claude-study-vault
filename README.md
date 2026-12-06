@@ -13,8 +13,8 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 15.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 7,409 lines of code.
-- **Checks:** 34 config checks (16 of them gates).
+- **Scripts:** 16 (.verificare 16), 7,467 lines of code.
+- **Checks:** 35 config checks (17 of them gates).
 - **Hooks:** 3.
 
 ## Modes and key concepts
@@ -27,7 +27,7 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 - **Half-close**: Ending a finished session while other sessions are still open: the `pending-log` skill writes its log entry to `setup/logs/pending/` and commits nothing.
 - **Close**: Ending the last open session of the day with the `close-session` skill, which merges the pending log entries, runs the exports that commit and push the export repos, and commits the vault and `~/.claude`.
 - **Export repo**: A repo in `<repos>/` that a vault export script fills, commits and pushes to GitHub itself, after an anonymity check of what it pushes: the plugin repos of `plugin_export.py` and `claude-study-vault`; the only repos there that the owner does not commit.
-- **Anonymity check**: The check an export script runs before it pushes an export repo: every commit GitHub does not have yet must be by the noreply identity of `.export/setup_export.yaml`, with no `forbidden_personal` word in its message or in a file it changes; a failure pushes nothing.
+- **Anonymity check**: The check an export script runs before it pushes an export repo: every commit GitHub does not have yet must be by the identity of `.export/setup_export.yaml` (the owner's full name and personal email), with no `forbidden_personal` word in its message or in a file it changes; a failure pushes nothing.
 - **Ticket**: One of Claude's own tasks (setup, scripts, folders, plugins, vault upkeep; never faculty work) waiting in `.claude/tickets.yaml`, changed only through `tickets.py`: deferred work, or one part of a big task split before work starts.
 
 ### Rules and decisions
