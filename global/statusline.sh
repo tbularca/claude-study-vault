@@ -2,7 +2,8 @@
 # Claude Code status line, three rows.
 #
 #   row 1  who and where: the model, the directory and its branch, the
-#          number of files in the working directory.
+#          number of files in the working directory; at the right edge the
+#          account email.
 #   row 2  the 5h and 7d plan rate-limit windows, each a progress bar, with
 #          the time until each resets.
 #   row 3  the context window and the prompt cache, each a progress bar; the
@@ -81,7 +82,8 @@ RESET=$'\033[0m'
 ITAL=$'\033[3m'     # rate-limit reset times only (not the cache timer)
 NOITAL=$'\033[23m'
 CYAN=$'\033[38;5;80m'     # directory name
-PURPLE=$'\033[38;5;141m'  # git branch
+BRANCH=$'\033[38;5;208m'  # git branch: orange, the cache's orange
+ACCOUNT=$'\033[2;38;5;110m'  # account email: the model's steel blue, dimmed
 STEEL=$'\033[38;5;110m'   # model name, kept soft
 TAN=$'\033[38;5;179m'     # folder and file icons
 BLUE=$'\033[38;5;75m'     # cache icon, bar and time while 30 min or more are left
@@ -204,7 +206,8 @@ SID=${FIELD[13]}
 
 ROW1="${DIM}[${RESET}${STEEL}${MODEL}${RESET}${DIM}]${RESET}"
 
-# Where you are: the directory name, and the branch it has checked out.
+# Where you are: the directory name, and the branch it has checked out, in
+# brackets after it.
 #
 # git runs with -C "$DIR" rather than in whatever directory this script was
 # started in. The documentation does not say what that directory is, and with
@@ -214,6 +217,7 @@ ROW1="${DIM}[${RESET}${STEEL}${MODEL}${RESET}${DIM}]${RESET}"
 # Only rev-parse and branch are called, both cheap. A dirty-file count
 # means git status, which walks the tree and is slow in a big repository --
 # the documentation warns about exactly that, and this line redraws often.
+REF=""
 if [ -n "$DIR" ]; then
     LOC="${CYAN}${DIR##*/}${RESET}"
     if [ ! -e "$GIT_OFF" ] &&
@@ -229,7 +233,7 @@ if [ -n "$DIR" ]; then
         # Set only inside a linked worktree, so it marks the copy rather than
         # the original checkout.
         [ -n "$GIT_WT" ] && REF="${REF:+$REF, }wt"
-        [ -n "$REF" ] && LOC="$LOC ${DIM}(${RESET}${PURPLE}${REF}${RESET}${DIM})${RESET}"
+        [ -n "$REF" ] && LOC="$LOC ${DIM}(${RESET}${BRANCH}${REF}${RESET}${DIM})${RESET}"
     fi
     ROW1+="${SEP}${TAN}${I_DIR}${RESET} ${LOC}"
 
@@ -261,6 +265,30 @@ if [ -n "$DIR" ]; then
             [ "$DEL" -gt 0 ] && FILES+=" ${RED}(-${DEL})${RESET}"
         fi
         ROW1+="${SEP}${TAN}${I_FILE}${RESET} ${FILES}"
+    fi
+fi
+
+# The email of the logged-in account, at the right edge of row 1 (the owner,
+# 2026-12-06).
+#
+# The status line input has no account field, so the email is read from
+# Claude Code's own state file. After /login with another account it changes
+# at the next refresh.
+#
+# The docs ask for a line at least four columns narrower than COLUMNS, or it
+# is cut off with "…", so the email is padded to end there. When it does not
+# fit, or the width is unknown, it is left out, never moved to a new row.
+#
+# The width on screen: colour codes take no space, so they are removed first,
+# then characters are counted in a UTF-8 locale, where a Nerd Font glyph or
+# the middle dot is one character and one column.
+EMAIL=$(jq -r '.oauthAccount.emailAddress // empty' "$HOME/.claude.json" 2>/dev/null)
+if [ -n "$EMAIL" ] && [ -n "$COLUMNS" ]; then
+    VISIBLE=$(printf '%s' "$ROW1" | sed $'s/\033\\[[0-9;]*m//g')
+    WIDTH=$(LC_ALL=C.UTF-8 bash -c 'printf %d "${#1}"' _ "$VISIBLE")
+    GAP=$(( COLUMNS - 4 - WIDTH - ${#EMAIL} ))
+    if [ "$GAP" -ge 1 ]; then
+        ROW1+=$(printf '%*s' "$GAP" '')"${ACCOUNT}${EMAIL}${RESET}"
     fi
 fi
 
