@@ -2,7 +2,7 @@
 
 1. note_check.py on the notes (links, diacritics, tags, captions);
 2. run.py on the check files of the changed notes (a check file named like the
-   note, or one that mentions the note);
+   note, or one whose `#` comment lines name it, e.g. `# notite: <name>`);
 3. cpp_blocks.py on the changed notes that hold C/C++ programs (```cpp or ```c
    with a main);
 4. lists the changed notes with math or code that have no check file (except
@@ -32,6 +32,9 @@ PY = os.path.expanduser("~/.local/share/vault-verify/bin/python")
 
 # Checks the code of every note at once; not tied to any single note.
 SHARED_CHECK = "cod_notite.py"
+
+# A whole-line `#` comment in a check file.
+COMMENT_LINE = re.compile(r"^[ \t]*#.*$", re.M)
 
 # A C/C++ code block that contains a main( : a whole program to compile.
 CPP_PROGRAM = re.compile(r"```(cpp|c)\n(?:(?!```).)*main\(", re.S)
@@ -65,8 +68,18 @@ def read_skip_list():
         return {line.strip() for line in f if line.strip() and not line.startswith("#")}
 
 
-def check_files_for(note, checks, sources):
-    """The check files that cover `note`: same base name, or naming it in the code."""
+def comment_lines(source):
+    """The `#` comment lines of a check file, joined: where it names the notes it covers.
+
+    Only comments count (`# notite: ...`, `# exercitii: ...`, `# <note>.md`): the
+    code and docstrings hold common words that are also note names (a test that
+    writes README.md, a `ping` command), which made unrelated checks run.
+    """
+    return "\n".join(COMMENT_LINE.findall(source))
+
+
+def check_files_for(note, checks, mentions):
+    """The check files that cover `note`: same base name, or naming it in a comment."""
     name = os.path.basename(note)[:-3]
     # <topic>_ex is covered by <topic>.py
     base = name[:-3] if name.endswith("_ex") else name
@@ -74,7 +87,7 @@ def check_files_for(note, checks, sources):
         c
         for c in checks
         if os.path.basename(c)[:-3] == base
-        or re.search(rf"\b{re.escape(name)}\b", sources[c])
+        or re.search(rf"\b{re.escape(name)}\b", mentions[c])
     ]
 
 
@@ -107,17 +120,17 @@ def main():
         for c in glob.glob(os.path.join(HERE, "*", "*.py"))
         if not c.endswith(SHARED_CHECK)
     ]
-    sources = {}
+    mentions = {}
     for c in checks:
         with open(c, encoding="utf-8") as f:
-            sources[c] = f.read()
+            mentions[c] = comment_lines(f.read())
 
     to_run, cpp_notes, missing = set(), [], []
     for note in notes:
         name = os.path.basename(note)[:-3]
         if re.match(r"\d{3}_", name):
             continue  # MOCs have no checks
-        own_checks = check_files_for(note, checks, sources)
+        own_checks = check_files_for(note, checks, mentions)
         to_run.update(own_checks)
         with open(os.path.join(VAULT, note), encoding="utf-8") as f:
             text = f.read()
