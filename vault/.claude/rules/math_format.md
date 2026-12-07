@@ -34,7 +34,7 @@ Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `mate
 
 ## Detailed explanations (Calculus)
 
-When the owner asks for a detailed explanation of an Calculus exercise ("explica", "nu inteleg" or similar), that exercise's section in its `_rezolvat` file is rewritten in the form of ex. 7 in `Y1H1_calculus/cursuri_md/an-mate_t5_2026-11-10_rezolvat.md`. The chat gets a short summary of what changed.
+When the owner asks for a detailed explanation of an Calculus exercise ("explica", "nu inteleg" or similar), that exercise's section in its `_rezolvat` file is rewritten in the form of ex. 7 in `Y1H1_calculus/rezolvari/an-mate_t5_2026-11-10_rezolvat.md`. The chat gets a short summary of what changed.
 
 - `### Planul` first: the target form or method, and why this substitution or criterion leads there.
 - Then one `### Pasul N` per operation (bounds, differential, rewriting the integrand, reading p and q...): what is done and why, before the formula; a check where one exists (counting factors, substituting back).

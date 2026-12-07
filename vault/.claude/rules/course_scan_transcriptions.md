@@ -6,7 +6,7 @@ paths:
 
 # Transcriptions of my handwritten scans (`Y*H*_*/cursuri_scan/` → `cursuri_md/`)
 
-Scope: `cursuri_scan/` and `cursuri_md/` in the course folders only. Not for PDF transcriptions (`materiale_md/`, rule `course_pdf_transcriptions.md`): no "Pe scurt", no sections per topic, no Tehnici/Greseli frecvente here.
+Scope: `cursuri_scan/` and `cursuri_md/` in the course folders only, plus the solved homework scans in `rezolvari/` (Solved homework). Not for PDF transcriptions (`materiale_md/`, rule `course_pdf_transcriptions.md`): no "Pe scurt", no sections per topic, no Tehnici/Greseli frecvente here.
 
 Who writes: several scans at once, or any scan when the owner asks, go to the `note-builder` agent, one file each (type: scan transcription), asked first like any agent; the main session draws the figures and writes the check file from its report. One scan is transcribed in the main session, and its own additions (callouts, footnotes, answers) get a writing pass with `.claude/knowledge/note-writing.md`.
 
@@ -29,7 +29,8 @@ Who writes: several scans at once, or any scan when the owner asks, go to the `n
 - Listed in the course MOC; not linked from other notes for now.
 - Check file: `.verificare/<course>/cursuri_scanate.py` (the corrected values).
 
-## Solved homework (`cursuri_md/<same name>_rezolvat.md`)
+## Solved homework (`rezolvari/<same name>_rezolvat.md`)
 
+- In the course's `rezolvari/`, with the other solutions; the scan stays in `cursuri_scan/`.
 - Tags: course tag + `rezolvat`. One section per exercise: what it tests, the steps, the answer (Calculus, on request: `math_format.md`, Detailed explanations).
 - Check file `.verificare/<course>/<same name>_rezolvat.py`.
