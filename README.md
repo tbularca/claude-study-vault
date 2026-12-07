@@ -113,7 +113,7 @@ An agent is a separate Claude with its own instructions and tools, started for o
 Global rules in `~/.claude/rules/` load in every project; a vault folder rule loads when a file under its folder is read or edited, and applies only there. A global rule is listed with the bold names that open its bullets; a folder rule with its Scope line and the paths that load it. More: [setup-rules-and-permissions](vault/setup/docs/setup-rules-and-permissions.md).
 
 - [answer-style.md](global/rules/answer-style.md) (global): Answer style: Big tasks only · Decisions state door and blast radius · Work out loud, always, compactly · No LaTeX in chat · A lone "." is a keep-alive
-- [code.md](global/rules/code.md) (global): Code: Language checklists · Header · Comments say why, not what · English only · Names carry meaning · Layout · Plain over clever · No repeated work · and 1 more
+- [code.md](global/rules/code.md) (global): Code: Language checklists · Header · Comments say why, not what · English only · Names carry meaning · Layout · Plain over clever · Compound assignment · and 2 more
 - [shell-and-permissions.md](global/rules/shell-and-permissions.md) (global): Permissions, shell and tools: Ask before · External services: ask first, every time · Subagents: ask first, every time · No need to ask · Fixes outside the task get asked first · Leave existing code as it is · Git · Literal paths · and 1 more
 - [verification.md](global/rules/verification.md) (global): Verification: Verify claims, not just names · Self-confirmation is not verification · Sources only in files, no exceptions · Not found means out · Check before reporting done · Calculations and programs are verified by running them · A subagent's report is a claim, not evidence · Every reviewer finding gets one verdict, shown to the owner with the report, before anything is edited · and 4 more
 - [writing.md](global/rules/writing.md) (global): Writing: Style for any file I'll read · Romanian: natural Romanian, not translated English · Natural language is mandatory, in Romanian, in English and in every summary · Context for anything new · Minimum text colour · Config and logs in English, always
@@ -202,7 +202,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 2 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 3 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.
