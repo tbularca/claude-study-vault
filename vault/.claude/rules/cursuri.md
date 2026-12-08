@@ -12,7 +12,7 @@ Scope: the `Y*H*_*/` course folders only: layout, naming, per-course facts and c
 - They hold only course material and the MOC. The owner's (read, don't modify): `materiale/`, `cursuri_scan/`, `*_rezolvare_personala.*`. Collective subfolders (any course may have them):
   - `materiale/`: sources from the course, added by me: PDFs (lectures by chapter, `cap<N>_<topic>.pdf`, because one lecture can cover several chapters; a chapter the professor sends in several PDFs stays split, `cap<N>_<k>_<topic>.pdf` with k in the professor's order, its exercise sheet `cap<N>_<k>_<topic>_aplicatii.pdf`; labs `lab<N>_<topic>.pdf`, topic in snake_case; homework `tema<N>_curs.pdf`), DOCX, EPUB, CSV, test photos.
   - `materiale_md/`: your md version of each source in `materiale/`.
-  - `rezolvari/`: all solutions, flat: your `_rezolvat.md` and other solution notes, my `<source>_rezolvare_personala.<ext>`. Not in `Y1H1_english/` (keys stay in `materiale_md/`).
+  - `rezolvari/`: all solutions, flat: your `_rezolvat.md` and other solution notes, my `<source>_rezolvare_personala.<ext>`. English keys too.
   - `cursuri_scan/`: my scanned lecture/seminar notes and homework photos.
   - `cursuri_md/`: your 1:1 transcriptions of `cursuri_scan/`.
   - `img/`: figures for all the md files of the course.

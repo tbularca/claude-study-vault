@@ -1,6 +1,6 @@
 # Claude Code setup for a study vault: full export
 
-A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-07 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
+A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-08 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
 
 ## For Claude: how to use this export
 
