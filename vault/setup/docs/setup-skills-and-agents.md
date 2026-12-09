@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 16
-last_edited: 2026-12-06
+revision: 17
+last_edited: 2026-12-09
 ---
 
 # How Claude works: skills and agents
@@ -63,9 +63,13 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 
 ## The researcher is different
 
-The other builders work from sources the owner names; the `researcher` goes to the web, which is never the vault's source of truth. Its notes are therefore leads, not sources, and three mechanisms keep them from passing as facts. Every claim carries a verbatim quote from a page saved with `.surse/web_txt.sh`, and `research_check.py` proves each quote is in its page word for word. Every note sits in `research/` with the tag `ai-research` and a fixed warning callout. And `note_check.py` fails any note outside that folder that links to a research note, so a fact reaches a real note only after Claude reads the saved page itself and cites that page. Since 2026-12-06 every run writes a second note, `<name>-explained.md`, built by `note-builder` from the saved tier 1 and tier 2 pages, ordered for learning and held to the writing criteria; it sits in `research/` with the same tag and callout, so it is a lead too (decision 0045).
+The other builders work from sources the owner names; the `researcher` goes to the web. A page it saves can be the root a note derives from, but never a source of truth, which stays the owner's own files (decision 0047). Its notes are therefore leads, not sources, and three mechanisms keep them from passing as facts. Every claim carries a verbatim quote from a page saved with `.surse/web_txt.sh`, and `research_check.py` proves each quote is in its page word for word. Every note sits in `research/` with the tag `ai-research` and a fixed warning callout. And `note_check.py` fails any note outside that folder that links to a research note, so a fact reaches a real note only after Claude reads the saved page itself and cites that page. Since 2026-12-06 every run writes a second note, `<name>-explained.md`, built by `note-builder` from the saved tier 1 and tier 2 pages, ordered for learning and held to the writing criteria; it sits in `research/` with the same tag and callout, so it is a lead too (decision 0045).
 
 The owner sets the depth of each run: quick (up to 5 saved pages), standard (up to 12) or deep (up to 25, with two independent sources for each claim of the short answer), or a number of pages. The agent runs on the Fable model, set in its definition.
+
+## Where a note comes from
+
+Every note a builder or a skill creates names its direct parents in the frontmatter key `derived_from`: the book, course PDF or scan it was written from, a saved web page, or another note. Text the owner pasted in chat has no file, so it is written as the marker `chat`, which counts as a root of his at tier 2. The builder writes that list by hand, in the form the docstring of `.verificare/derivations.py` sets, then runs `derivations.py --write` on the note. The script follows the parents back to the roots and adds four computed keys, which no agent writes by reasoning: `roots` (every root the note comes from), `rewrites` (1 plus the longest parent path), `root_tier` (the weakest tier among the roots) and `from_sot` (true only when every root is the owner's file). A **root** is any file Claude did not write: the owner's files, saved web pages, text extracted into `.surse/`. Its **tier** says how far it can be trusted. A saved page carries its tier on a `Tier: N` line (without one it counts as tier 3), course material is tier 1, the owner's other files tier 2, and every book has a row in `.surse/tiers.tsv`, which `book-notes` asks the owner for when he adds one. Only the owner's files are the **source of truth**, so a note built on a saved page has a root but `from_sot: false`. A change upstream never touches the note itself, so at every close `inchidere.sh` recomputes the keys of every derived note, and `note_check.py` fails a stored value that disagrees with the parents. `latex-builder` writes a `.tex` document, not a note, so it writes no keys.
 
 ## Rules around agents
 
@@ -91,6 +95,9 @@ Claude gives every finding one verdict and shows the verdicts to the owner with 
 Three limits keep the verdicts honest. A gap that a fresh reader could not follow is never contested, since the text is what lacks the context. Context is added only when a human reader needs it, never just to satisfy a reviewer. And a severity is never changed; a finding rated too high is contested instead. A reviewer that times out, fails or returns nothing is run once more and then reported as "not run", never as a review with zero findings.
 
 ## References
+
+
+Files read on 2026-12-09 (derivation keys, ticket #113): `specs/derivation-map-spec.md` (Design), `.verificare/derivations.py` (docstring), `.verificare/inchidere.sh`, `.verificare/note_check.py` (docstring), `setup/glossaries/setup.md` (Root, Source of truth, Tier), `setup/decisions/0047-a-root-is-not-a-source-of-truth.md`, `.claude/rules/surse.md` (`tiers.tsv`), `.claude/agents/note-builder.md`, `.claude/agents/essay-builder.md`, `.claude/agents/presentation-builder.md`, `.claude/agents/researcher.md`, `.claude/agents/latex-builder.md` (Files), `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`.
 
 Files read on 2026-12-06 (research notes): `.claude/rules/research.md`, `.claude/agents/researcher.md`, `specs/research-notes-spec.md`.
 

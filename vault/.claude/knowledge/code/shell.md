@@ -34,6 +34,7 @@ Then run it on a copy of its input in `<scratchpad>/<task>/`, twice, and once wi
 - `cd dir` without `|| exit`; `for f in $(ls)` (SC2045, use a glob); `read` without `-r` (SC2162, mangles backslashes).
 - `[ $a = $b ]` with unquoted operands; `==` inside `[ ]` in a `sh` script (dash: "unexpected operator", tested).
 - Exit codes not propagated: a script that prints an error but exits 0.
+- **awk and sed add a final newline.** A file whose last line has no newline (pdftotext output ends in a form feed) comes out one byte longer from `awk 'NR > n'`. Use `tail -n +N` when the bytes feed a checksum or a comparison (tested 2026-12-09: 34 of 509 saved pages changed hash).
 
 ## Suggestions
 

@@ -71,6 +71,8 @@ essay: true
 ---
 ```
 
+Each file also gets `derived_from`, in the form of the `.verificare/derivations.py` docstring (Builders): the essay lists the sources it cites, the skeleton and the explanations list the essay (`"[[<name>]]"`). Then run `python3 .verificare/derivations.py --write` on the three files; the other derivation keys are never written by hand.
+
 - **The essay:** plain text: title, paragraphs, bibliography. No note template, no callouts, and subheadings only if the brief asks for them or the length needs them.
 - **The explanations file** stays without diacritics, except in quotes from a Romanian essay.
 

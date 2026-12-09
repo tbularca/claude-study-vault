@@ -14,7 +14,7 @@ Arguments: $ARGUMENTS (the book, chapter or topic, and the folder)
 Read only what this session itself uses; a builder reads its own rules and sources, so reading them here as well is paid twice.
 
 1. Read `.claude/rules/figures.md`, `.claude/rules/surse.md` and `.claude/rules/verificare.md`: this session draws the figures and writes the check file, whoever writes the note. A new file has no earlier read to trigger them.
-2. Find the extracted text in `.surse/`. If it is missing or older than the book, run `bash .surse/extrage_txt.sh`. For the plan, read only the outline of the range: the table of contents and its headings with their pages (`.surse/pagina.py`; OCG: `python3 .surse/rd.py v1|v2 P Q` on the contents pages).
+2. Find the extracted text in `.surse/`. If it is missing or older than the book, run `bash .surse/extrage_txt.sh`. A new book with no row in `.surse/tiers.tsv`: ask the owner "tier 1 (official) or 2?" and add its row (`surse.md`). For the plan, read only the outline of the range: the table of contents and its headings with their pages (`.surse/pagina.py`; OCG: `python3 .surse/rd.py v1|v2 P Q` on the contents pages).
 3. List the existing notes of the folder that touch the topic (`grep -ril` on the key terms). New material extends them; a new note only for a new topic.
 4. **Decide who writes.** For a big task (several notes or a chapter set) or when the owner asks, each note goes to the `note-builder` agent (`.claude/agents/note-builder.md`), after the subagent OK and the parallel count; the brief names the folder rule, the source range and the doubts memory, and the builder reads them. Otherwise this session writes, and reads now:
    - the folder's rule file and the reference note it names (e.g. `cert/ndp.md`, `security/arp-spoofing.md`, `psychology/dunning-kruger-effect.md`), for tone and structure;
@@ -34,6 +34,7 @@ Tell the owner which notes get created or extended (names), the book range each 
 - Measurable claims (values, formulas, percentages, subnet math) computed in `.verificare/<folder>/<note>.py`; commands that can run locally are run first (security). C/C++ programs get their ```text output block, checked by `cpp_blocks.py`.
 - Glossary: read the glossaries whose `folders:` hold the folder (`setup/glossaries/glossary_map.md`) and use their terms. Add the terms a note defines as `.claude/rules/glossary.md` (What goes in, Where they live) says.
 - No bibliography section and no APA citations: sources are named by links (vault `CLAUDE.md`, Sources). A source beyond the book is linked where it is used.
+- `derived_from` in the frontmatter of every new note (`_ex` files included): the book file and any other source it uses, in the form of the `.verificare/derivations.py` docstring (Builders); an extended note gets a new source added. Then run `python3 .verificare/derivations.py --write <note>`; the other derivation keys are never written by hand.
 
 ## 4. Figures
 

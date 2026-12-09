@@ -36,6 +36,7 @@ State the file name, the folder and the planned figures in one line and continue
 
 - Format: `course_pdf_transcriptions.md` (common part, the course's section, `_rezolvat` files); open the course's example file it names.
 - Every value, formula and program output comes from the source or from running it, never from memory. What can't be located in a source is cut; a `> [!warning] Unverified` callout (naming what would settle it) as `~/.claude/rules/verification.md` allows.
+- `derived_from` in the frontmatter: the course file transcribed or solved (`"[[<source>.pdf]]"`), in the form of the `.verificare/derivations.py` docstring (Builders). Then run `python3 .verificare/derivations.py --write <file>`; the other derivation keys are never written by hand.
 - Glossary: read the glossaries whose `folders:` hold the course folder (`setup/glossaries/glossary_map.md`) and use their terms. Add the terms this file defines as `.claude/rules/glossary.md` (What goes in, Where they live) says.
 
 ## 4. Figures

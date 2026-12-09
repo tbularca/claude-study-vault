@@ -38,7 +38,7 @@ If a field is missing or a source is not on disk, write nothing and report what 
 ## Procedure
 
 1. **Read the sources** of the brief in full for its range. Read the `.surse/` text, not the PDF; open a page as an image only for formulas, figures, scans or garbled text.
-2. **Write the note** as the folder rule sets it: language, template, sections, tags, Source line, links or citations. Explain every new term, name and step at first use, so the note can be followed without the source.
+2. **Write the note** as the folder rule sets it: language, template, sections, tags, Source line, links or citations. Explain every new term, name and step at first use, so the note can be followed without the source. A new note gets `derived_from` in its frontmatter: the `sources` you used (a research explained note: the saved pages, never the lead map), in the form of the `.verificare/derivations.py` docstring (Builders); a note you extend from a source it does not list gets that source added. Then run `python3 .verificare/derivations.py --write <path>`: the other derivation keys are never written by hand.
 3. **Plan the figures.** Where a figure makes a concept clearer, put its embed line and one-line italic caption in place (the name free in the folder's `img/`). For each, tie every label and arrow to a place in the source (`.claude/rules/figures.md`, Source first): that list goes in your report, and the skill draws from it.
 4. **Write the code** the note needs (code blocks, a `_rezolvat` solution), in the style `conduct.md` sets for it, with its output block where the note shows output.
 5. **Check before reporting.** Done when each holds:

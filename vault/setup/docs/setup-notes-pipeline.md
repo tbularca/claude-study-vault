@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 10
-last_edited: 2026-12-07
+revision: 11
+last_edited: 2026-12-09
 ---
 
 # How Claude works: from a source to a note
@@ -42,6 +42,8 @@ A worked solution (`_rezolvat`) has one section per exercise: what it tests, the
 
 A note names its sources by links: the source line under the intro links the course PDF or the book, and any other source is linked at the spot where it is used. A bibliography in APA 7 (`## Bibliografie` or `## References`) is kept only for essays, the files of a presentation folder (the presentation, its reading list and reading summaries; the slides themselves carry none), research notes, spec sheets, project docs, Claude's own docs and LaTeX documents. In both kinds, an idea taken from a source is cited once, where it first appears.
 
+The frontmatter of a new note lists its direct parents in `derived_from`, and `derivations.py --write` adds the keys computed from them (`roots`, `rewrites`, `root_tier`, `from_sot`); [[setup-skills-and-agents]] explains them.
+
 ## 5. Figures
 
 Figures are SVG, never ASCII art, drawn by Python scripts in `.figuri/` (one generator per course or folder, for example `gen_algebra.py`) into the `img/` folder next to the note. A curve is computed from the actual function, not sketched. Before a figure function is written, every label and arrow is tied to a place in a source, and the function's docstring names that source (`figures.md`, Source first). Only the new or changed figures are generated, and each is previewed as a PNG and looked at before it goes in the note; the preview judges only the layout. On a scan, a drawing that sits beside the text on the sheet floats beside the text in the note too. In math notes, a symbol that names an element of a figure takes that element's colour in the text, applied by `culori_figura.py`.
@@ -59,6 +61,8 @@ Every note is listed in its folder's MOC (map of content, `NNN_<folder>.md`) wit
 At the end of the day, `close-session` runs `inchidere.sh`, which checks every changed note again, bumps its revision number, and the session is committed to git. From then on the note's history is in the git log.
 
 ## References
+
+Files read on 2026-12-09 (derivation keys): `.verificare/derivations.py` (docstring), `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`, `.claude/agents/note-builder.md`.
 
 Files read on 2026-12-06 (note builder): `.claude/rules/figures.md` (Source first), `.surse/web_txt.sh` (header), `.claude/agents/note-builder.md`, `.claude/skills/book-notes/SKILL.md` and `.claude/skills/summary/SKILL.md` (Who writes), `.claude/rules/course_scan_transcriptions.md`, `setup/decisions/0044-note-builder-writes-notes-for-the-skills.md`.
 

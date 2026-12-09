@@ -13,7 +13,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 15.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 7,480 lines of code.
+- **Scripts:** 16 (.verificare 16), 7,543 lines of code.
 - **Checks:** 35 config checks (17 of them gates).
 - **Hooks:** 3.
 
@@ -59,6 +59,12 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 - **Code style**: A named set of rules for how code is written, chosen per task: `professional` (the code rule and the language checklists).
 - **Spec sheet**: The one design document of an idea or project worked out with Claude, from draft (the options, with how to build each and what it gains and costs) to accepted (the choice, the design, the build plan); file `<topic>-spec.md`.
 - **Network spec**: The YAML block inside a design note `network_designs/<name>/<name>.md` that describes the network; `net_check.py` validates it, and the configs and figures are generated from it, never hand-edited.
+
+### Derivation
+
+- **Root**: A file whose content Claude did not write, where a derivation chain starts: a file the owner gives (book, PDF, picture, DOCX, EPUB, his own notes), a saved web page, or text extracted into `.surse/`. Not the same as a source of truth.
+- **Source of truth (SoT)**: the owner's own files: what he gives Claude (books, course PDFs, scans, pictures) and the notes he writes himself. Every source of truth is a root; a root Claude saved, such as a web page, is not a source of truth. Abbreviated SoT in the derivation key `from_sot`, true when every root of a note is a source of truth.
+- **Tier**: The trust level of a root, 1 (primary) to 3 (blogs, forums, marketing), as the researcher defines it; the owner's files are never 3: course material is 1, the rest 2, official books listed at 1.
 
 ## Session flow skills
 
@@ -195,8 +201,9 @@ Hooks in the settings files run a script on an event, without being asked. At th
 22. [.verificare/revizie.py](vault/.verificare/revizie.py): Keep the `revision` and `last_edited` frontmatter properties of the notes.
 23. [.verificare/schimbate.py](vault/.verificare/schimbate.py): List the .md notes changed since the last session close.
 24. [.verificare/verifica_schimbate.py](vault/.verificare/verifica_schimbate.py): Check only the notes changed since the last session close (or the notes given).
-25. [.verificare/note_check.py](vault/.verificare/note_check.py): Form checks on vault notes: links, diacritics, banned words, tags, names, figure captions.
-26. `.verificare/note_check_selftest.py`: Prove that every check of note_check.py still catches what it is for.
+25. `.verificare/derivations.py`: Compute where a note's content comes from: its roots, its distance from them, its trust.
+26. [.verificare/note_check.py](vault/.verificare/note_check.py): Form checks on vault notes: links, diacritics, banned words, tags, names, figure captions.
+27. `.verificare/note_check_selftest.py`: Prove that every check of note_check.py still catches what it is for.
 
 ## State and records
 

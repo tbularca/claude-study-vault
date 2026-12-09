@@ -22,6 +22,7 @@ A change to the setup is done when it fits the whole system, not when it works. 
 - **Name:** like its family. Agents are `<topic>-builder` and `<topic>-reviewer` (the audit treats agents with the same name ending as twins, so a reviewer under another ending is listed as a duplicate); skills are kebab-case; scripts are snake_case.
 - **Mechanism:** reuse before adding. A config check is one `@check` function in `config_lib.py`; a note check lives in `note_check.py`; deferred work is a ticket; a list comes from the disk, never from a hand-kept copy; a number lives in one file and the others point to it.
 - **Load level:** always-loaded text only for what every session needs; the rest goes in a path-scoped rule, a skill, an agent or a docstring.
+- **Room:** before a line goes into a folder rule, `config_check.py` shows whether the rule is near its fixed cap (`FOLDER_RULE_BUDGET`); make room first (trim, or move detail to a docstring), and a brief that asks an agent for the line says so and gives the target size; measure with `wc -c` after the edit. A brief that names grill rounds has the agent re-read the grill memory right before it writes docs or builder text, since a round can land mid-task. A new skill or agent description counts against the always-loaded budget: check `config_check.py` before writing one.
 
 ## Registered
 

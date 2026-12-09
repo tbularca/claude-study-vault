@@ -69,6 +69,12 @@ try:
 except OSError:
     Path(tmp.name).unlink(missing_ok=True)
     raise
+
+# BAD: a Markdown link scanner reads inline code as text, so a wikilink
+# quoted in backticks (an example, not rendered as a link) counts as one
+links = re.findall(r"\[\[([^]|#]+)", text)
+# GOOD: strip `...` spans first, unless the code is what you search for
+links = re.findall(r"\[\[([^]|#]+)", re.sub(r"`[^`\n]*`", "", text))
 ```
 
 A YAML value with ` #` in it is cut there: an unquoted ` #` starts a comment, so `description: Ticket #37 spec` loads as `Ticket`. Quote such values when writing frontmatter, and expect cut text when a script reads unquoted ones.

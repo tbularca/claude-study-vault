@@ -7,6 +7,9 @@ Usage (with the vault-verify venv):
 Each check file records its checks in lib.RESULTS through the helpers in
 lib.py (eq, true, solset...). This script runs the files one by one, prints
 every failed check and a total line, and exits with 1 if anything failed.
+
+If the venv is missing, recreate it:
+    python3 -m venv ~/.local/share/vault-verify && ~/.local/share/vault-verify/bin/pip install sympy pyyaml
 """
 
 import glob

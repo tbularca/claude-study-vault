@@ -11,6 +11,7 @@
 #   materii.py regenerates "## Materii" in 001_materii.md; revizie.py
 #   bumps revision/last_edited on changed notes and MOCs; the MOC map scripts
 #   redraw changed maps; cuvinte_eseu.py updates essays' "words" property;
+#   derivations.py --write rewrites the computed derivation keys that disagree;
 #   tickets.py prune moves old closed tickets from .claude/tickets.yaml to
 #   one line each in setup/tickets/archive/YYYY-MM.md.
 # Needs: python3, the vault-verify venv (~/.local/share/vault-verify), git.
@@ -103,6 +104,16 @@ else
     # "nicio notita schimbata" message (it finds the same empty list).
     "$VERIFY_PYTHON" .verificare/verifica_schimbate.py "$@"
 fi
+
+# Derivation keys of every derived note, recomputed: a change upstream (a
+# parent's new parent, a root's tier) never touches the note itself.
+# Before note_check --all, which would flag the stale keys.
+echo "## 4. Derivations"
+python3 .verificare/derivations.py --write | grep -v " 0 written, 0 problems$"
+# Then what --write cannot fix (cycles, dead parents, empty derived_from)
+# and the books with no .surse/tiers.tsv row.
+python3 .verificare/derivations.py --check \
+    | grep -v -e " 0 problems$" -e " 0 without a tier row$"
 
 # All notes, not only changed ones: renaming a note or a heading breaks links
 # in notes that did not change (0.9 s for the whole vault, 2026-11-12).

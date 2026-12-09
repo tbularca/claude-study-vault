@@ -40,7 +40,8 @@ Usage:
         (records each file as read in full today; refuses the whole call
         when one path is outside the scope)
     ... --changed-count
-        (`N setup files changed since their last full read`)
+        (`N setup files changed since their last full read`; the Audit row
+        of the close-session report)
 
 Packing: whole files in scope order, each part filled up to
 READING_BUDGET_TOKENS of config_lib (tokens = bytes/4, an estimate); a file

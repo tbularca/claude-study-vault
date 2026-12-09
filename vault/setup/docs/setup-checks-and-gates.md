@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 35
-last_edited: 2026-12-07
+revision: 36
+last_edited: 2026-12-09
 ---
 
 # How Claude works: checks and gates
@@ -24,6 +24,7 @@ The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It r
 - exercise files the progress plugin can read: in an `exercitii/` or `exercises/` folder, every exercise starts with a `**N.**` line and no number repeats;
 - decision files in `setup/decisions/`: an NNNN-slug name, a `status`, the Door, Blast radius and Source lines, no bibliography;
 - spec sheets in `specs/`: a `<topic>-spec.md` name, the `spec` tag used nowhere else, a `status` of draft, accepted, built or dropped, and the sections that status requires, in order (a draft from Goal to Comparison plus Open questions and References; an accepted or built sheet also Decision, Design and Build plan);
+- derivation keys: a note carrying `derived_from` must store computed keys (`roots`, `rewrites`, `root_tier`, `from_sot`) that agree with what `derivations.py` computes from its parents, and its parents must resolve without a cycle; a note with none of the computed keys still passes until the backfill makes them required, and `derived_from: []` is a warning, never counted;
 - professional project docs: a `docs_style` field in a `projects/` note's frontmatter must name a style that has its file in `.claude/knowledge/code-docs/` (`<value>-style.md`), so a new style is accepted as soon as its file exists;
 - glossaries in their agreed form: a file in `setup/glossaries/` (a `glossary.md` or `glosar.md` left anywhere else is reported), only the `glossary` tag, a `language:` and a `folders:` list naming existing folders, no `moc:`, a terms section, a source line under every term. A word rejected by a glossary that governs the note is printed as a warning and not counted, so a study note is never blocked by it.
 
@@ -47,7 +48,7 @@ The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It r
 1. **Config:** `vault_map.py` compares the folders on disk with the vault map in `CLAUDE.md`. `config_check.py` is the config gate: stale script names, scripts no config file names, the size budget of the always-loaded text and the size cap of each folder rule, dead `paths:` in rules, settings, the memory link, frontmatter, tag lists, references to a `CLAUDE.md` section that no longer exists, "I (Claude)" in a rule file (there "I" is the owner), repos a setup file is adapted from that the Credits section of the export guide does not list, and decision files that share a number or say `superseded by` a number that is not exactly one decision. Before the gate, `glossary_check.py --map` rewrites the list of glossaries in `setup/glossaries/glossary_map.md` from the disk; the gate then fails when the setup glossary is malformed or a word it rejects is still used in the config, the scripts or the Claude docs. `config_selftest.py` plants one defect per config check in a fake config and fails if a check misses it; it also runs the audit plan scenarios (`PLAN_SCENARIOS`: a changed or unrecorded file found, "nothing to audit", an oversized file in its own part, `--record` refusing a path outside the scope). `setup_changes.py --check` fails if a changed setup file is not named in `setup/changelog/`. `setup_export.py --check` proves that the generic copy of the setup, made for other vaults, can still be built: every skill, agent, rule and Claude note is either exported or excluded on purpose, no personal word is left in it, no cleaning rule has stopped matching because its text was reworded, and every link of the repo's README, which `setup_readme.py` builds for the export at the same run, reaches a file of the repo. `setup_export_selftest.py` runs each of those build checks on made-up input with one planted defect and fails if one is missed. `plugin_shared_check.py` fails when a block of code shared by our Obsidian plugins (marked `shared:`) differs between their copies, and `push_check_selftest.py` fails when the anonymity check before a push misses one of its planted leaks (a non-ASCII file name, a forbidden word in a file name, content added in a merge). `backup_age.py` warns when a backup is older than 7 days, and `tickets.py prune` moves old closed tickets to one line each in the monthly archive `setup/tickets/archive/`.
 2. **Maps and figures:** `moc_check.sh` compares every MOC with the notes on disk; Excalidraw drawings (`.excalidraw.md`) count as notes, so a drawing missing from its folder MOC shows up like any note. The MOC maps, the subject maps and the three setup maps are redrawn where their content changed, and `setup_readme.py` rewrites `setup/README.md`, the one-page summary of what the setup holds and how big it is, warning on any script header not in English. `figure_drift.py` redraws every figure generator in a temporary copy of the vault and compares each SVG with the vault's, so any difference between a generator and its figure in the vault shows up.
 3. **Generated text:** `materii.py` regenerates the subject list, `cuvinte_eseu.py` the word counts of changed essays, and `revizie.py` bumps the `revision` number and `last_edited` date of every changed note.
-4. **Notes:** every note changed since the last commit gets `note_check.py`, its check file and `cpp_blocks.py`; a changed note with calculations but no check file is listed. Then `note_check.py --all` catches links that a change broke in notes nobody touched, followed by `note_check_selftest.py`.
+4. **Notes:** every note changed since the last commit gets `note_check.py`, its check file and `cpp_blocks.py`; a changed note with calculations but no check file is listed. Then `derivations.py --write` recomputes the derivation keys of every derived note and `--check` lists what it cannot fix and the books without a tier. `note_check.py --all` then catches links that a change broke in notes nobody touched, followed by `note_check_selftest.py`.
 5. **Log:** the script prints the log file and the next session number for the entry.
 
 Problems in step 1 under Config are reported to the owner instead of fixed, because config edits need his OK. Everything else is fixed by the close itself, and only the failing part is rerun.
@@ -63,6 +64,10 @@ Problems in step 1 under Config are reported to the owner instead of fixed, beca
 A check that silently stops working looks exactly like a check that finds nothing. `note_check.py`, the config checks, the export build checks and the push anonymity check therefore each have a self-test that plants a known defect for every check and expects it to be caught. A new check is only accepted together with its planted defect, so the safety net cannot quietly develop holes.
 
 ## References
+
+Files read on 2026-12-09 (derivation keys, ticket #109): `.verificare/note_check.py` (docstring), `.verificare/derivations.py` (docstring).
+
+Files read on 2026-12-09 (close step, ticket #113): `.verificare/inchidere.sh` (step 4), `.verificare/derivations.py` (docstring).
 
 Files read on 2026-12-05 (docs_style field, ticket #68): `.verificare/note_check.py` (docstring, `docs_style_problems`), `.verificare/note_check_selftest.py` (`DEFECTS`), `.claude/rules/projects_professional.md`.
 

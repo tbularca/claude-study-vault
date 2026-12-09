@@ -70,7 +70,7 @@ Two things feed your work, and they never mix:
 
 ## The presentation file
 
-Romanian, following the vault's language rules: no diacritics, Romanian technical terms with the English one in parentheses on first use. The owner picks the output folder each time. If the folder has a rule file in `.claude/rules/`, read it first and follow its frontmatter and tag rules (course folders `Y*H*_*`: one tag, the course tag).
+Romanian, following the vault's language rules: no diacritics, Romanian technical terms with the English one in parentheses on first use. The owner picks the output folder each time. If the folder has a rule file in `.claude/rules/`, read it first and follow its frontmatter and tag rules (course folders `Y*H*_*`: one tag, the course tag). The frontmatter also gets `derived_from`: the files of the `**Surse:**` line, in the form of the `.verificare/derivations.py` docstring (Builders). Then run `python3 .verificare/derivations.py --write <note.md>`; the other derivation keys are never written by hand.
 
 ### Template
 

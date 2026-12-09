@@ -44,13 +44,20 @@ What is checked, per note:
 - a project doc in projects/ with a `docs_style` property: the value names
   a style file .claude/knowledge/code-docs/<value>-style.md that exists
   (docs_style_problems; the property is not yet required);
+- a note carrying `derived_from`: the computed keys it stores (roots,
+  rewrites, root_tier, from_sot) agree with what
+  derivations.py computes from its parents, and its parents can be derived
+  (no cycle, no unresolved link); a note with none of the computed keys
+  passes until the backfill makes them required (derivation_problems);
 - a word rejected by a glossary whose folders hold the note (`_Avoid_` /
-  `_Evita_`): printed as a "warning:" line, never counted
-  (glossary_check.py, note_warnings).
+  `_Evita_`), and `derived_from: []` (a note with no traceable parent yet):
+  printed as "warning:" lines, never counted (glossary_check.py,
+  note_warnings; derivations.py, empty_parents_warning).
 
 Proof that each check still works: note_check_selftest.py.
 """
 
+import functools
 import os
 import re
 import sys
@@ -58,6 +65,7 @@ import sys
 # schimbate.py lives next to this file and knows the vault root and git state.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from schimbate import VAULT, changed  # noqa: E402
+import derivations  # noqa: E402
 import glossary_check  # noqa: E402
 
 # --- Rules -----------------------------------------------------------------
@@ -929,6 +937,36 @@ def research_reuse_problems(path: str, text: str, prose: list[str]) -> list[str]
     return problems
 
 
+# --- Derivation keys (derivations.py) ----------------------------------------
+
+
+@functools.cache
+def derivation_graph() -> derivations.Graph:
+    """The derivation graph, built on the first note that needs it, once per
+    run, from the file list already read here."""
+    return derivations.Graph(VAULT, FILES)
+
+
+# Warnings found by check(), printed by main(): kept here so the note is
+# not read a second time just for them.
+DERIVATION_WARNINGS = {}
+
+
+def derivation_problems(path: str, text: str) -> list[str]:
+    """Stored computed keys that disagree with the note's parents.
+
+    Only notes carrying derived_from are judged; the logic is
+    derivations.py's (stored_problems), never repeated here.
+    """
+    if not derivations.has_derived_from(text):
+        return []
+    graph = derivation_graph()
+    warning = derivations.empty_parents_warning(graph, path, text)
+    if warning:
+        DERIVATION_WARNINGS[path] = [warning]
+    return derivations.stored_problems(graph, path, text)
+
+
 def banned_word_allowed(word: str, folder: str, path: str) -> bool:
     """Places where a banned word is legitimate content, not chat style."""
     if folder == "c_cpp" and word == "try":
@@ -940,8 +978,15 @@ def banned_word_allowed(word: str, folder: str, path: str) -> bool:
     return False
 
 
-def link_problems(path: str, line_number: int, line: str) -> list[str]:
-    """Broken links, missing headings and wrong PDF link forms on one line."""
+def link_problems(
+    path: str, line_number: int, line: str, check_pdf_form: bool = True
+) -> list[str]:
+    """Broken links, missing headings and wrong PDF link forms on one line.
+
+    check_pdf_form is False for frontmatter lines: the PDF link form rule
+    is for links in the text, while the derivation keys are written by
+    derivations.py in the short form Obsidian itself uses.
+    """
     problems = []
     for link in WIKILINK.finditer(line):
         inner = link.group(2).replace("\\|", "|")  # \| is a pipe escaped inside a table
@@ -961,7 +1006,7 @@ def link_problems(path: str, line_number: int, line: str) -> list[str]:
                     f"L{line_number}: link to AI research [[{target}]]: "
                     "a research note is not a source, cite the page it points to"
                 )
-            required = pdf_form(path, linked_file)
+            required = pdf_form(path, linked_file) if check_pdf_form else None
             if required and target.strip() != required:
                 problems.append(
                     f"L{line_number}: link PDF in forma gresita [[{target.strip()}]], trebuie [[{required}]]"
@@ -1056,13 +1101,16 @@ def check(path: str) -> list[str]:
     problems += spec_problems(path, text)
     problems += docs_style_problems(path, text)
     problems += research_reuse_problems(path, text, prose)
+    problems += derivation_problems(path, text)
     if glossary_check.is_glossary_file(path):
         problems += glossary_check.format_problems(path, text, VAULT)
     elif glossary_check.is_misplaced_glossary(path):
         problems.append(f"glossary outside {glossary_check.GLOSSARY_FOLDER}/")
 
+    frontmatter_last_line = frontmatter_line_count(text)
     for line_number, line in enumerate(prose, 1):
-        problems += link_problems(path, line_number, line)
+        in_frontmatter = line_number <= frontmatter_last_line
+        problems += link_problems(path, line_number, line, not in_frontmatter)
 
         # A figure needs an italic caption on one of the next two non-empty lines.
         if SVG_EMBED.match(line):
@@ -1149,7 +1197,7 @@ def main(arguments: list[str]) -> int:
     problem_count = 0
     for note in notes:
         problems = check(note)
-        warnings = glossary_warnings(note)
+        warnings = glossary_warnings(note) + DERIVATION_WARNINGS.get(note, [])
         if problems or warnings:
             print_problems(note, problems, warnings)
             problem_count += len(problems)

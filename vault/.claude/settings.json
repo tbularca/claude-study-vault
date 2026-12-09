@@ -11,6 +11,7 @@
       "Bash(~/.local/share/vault-verify/bin/python .verificare/latex_build.py *)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/latex_figs.py *)",
       "Bash(python3 .verificare/note_check.py *)",
+      "Bash(python3 .verificare/derivations.py --write *)",
       "Bash(python3 .verificare/glossary_check.py --map)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/glossary_check.py)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/note_check.py *)",
