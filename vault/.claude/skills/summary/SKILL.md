@@ -13,7 +13,7 @@ Arguments: $ARGUMENTS (the source file, or the course and topic)
 
 Read only what this session itself uses; a builder reads its own rules and sources, so reading them here as well is paid twice.
 
-1. Read `.claude/rules/cursuri.md` (names and folders, step 2), `.claude/rules/figures.md` and `.claude/rules/verificare.md`: this session names the files, draws the figures and writes the check file, whoever writes them. A new file has no earlier read to trigger them.
+1. Read `.claude/rules/cursuri.md` (names and folders, step 2), `.claude/rules/figures.md` and `.claude/rules/verificare.md`: this session names the files, decides who draws the figures and writes the check file, whoever writes them. A new file has no earlier read to trigger them.
 2. Find the extracted text in `.surse/<same path>.txt`. If it is missing or older than the source, run `bash .surse/extrage_txt.sh`. For the plan, read only the outline: the headings or exercises of the source and their pages.
 3. **Decide who writes.** For a big task (a chapter set, a whole book, several solutions) or when the owner asks, each file goes to the `note-builder` agent (`.claude/agents/note-builder.md`), after the subagent OK and the parallel count; the brief names the rule and the source range, and the builder reads them. Otherwise this session writes, and reads now:
    - `.claude/rules/course_pdf_transcriptions.md`, and one existing transcription of the same course for tone and structure (e.g. `Y1H1_programming/materiale_md/cap2_sintaxa_si_semantica_cpp.md`);
@@ -32,7 +32,7 @@ State the file name, the folder and the planned figures in one line and continue
 
 ## 3. Write
 
-**A builder's file:** send each brief as step 1.3 decided. Its report feeds steps 4 and 5: figures from its source list, opening only those places of the source before each function is written; the check file from its examples; glossary terms from its proposals. **A file written here** follows the list below.
+**A builder's file:** send each brief as step 1.3 decided. Its report feeds steps 4 and 5: its figures go into the figure list of step 4; the check file from its examples; glossary terms from its proposals. **A file written here** follows the list below.
 
 - Format: `course_pdf_transcriptions.md` (common part, the course's section, `_rezolvat` files); open the course's example file it names.
 - Every value, formula and program output comes from the source or from running it, never from memory. What can't be located in a source is cut; a `> [!warning] Unverified` callout (naming what would settle it) as `~/.claude/rules/verification.md` allows.
@@ -41,7 +41,7 @@ State the file name, the folder and the planned figures in one line and continue
 
 ## 4. Figures
 
-Add a figure wherever it makes a concept clearer. Tie every label and arrow to a source first (`figures.md`, Source first), then write the function in the course generator (`.figuri/gen_<course>.py`; a missing one is a script the task needs: create it and list it in `figures.md`), generate only that figure, preview it with `preview.py`, look at the PNG, then embed it with a one-line italic caption.
+Add a figure wherever it makes a concept clearer, in the course generator `.figuri/gen_<course>.py`; a missing one is a script the task needs: this session creates it and lists it in `figures.md` before anyone draws. Build the figure list and decide who draws as `figures.md` sets (Who draws a set); a `figure-builder` report feeds step 5.
 
 ## 5. Verify
 

@@ -13,7 +13,7 @@ Arguments: $ARGUMENTS (the book, chapter or topic, and the folder)
 
 Read only what this session itself uses; a builder reads its own rules and sources, so reading them here as well is paid twice.
 
-1. Read `.claude/rules/figures.md`, `.claude/rules/surse.md` and `.claude/rules/verificare.md`: this session draws the figures and writes the check file, whoever writes the note. A new file has no earlier read to trigger them.
+1. Read `.claude/rules/figures.md`, `.claude/rules/surse.md` and `.claude/rules/verificare.md`: this session decides who draws the figures and writes the check file, whoever writes the note. A new file has no earlier read to trigger them.
 2. Find the extracted text in `.surse/`. If it is missing or older than the book, run `bash .surse/extrage_txt.sh`. A new book with no row in `.surse/tiers.tsv`: ask the owner "tier 1 (official) or 2?" and add its row (`surse.md`). For the plan, read only the outline of the range: the table of contents and its headings with their pages (`.surse/pagina.py`; OCG: `python3 .surse/rd.py v1|v2 P Q` on the contents pages).
 3. List the existing notes of the folder that touch the topic (`grep -ril` on the key terms). New material extends them; a new note only for a new topic.
 4. **Decide who writes.** For a big task (several notes or a chapter set) or when the owner asks, each note goes to the `note-builder` agent (`.claude/agents/note-builder.md`), after the subagent OK and the parallel count; the brief names the folder rule, the source range and the doubts memory, and the builder reads them. Otherwise this session writes, and reads now:
@@ -27,7 +27,7 @@ Tell the owner which notes get created or extended (names), the book range each 
 
 ## 3. Write
 
-**A builder's note:** send each brief as step 1.4 decided. Its report feeds steps 4 and 5: figures from its source list, opening only those places of the source before each function is written; the check file from its examples; glossary terms and book errors from its proposals. **A note written here** follows the list below.
+**A builder's note:** send each brief as step 1.4 decided. Its report feeds steps 4 and 5: its figures go into the figure list of step 4; the check file from its examples; glossary terms and book errors from its proposals. **A note written here** follows the list below.
 
 - Format, intro blocks, sections, tags, *Source* line and page/chapter citations exactly as the folder's rule file says.
 - Every fact from the book or from a source read in this session, under the fact-check policy the folder's rule file sets for that book (callouts, what is taken as is). Web sources go to `.surse/web/` before they are cited.
@@ -38,7 +38,7 @@ Tell the owner which notes get created or extended (names), the book range each 
 
 ## 4. Figures
 
-Add a figure wherever a mechanism, flow or curve can be drawn. Tie every label and arrow to a source first (`figures.md`, Source first), then write the function in the folder's generator (named in its rule file), generate only that figure, preview it with `.figuri/preview.py`, look at the PNG, then embed it with a one-line italic caption.
+Add a figure wherever a mechanism, flow or curve can be drawn, in the folder's generator (named in its rule file). Build the figure list and decide who draws as `figures.md` sets (Who draws a set); a `figure-builder` report feeds step 5.
 
 ## 5. Verify
 

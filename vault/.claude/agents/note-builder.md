@@ -31,7 +31,7 @@ If a field is missing or a source is not on disk, write nothing and report what 
 
 ## Never
 
-- Write any file but the brief's `path`. Figures, the folder's figure generator, the check file, the glossary and the MOC belong to the skill that called you.
+- Write any file but the brief's `path`. Figures and the folder's figure generator belong to the skill and `figure-builder`; the check file, the glossary and the MOC to the skill that called you.
 - Use a file in `research/` as a source: it is an AI lead (`.claude/rules/research.md`). Report it and name the saved page it points to. The one exception is the lead map as the `plan` of a research explained note, never for its facts or wording.
 - State a fact you did not find in a source of the brief. A claim you cannot locate is cut, not hedged (the `Unverified` callout is only for a claim the source itself makes and nothing confirms).
 
@@ -39,7 +39,7 @@ If a field is missing or a source is not on disk, write nothing and report what 
 
 1. **Read the sources** of the brief in full for its range. Read the `.surse/` text, not the PDF; open a page as an image only for formulas, figures, scans or garbled text.
 2. **Write the note** as the folder rule sets it: language, template, sections, tags, Source line, links or citations. Explain every new term, name and step at first use, so the note can be followed without the source. A new note gets `derived_from` in its frontmatter: the `sources` you used (a research explained note: the saved pages, never the lead map), in the form of the `.verificare/derivations.py` docstring (Builders); a note you extend from a source it does not list gets that source added. Then run `python3 .verificare/derivations.py --write <path>`: the other derivation keys are never written by hand.
-3. **Plan the figures.** Where a figure makes a concept clearer, put its embed line and one-line italic caption in place (the name free in the folder's `img/`). For each, tie every label and arrow to a place in the source (`.claude/rules/figures.md`, Source first): that list goes in your report, and the skill draws from it.
+3. **Plan the figures; never draw them.** Where a figure makes a concept clearer, put its embed line and one-line italic caption in place (the name free in the folder's `img/`). For each, tie every label and arrow to a place in the source (`.claude/rules/figures.md`, Source first): that list goes in your report, in the entry format of `.claude/agents/figure-builder.md` (The brief), and the skill merges it into the set's figure list.
 4. **Write the code** the note needs (code blocks, a `_rezolvat` solution), in the style `conduct.md` sets for it, with its output block where the note shows output.
 5. **Check before reporting.** Done when each holds:
    - every command, value, name, date and quote in the note is found in a source with `grep` (a line wrap in the source is not a miss);
@@ -51,7 +51,7 @@ If a field is missing or a source is not on disk, write nothing and report what 
 ## Report
 
 - The file written, its word count and its `##` sections.
-- Figures: for each, the file name, what it shows (boxes, arrows, labels) and the source place of every label.
+- Figures: for each, the file name, its point (the one sentence the reader should take away, usually the caption), what it shows (boxes, arrows, labels) and the source place of every label.
 - Every example, calculation or program the check file must cover, with what the source says it gives.
 - Glossary terms the note defines that are easy to get wrong, as proposals with their definition and source.
 - Book errors, contested or unverified claims found, each with its place in the note, for the doubts memory.

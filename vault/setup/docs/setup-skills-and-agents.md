@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 17
+revision: 18
 last_edited: 2026-12-09
 ---
 
@@ -52,10 +52,11 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 | `config-reviewer` | no | audits its part of the Claude setup (from the `config-audit` skill) with `config_audit.py`, reads every file of it in full and lists them, each finding with a fix; besides contradictions, duplicates and stale facts it reports checks nothing runs, one concept under two names, rules whose reason is gone, one meaning in two files, files doing several jobs and loops between files; with a commit in its brief it reviews only that change, on two separate axes: the setup standards of `setup_changes.md` and the ticket that asked for it | `config/writing-for-agents.md` (also read by the `rule-change` and `retro` skills) |
 | `essay-builder` | yes | writes an essay from the sources the owner names, with its skeleton and explanations | `essay-writing.md`, `source-extraction.md` |
 | `essay-reviewer` | no | tears an essay apart, each problem with a fix | same as above |
+| `figure-builder` | yes | draws the whole figure list of a set in one run for `book-notes` or `summary` (big sets, or the owner's word): each note read whole once and each figure drawn to its point (the takeaway, usually the caption), its labels confirmed in the source, its function written in the folder's generator, its preview checked against the design checklist; in notes it touches only the embed lines and captions of its own figures (decision 0050) | `figure-design.md`; reads `figures.md` and the folder rule |
 | `latex-builder` | yes | typesets a LaTeX document in `latex/<name>/` and builds the PDF | `latex/` styles, `source-extraction.md` |
 | `network-designer` | yes | builds a Packet Tracer design: network spec (YAML), generated configs, topology figure | `network/conduct.md` |
 | `network-reviewer` | no | checks a design against its network spec, the checklist and the Certification notes | `network/conduct.md` |
-| `note-builder` | yes | writes one note from its source for `book-notes`, `summary` or the scan rule (topic note, transcription, summary, scan transcription, `_rezolvat` with its code) and the explained note of a research run, in Romanian or English, on a big task or the owner's word; checks it before reporting (facts grepped in the sources, `note_check.py`, the writing criteria) and returns figure plans with their sources, check-file examples and glossary proposals for the main session | `note-writing.md`; reads the folder rule, `~/.claude/rules/writing.md` and `verification.md` |
+| `note-builder` | yes | writes one note from its source for `book-notes`, `summary` or the scan rule (topic note, transcription, summary, scan transcription, `_rezolvat` with its code) and the explained note of a research run, in Romanian or English, on a big task or the owner's word; checks it before reporting (facts grepped in the sources, `note_check.py`, the writing criteria) and returns figure-list entries with their sources, check-file examples and glossary proposals for the main session | `note-writing.md`; reads the folder rule, `~/.claude/rules/writing.md` and `verification.md` |
 | `note-reviewer` | no | reads a note without its source, restates it in its own words, and reports where a reader who has only the note gets lost; a separate writing pass flags sentences that read unclear or unclean, each with a rewrite that keeps its facts, in Romanian or English | `note-writing.md` (shared with `note-builder`); reads `~/.claude/rules/writing.md` |
 | `presentation-builder` | yes | turns sources into slides, speaker notes, timing and Q&A prep; every presentation change beyond a one-line fix goes through it | `public-speaking.md`, `source-extraction.md` |
 | `presentation-reviewer` | no | criticizes a presentation, each problem with a fix | same as above |
@@ -95,6 +96,8 @@ Claude gives every finding one verdict and shows the verdicts to the owner with 
 Three limits keep the verdicts honest. A gap that a fresh reader could not follow is never contested, since the text is what lacks the context. Context is added only when a human reader needs it, never just to satisfy a reviewer. And a severity is never changed; a finding rated too high is contested instead. A reviewer that times out, fails or returns nothing is run once more and then reported as "not run", never as a review with zero findings.
 
 ## References
+
+Files read on 2026-12-09 (figure builder, ticket #120): `.claude/agents/figure-builder.md`, `.claude/knowledge/figure-design.md`, `specs/figure-builder-spec.md` (Design), `.claude/skills/book-notes/SKILL.md` and `.claude/skills/summary/SKILL.md` (Figures).
 
 
 Files read on 2026-12-09 (derivation keys, ticket #113): `specs/derivation-map-spec.md` (Design), `.verificare/derivations.py` (docstring), `.verificare/inchidere.sh`, `.verificare/note_check.py` (docstring), `setup/glossaries/setup.md` (Root, Source of truth, Tier), `setup/decisions/0047-a-root-is-not-a-source-of-truth.md`, `.claude/rules/surse.md` (`tiers.tsv`), `.claude/agents/note-builder.md`, `.claude/agents/essay-builder.md`, `.claude/agents/presentation-builder.md`, `.claude/agents/researcher.md`, `.claude/agents/latex-builder.md` (Files), `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`.

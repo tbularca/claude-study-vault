@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 11
+revision: 12
 last_edited: 2026-12-09
 ---
 
@@ -30,7 +30,7 @@ The procedure comes from a skill, the format from the folder rule:
 | handwritten scan | none (the rule is the procedure) | `course_scan_transcriptions.md` | `cursuri_md/<same name>.md`, a 1:1 transcription; a homework scan gets only its solution, `rezolvari/<same name>_rezolvat.md` |
 | book or long source outside the courses | `book-notes` | `cert.md`, `c_cpp.md`, `psychology.md`, `security.md`, `misc.md`, `networking.md` | topic notes in that folder |
 
-Who writes the text depends on the size of the job. One note is written by Claude in the main session. For a big task (several notes, a chapter set, several scans) or on the owner's word, the skill, or the main session for scans, hands each file to the `note-builder` agent with a brief (path, type, scope, sources, sibling notes, folder rule). The builder writes only that file, code included, and checks it before reporting: every fact grepped in the sources, `note_check.py`, the writing criteria of `.claude/knowledge/note-writing.md`. The main session keeps everything shared and reads only what it uses: the figure and check rules and the outline of the source, never the folder rule or the full source a builder will read itself. It draws the figures from the builder's list of labels and their sources, opening only those places, writes the check file from its list of examples, adds its proposed glossary terms, and runs the final verification (decision 0044).
+Who writes the text depends on the size of the job. One note is written by Claude in the main session. For a big task (several notes, a chapter set, several scans) or on the owner's word, the skill, or the main session for scans, hands each file to the `note-builder` agent with a brief (path, type, scope, sources, sibling notes, folder rule). The builder writes only that file, code included, and checks it before reporting: every fact grepped in the sources, `note_check.py`, the writing criteria of `.claude/knowledge/note-writing.md`. The main session keeps everything shared and reads only what it uses: the figure and check rules and the outline of the source, never the folder rule or the full source a builder will read itself. It merges the builders' figures into one figure list (section 5), writes the check file from its list of examples, adds its proposed glossary terms, and runs the final verification (decision 0044).
 
 Course notes are in Romanian without diacritics, with the English technical term in parentheses at first use. The folders `cert/`, `c_cpp/`, `misc/`, `development/`, `psychology/`, `security/`, `networking/`, `projects/`, `network_designs/` and `specs/` are in English only. Math notes follow `math_format.md` as well. Before writing a new file, Claude reads the folder rule and one existing note of the same kind, to copy its shape.
 
@@ -48,6 +48,8 @@ The frontmatter of a new note lists its direct parents in `derived_from`, and `d
 
 Figures are SVG, never ASCII art, drawn by Python scripts in `.figuri/` (one generator per course or folder, for example `gen_algebra.py`) into the `img/` folder next to the note. A curve is computed from the actual function, not sketched. Before a figure function is written, every label and arrow is tied to a place in a source, and the function's docstring names that source (`figures.md`, Source first). Only the new or changed figures are generated, and each is previewed as a PNG and looked at before it goes in the note; the preview judges only the layout. On a scan, a drawing that sits beside the text on the sheet floats beside the text in the note too. In math notes, a symbol that names an element of a figure takes that element's colour in the text, applied by `culori_figura.py`.
 
+Who draws is decided like who writes (decision 0050). The builders never draw: each puts the embed line and caption in its note and lists its figures with the source place of every label, and the skill merges them into one **figure list** for the set. On a big set, or on the owner's word, one `figure-builder` run draws the whole list, so the design rules are loaded once; otherwise the main session draws. Whoever draws reads `.claude/knowledge/figure-design.md`, the design rules of Tufte, Wilke, Read, Google's illustration guidance and UML, and checks each preview against its checklist; the main session reads it only when it draws itself.
+
 ## 6. The check file
 
 Every calculation in a note is recomputed by a check file in `.verificare/<folder>/` (SymPy for math), which `run.py` executes; C/C++ programs in notes are compiled and their printed output compared by `cpp_blocks.py`. A note with nothing to compute is listed in `fara_calcule.txt`. A wrong value in the note fails its check, and the fix goes in the note, or in the check if the note is right. A check is worth something only when its two sides are obtained independently: the result written in the note against a computation, or two different methods. An expected value recomputed the same way as the value it checks passes by construction and can never catch an error. This rule comes from the `tdd` skill of Matt Pocock's collection.
@@ -63,6 +65,8 @@ At the end of the day, `close-session` runs `inchidere.sh`, which checks every c
 ## References
 
 Files read on 2026-12-09 (derivation keys): `.verificare/derivations.py` (docstring), `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`, `.claude/agents/note-builder.md`.
+
+Files read on 2026-12-09 (figure builder, ticket #120): `.claude/agents/figure-builder.md`, `.claude/knowledge/figure-design.md`, `.claude/skills/book-notes/SKILL.md` (Figures), `setup/decisions/0050-one-figure-builder-run-per-set.md`.
 
 Files read on 2026-12-06 (note builder): `.claude/rules/figures.md` (Source first), `.surse/web_txt.sh` (header), `.claude/agents/note-builder.md`, `.claude/skills/book-notes/SKILL.md` and `.claude/skills/summary/SKILL.md` (Who writes), `.claude/rules/course_scan_transcriptions.md`, `setup/decisions/0044-note-builder-writes-notes-for-the-skills.md`.
 

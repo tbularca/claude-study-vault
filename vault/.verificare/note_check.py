@@ -90,6 +90,8 @@ MISC_TOPICS = {
     "health",
     "audio",
     "writing",
+    "visualization",
+    "communication",
 }  # .claude/rules/misc.md
 DEVELOPMENT_TOPICS = {  # .claude/rules/development.md
     "linux",

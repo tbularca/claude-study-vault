@@ -11,9 +11,9 @@ This is Claude Code set up as one student's assistant for studies and code, work
 ## At a glance
 
 - **Skills:** 13.
-- **Agents:** 15.
+- **Agents:** 16.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 7,543 lines of code.
+- **Scripts:** 16 (.verificare 16), 7,545 lines of code.
 - **Checks:** 35 config checks (17 of them gates).
 - **Hooks:** 3.
 
@@ -58,6 +58,7 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 - **Group glossary**: A glossary whose `folders:` frontmatter lists more than one folder, so the notes of several similar subjects share one agreed word per concept.
 - **Code style**: A named set of rules for how code is written, chosen per task: `professional` (the code rule and the language checklists).
 - **Spec sheet**: The one design document of an idea or project worked out with Claude, from draft (the options, with how to build each and what it gains and costs) to accepted (the choice, the design, the build plan); file `<topic>-spec.md`.
+- **Figure list**: The list of figures a set of notes needs, one entry per figure (file name, what it shows, the source place of every label), merged by the calling skill from the note builders' reports and drawn by one `figure-builder` run.
 - **Network spec**: The YAML block inside a design note `network_designs/<name>/<name>.md` that describes the network; `net_check.py` validates it, and the configs and figures are generated from it, never hand-edited.
 
 ### Derivation
@@ -97,12 +98,13 @@ An agent is a separate Claude with its own instructions and tools, started for o
 
 - [code-developer](vault/.claude/agents/code-developer.md): Senior developer for any language with a checklist in .claude/knowledge/code/. Use this agent to implement features, fix bugs, refactor, or change source and build files in the owner's project repos (<repos>/\<name>), and to write new or multi-file programs (vault scripts, course programs). (writes; knowledge: `code/.`, `code/conduct`)
 - [code-docs-builder](vault/.claude/agents/code-docs-builder.md): Writes or updates the docs of a code project in projects/\<name>/ in a style of .claude/knowledge/code-docs/ - learning (teaching notes per file) or the professional API reference, man or google. Brief - project, mode (new or update), and for new the style and the project-code scope; ask the owner for what is missing. (writes; knowledge: `code-docs/`)
-- [essay-builder](vault/.claude/agents/essay-builder.md): Essay writer for the owner's university essays, in Romanian or English, at student level or full formal. Use this agent to turn the sources the owner names into a finished essay plus its parallel skeleton and detailed explanations of every choice. (writes; knowledge: `essay-writing`, `source-extraction`)
-- [latex-builder](vault/.claude/agents/latex-builder.md): LaTeX typesetter - turns the sources the owner names (vault notes, course PDFs, other files) into a .tex document in latex/\<name>/ or edits one there, builds it and leaves the PDF there. Styles in .claude/knowledge/latex/ (first style - formal-academic-paper). (writes; knowledge: `latex/`, `source-extraction`)
-- [network-designer](vault/.claude/agents/network-designer.md): Network engineer that builds and changes network designs in network_designs/ for Packet Tracer - requirements to a network spec in YAML, validated with net_check.py, then generated IOS configs and topology figure, every rule checked against the vault's Certification notes. Invoke when the owner asks to design, extend or fix a network, a topology, an addressing plan or device configs, or asks for an editable draw.io diagram of a design. (writes; knowledge: `network/conduct`)
+- [essay-builder](vault/.claude/agents/essay-builder.md): Essay writer for the owner's university essays, in Romanian or English, at student level or full formal. Use this agent to turn the sources the owner names into a finished essay with its skeleton and explanations. (writes; knowledge: `essay-writing`, `source-extraction`)
+- [figure-builder](vault/.claude/agents/figure-builder.md): Draws the figure list of a set of notes in one run - writes each figure function in the folder's generator, previews the SVG and checks it against figure-design.md. For book-notes and summary on a big set, or when the owner says figure-builder. (writes; knowledge: `figure-design`)
+- [latex-builder](vault/.claude/agents/latex-builder.md): LaTeX typesetter - turns the sources the owner names (vault notes, course PDFs, other files) into a .tex document in latex/\<name>/ or edits one there, builds it and leaves the PDF there. Styles in .claude/knowledge/latex/. (writes; knowledge: `latex/`, `source-extraction`)
+- [network-designer](vault/.claude/agents/network-designer.md): Network engineer that builds and changes network designs in network_designs/ for Packet Tracer - requirements to a network spec in YAML, then generated IOS configs and topology figure. Invoke when the owner asks to design, extend or fix a network, a topology, an addressing plan or device configs, or asks for an editable draw.io diagram of a design. (writes; knowledge: `network/conduct`)
 - [note-builder](vault/.claude/agents/note-builder.md): Writes one note from its source (topic note, transcription, summary, scan, _rezolvat with code, research explained), and self-checks it. For book-notes and summary on a big task, or when the owner says note-builder. (writes; knowledge: `note-writing`, `code/conduct`)
 - [presentation-builder](vault/.claude/agents/presentation-builder.md): Presentation writer and speaking coach - turns source files the owner names into a talk in Romanian without diacritics - slide text for PowerPoint, speaker notes, timing and Q&A prep, from those sources only. Invoke when the owner asks to build, outline, rewrite or rehearse a presentation, talk or speech (beyond a one-line fix), or asks for PPT text. (writes; knowledge: `public-speaking`, `source-extraction`)
-- [researcher](vault/.claude/agents/researcher.md): Web researcher - answers a question from several web pages and writes one research note in research/, every claim quoted from a saved page; the note is a lead, never a source. The brief must state the question, what it is for, the depth (quick, standard or deep) and the note name; ask the owner for any that is missing before invoking. (writes; knowledge: `source-extraction`, `note-writing`)
+- [researcher](vault/.claude/agents/researcher.md): Web researcher - answers a question from several web pages and writes one research note in research/, every claim quoted from a saved page. The brief must state the question, what it is for, the depth (quick, standard or deep) and the note name; ask the owner for any that is missing before invoking. (writes; knowledge: `source-extraction`, `note-writing`)
 
 ### Reviewers
 
@@ -209,7 +211,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 3 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 4 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.

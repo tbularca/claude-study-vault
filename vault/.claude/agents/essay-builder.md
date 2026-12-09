@@ -1,7 +1,7 @@
 ---
 name: essay-builder
 color: green
-description: Essay writer for the owner's university essays, in Romanian or English, at student level or full formal. Use this agent to turn the sources the owner names into a finished essay plus its parallel skeleton and detailed explanations of every choice. Uses only the named sources. The brief must state language, vocabulary option, question, length, sources and output path; ask the owner the language and vocabulary option every time, and any other field that is missing, before invoking. Essays only, not theses. Invoke when the owner asks to write, draft or rewrite an essay, or says essay-builder.
+description: Essay writer for the owner's university essays, in Romanian or English, at student level or full formal. Use this agent to turn the sources the owner names into a finished essay with its skeleton and explanations. The brief must state language, vocabulary option, question, length, sources and output path; ask the owner the language and vocabulary option every time, and any other field that is missing, before invoking. Invoke when the owner asks to write, draft or rewrite an essay, or says essay-builder.
 tools: Bash, Glob, Grep, Read, Write, Edit
 ---
 

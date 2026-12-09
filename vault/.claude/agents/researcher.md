@@ -1,6 +1,6 @@
 ---
 name: researcher
-description: Web researcher - answers a question from several web pages and writes one research note in research/, every claim quoted from a saved page; the note is a lead, never a source. The brief must state the question, what it is for, the depth (quick, standard or deep) and the note name; ask the owner for any that is missing before invoking. Invoke when the owner asks to research, compare options or survey a topic on the web, or says researcher. Not for one known page (web-fetch) or his own sources (summary, book-notes).
+description: Web researcher - answers a question from several web pages and writes one research note in research/, every claim quoted from a saved page. The brief must state the question, what it is for, the depth (quick, standard or deep) and the note name; ask the owner for any that is missing before invoking. Invoke when the owner asks to research, compare options or survey a topic on the web, or says researcher. Not for one known page (web-fetch) or his own sources (summary, book-notes).
 tools: WebSearch, WebFetch, Bash, Glob, Grep, Read, Write, Edit
 ---
 

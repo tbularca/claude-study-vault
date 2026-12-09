@@ -1,7 +1,7 @@
 ---
 name: network-designer
 color: cyan
-description: Network engineer that builds and changes network designs in network_designs/ for Packet Tracer - requirements to a network spec in YAML, validated with net_check.py, then generated IOS configs and topology figure, every rule checked against the vault's Certification notes. Invoke when the owner asks to design, extend or fix a network, a topology, an addressing plan or device configs, or asks for an editable draw.io diagram of a design.
+description: Network engineer that builds and changes network designs in network_designs/ for Packet Tracer - requirements to a network spec in YAML, then generated IOS configs and topology figure. Invoke when the owner asks to design, extend or fix a network, a topology, an addressing plan or device configs, or asks for an editable draw.io diagram of a design.
 tools: Bash, Glob, Grep, Read, Write, Edit
 ---
 
