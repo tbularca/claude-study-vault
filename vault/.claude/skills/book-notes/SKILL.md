@@ -1,6 +1,6 @@
 ---
 name: book-notes
-description: Write or extend topic notes from a book or a long source outside the courses - cert/ (OCG), c_cpp/ (cpp_intro), psychology/, security/, misc/, development/ (and networking/ when it works from a source document). Use when the owner asks to summarize, rewrite, take notes from, or continue a book or chapter in one of these folders. Not for course material in Y*H*_ folders (that is the summary skill) and not for essays (essay-builder).
+description: Write or extend topic notes from a book or a long source outside the courses - cert/ (OCG), c_cpp/ (cpp_intro), psychology/, security/, misc/, health/, development/ (and networking/ when it works from a source document). Use when the owner asks to summarize, rewrite, take notes from, or continue a book or chapter in one of these folders. Not for course material in Y*H*_ folders (that is the summary skill) and not for essays (essay-builder).
 ---
 
 # Book to topic notes

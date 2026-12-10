@@ -30,6 +30,7 @@ CHECK_FOLDERS = (
     "c_cpp",
     "cert",
     "misc",
+    "health",
     "development",
     "psychology",
     "security",

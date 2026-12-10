@@ -13,7 +13,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 16.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 7,546 lines of code.
+- **Scripts:** 16 (.verificare 16), 7,558 lines of code.
 - **Checks:** 35 config checks (17 of them gates).
 - **Hooks:** 3.
 
@@ -80,7 +80,7 @@ A session after a handover starts with `pickup`. It ends in one of three ways: `
 
 A skill is a written procedure. Its description is listed in every session, and the whole file loads when a task calls for it. More: [setup-skills-and-agents](vault/setup/docs/setup-skills-and-agents.md).
 
-- [book-notes](vault/.claude/skills/book-notes/SKILL.md): Write or extend topic notes from a book or a long source outside the courses - cert/ (OCG), c_cpp/ (cpp_intro), psychology/, security/, misc/, development/ (and networking/ when it works from a source document).
+- [book-notes](vault/.claude/skills/book-notes/SKILL.md): Write or extend topic notes from a book or a long source outside the courses - cert/ (OCG), c_cpp/ (cpp_intro), psychology/, security/, misc/, health/, development/ (and networking/ when it works from a source document).
 - [config-audit](vault/.claude/skills/config-audit/SKILL.md): Audit the Claude setup of this vault with config-reviewer agents - full (every setup file) or partial (files changed since their last full read); asks the owner the agent count first.
 - [drift-report](vault/.claude/skills/drift-report/SKILL.md): Compare the docs in projects/\<name>/ with the code in <repos>/\<name> and report only where they differ - files gone or added, line counts, names a file no longer defines, described behaviour the code changed.
 - [grill](vault/.claude/skills/grill/SKILL.md): Interview the owner in numbered rounds about a plan or design until nothing is left silently assumed - each question with a recommended answer and its door and blast radius, "yes" accepts.

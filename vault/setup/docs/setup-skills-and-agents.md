@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 18
-last_edited: 2026-12-09
+revision: 19
+last_edited: 2026-12-10
 ---
 
 # How Claude works: skills and agents
@@ -14,7 +14,7 @@ A **skill** is a packaged procedure: a `SKILL.md` file with the steps for one ki
 | Skill | Starts when the owner says | What it does |
 |---|---|---|
 | `summary` | summarize, transcribe or solve a course file | the md transcription or `_rezolvat` solution of a course PDF ([[setup-notes-pipeline]]) |
-| `book-notes` | take notes from a book or chapter | topic notes in `cert/`, `c_cpp/`, `psychology/`, `security/`, `misc/`, `development/`, `networking/`; plans first and waits |
+| `book-notes` | take notes from a book or chapter | topic notes in `cert/`, `c_cpp/`, `psychology/`, `security/`, `misc/`, `health/`, `development/`, `networking/`; plans first and waits |
 | `wrapup` | wrap up, hand over, before `/clear` | saves what exists only in the conversation and writes `.claude/resume.md` |
 | `pickup` | pickup, resume, after `/clear` | loads the handover, checks it is current, waits for go |
 | `pending-log` | pending log, half-close | logs a finished session to `setup/logs/pending/` without committing |

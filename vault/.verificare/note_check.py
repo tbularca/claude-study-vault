@@ -87,12 +87,20 @@ CERT_AREAS = {
 }
 MISC_TOPICS = {
     "ai-tools",
-    "health",
     "audio",
     "writing",
     "visualization",
     "communication",
 }  # .claude/rules/misc.md
+HEALTH_TOPICS = {  # .claude/rules/health.md
+    "overview",
+    "light",
+    "sleep",
+    "exercise",
+    "stress",
+    "nutrition",
+    "mind",
+}
 DEVELOPMENT_TOPICS = {  # .claude/rules/development.md
     "linux",
     "git",
@@ -124,6 +132,7 @@ KEBAB_FOLDERS = (
     "matematica_baza",
     "c_cpp",
     "misc",
+    "health",
     "development",
     "psychology",
     "security",
@@ -527,6 +536,8 @@ def check_tags(path: str, tags: list[str] | None) -> str | None:
         ok = tag_set == {"c-cpp"}
     elif folder == "misc":
         ok = len(tag_set) == 1 and tag_set <= MISC_TOPICS  # exactly one topic
+    elif folder == "health":
+        ok = len(tag_set) == 1 and tag_set <= HEALTH_TOPICS  # exactly one topic
     elif folder == "development":
         ok = len(tag_set) == 1 and tag_set <= DEVELOPMENT_TOPICS  # exactly one topic
     elif folder == "psychology":

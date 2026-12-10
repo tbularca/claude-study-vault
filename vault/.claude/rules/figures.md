@@ -44,6 +44,7 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_<learning-project>.py` | <learning-project> figures (professional docs of the rewrite): class diagram, modules, wait cycle; the class diagram is data, `CLASS_MODEL`, also read by `gen_drawio.py --uml`; reuses `gen_<project>.py` and `gen_<learning-project>_ref.py` helpers | `projects/<learning-project>/img/` |
 | `gen_networking.py` | networking notes | `networking/img/` |
 | `gen_misc.py` | new misc notes | `misc/img/` |
+| `gen_health.py` | health notes: Huberman "Protocols" figures | `health/img/` |
 | `gen_research.py` | the figures of explained research notes, from the builder's plan (`research.md`) | `research/img/` |
 | `gen_development.py` | development notes: backup, backend, React, Git, Linear, UI library, documentation, Docker, VS Code theme and Google C++ style figures | `development/img/` |
 | `gen_psychology.py` | psychology notes: Nolan, Hughes, Willink figures | `psychology/img/` |
