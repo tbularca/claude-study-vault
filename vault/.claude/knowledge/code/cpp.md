@@ -49,6 +49,7 @@ Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (
 - `[[nodiscard]]` where ignoring the result is a bug; `enum class` over plain `enum`; `std::optional`/`std::variant`/`std::expected` over sentinels and output params.
 - Copies in hot paths: `reserve()` a known size, `emplace_back` for in-place construction. Returning a `std::string` by value is fine (Per.1).
 - `const` correctness, include hygiene, no leftover `std::cout` debugging.
+- Pre-increment wherever the result is unused: `++i` and `++it` as a loop step or as a statement. `it++` copies the old iterator only to throw the copy away.
 
 ## Known bad patterns
 
