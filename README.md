@@ -13,7 +13,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 16.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 7,545 lines of code.
+- **Scripts:** 16 (.verificare 16), 7,546 lines of code.
 - **Checks:** 35 config checks (17 of them gates).
 - **Hooks:** 3.
 
