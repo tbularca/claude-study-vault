@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 19
-last_edited: 2026-12-10
+revision: 20
+last_edited: 2026-12-11
 ---
 
 # How Claude works: skills and agents
@@ -47,12 +47,12 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 |---|---|---|---|
 | `code-developer` | yes | writes and fixes code in the owner's repos and new or multi-file programs, in the code style the brief names; code in notes and `_rezolvat` solutions goes with the note (main session or `note-builder`) | `code/conduct.md` (its Code styles table), the checklist for the language and the style's files |
 | `code-reviewer` | no | reviews code or a diff for bugs, security and best practice | same as above |
-| `code-docs-builder` | yes | writes or updates the docs of a project in `projects/<name>/`, only on the owner's command, in one of three styles: `learning` teaches the code (overview with a reading path, file maps, hub notes, one code-first note per source file with a practice section, changelog, a project glossary), `man` and `google` are the professional API reference (overview, one page per module, changelog, diagrams); every behaviour checked by an out-of-tree build and probes | `code-docs/` styles (`learning-style.md`; `man-style.md` and `google-style.md`, which point to the `documentation` notes in `development/`) |
+| `code-docs-builder` | yes | writes or updates the docs of a project in `projects/<name>/`, only on the owner's command, in one of three styles: `learning` teaches the code (overview with a reading path, file maps, hub notes, one code-first note per source file with a practice section, changelog, a project glossary), `man` and `google` are the professional API reference (overview, one page per module, changelog, diagrams); every behaviour checked by an out-of-tree build and probes; it never draws: it lists the figures for `figure-builder` (`figures.md`, Code docs) | `code-docs/` styles (`learning-style.md`; `man-style.md` and `google-style.md`, which point to the `documentation` notes in `development/`) |
 | `code-docs-reviewer` | no | reviews a project's docs against the style its overview names, the code at the Documented commit and the projects rules: runs the checks, rebuilds and reruns every example, checks each claim, errno value and changelog row, each finding with a fix | same as above |
 | `config-reviewer` | no | audits its part of the Claude setup (from the `config-audit` skill) with `config_audit.py`, reads every file of it in full and lists them, each finding with a fix; besides contradictions, duplicates and stale facts it reports checks nothing runs, one concept under two names, rules whose reason is gone, one meaning in two files, files doing several jobs and loops between files; with a commit in its brief it reviews only that change, on two separate axes: the setup standards of `setup_changes.md` and the ticket that asked for it | `config/writing-for-agents.md` (also read by the `rule-change` and `retro` skills) |
 | `essay-builder` | yes | writes an essay from the sources the owner names, with its skeleton and explanations | `essay-writing.md`, `source-extraction.md` |
 | `essay-reviewer` | no | tears an essay apart, each problem with a fix | same as above |
-| `figure-builder` | yes | draws the whole figure list of a set in one run for `book-notes` or `summary` (big sets, or the owner's word): each note read whole once and each figure drawn to its point (the takeaway, usually the caption), its labels confirmed in the source, its function written in the folder's generator, its preview checked against the design checklist; in notes it touches only the embed lines and captions of its own figures (decision 0050) | `figure-design.md`; reads `figures.md` and the folder rule |
+| `figure-builder` | yes | draws the whole figure list of a set in one run for `book-notes` or `summary` (big sets, or the owner's word) and after every `code-docs-builder` run with figure changes (also `CLASS_MODEL` and the editable drawio): each note read whole once and each figure drawn to its point (the takeaway, usually the caption), its labels confirmed in the source, its function written in the folder's generator, its preview checked against the design checklist; in notes it touches only the embed lines and captions of its own figures (decision 0050) | `figure-design.md`; reads `figures.md` and the folder rule |
 | `latex-builder` | yes | typesets a LaTeX document in `latex/<name>/` and builds the PDF | `latex/` styles, `source-extraction.md` |
 | `network-designer` | yes | builds a Packet Tracer design: network spec (YAML), generated configs, topology figure | `network/conduct.md` |
 | `network-reviewer` | no | checks a design against its network spec, the checklist and the Certification notes | `network/conduct.md` |

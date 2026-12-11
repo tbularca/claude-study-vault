@@ -4,6 +4,8 @@
 
 C++ Core Guidelines (https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines), cppreference.com, the C++ standard. Cite the rule ID in every finding (`R.11`, `F.15`, `C.21`). Everything in `c.md` under Critical (undefined behaviour, overflows, format strings) applies to C++ too.
 
+The Style rules section adds, for the `professional` style, rules from the Google C++ Style Guide (tag `G`, vault notes `development/google-cpp-style-*`) and Scott Meyers, *Effective Modern C++* (tag `EMC 21` = Item 21, notes `development/modern-cpp-*`). The generic rules for every language are in `coding.md`. Where the Core Guidelines and Google differ, the Core Guidelines win: exceptions are allowed (E.1, one strategy per program), and an in-out parameter is a non-const reference (F.17).
+
 ## Check
 
 ```bash
@@ -26,6 +28,65 @@ Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (
 | **ES** expressions | ES.20 always initialize; ES.47 `nullptr`; ES.49 named casts only, no C-style casts |
 | **E** errors | E.1 one error strategy (exceptions, codes or `std::expected`) used consistently; E.12 `noexcept` only when it cannot throw |
 | **Con/CP/SF** | Con.4 `constexpr` constants; CP.2 no data races; CP.20 RAII locks; CP.42 wait with a predicate; SF.7 no `using namespace` in headers |
+
+## Style rules (professional)
+
+**Naming**: the standard library's style. `snake_case` for types, functions, variables and namespaces; class data members end in `_` (`count_`); constants are `constexpr` and `snake_case`; macros in `ALL_CAPS`. Layout: 4 spaces, lines up to about 100 columns, `{` at the end of the line (`~/.claude/rules/code.md`). A project's own convention wins.
+
+**Headers and scope**
+- Every header is self-contained and has `#pragma once` or an include guard, as the project does (G).
+- Include what you use; never rely on a header arriving through another one (G).
+- Include order: the file's own header, C system headers, C++ standard headers, other libraries, the project's headers; alphabetical within each group. Include paths start at the project root, never `.` or `..` (G).
+- Project code lives in a namespace. Helpers used by one `.cpp` go in an unnamed namespace there, never in a header. Nothing is declared inside `std` (G).
+- No `using namespace` at global scope (G). A class holding only static functions should be a namespace (G).
+- `inline` only for functions of about 10 lines or fewer (G).
+
+**Initialization and types**
+- Brace initialization, knowing its trap: a braced list picks an `std::initializer_list` constructor when one exists, so `std::vector<int> v{10, 20}` holds two elements and `v(10, 20)` holds ten (EMC 7).
+- `using` aliases instead of `typedef`; `= delete` to forbid a call (EMC 9, EMC 11).
+- `auto` when the type is obvious from the initializer or cannot be written. For a proxy type such as `std::vector<bool>::reference`, cast the initializer: `auto b = static_cast<bool>(v[5]);` (EMC 5, EMC 6).
+- `int` for ordinary integers; a fixed-width type from `<cstdint>` when the size matters. Unsigned only for bit patterns or arithmetic that must wrap, never to say "not negative": assert that instead (G).
+- `const` wherever it fits; `constexpr` for true constants and the functions that compute them (G, EMC 15).
+- Macros only for include guards and conditional compilation: `constexpr`, `inline` functions and templates do the rest (G).
+
+**Classes**
+- Constructors call no virtual functions and do no work that can fail; avoid half-built objects that need an `Init()` call (G).
+- `explicit` on conversion operators too, not only on single-argument constructors (G, C.46).
+- Copy constructor and copy assignment are defined or deleted together; likewise the two move operations (G).
+- Declaring a destructor or a copy operation stops the compiler from generating the move operations: declare all five special members or none (EMC 17, C.21).
+- A base class meant for derivation has no public copy constructor or copy assignment, so objects cannot be sliced (G).
+- Every override carries exactly one of `override` (preferred) or `final` (EMC 12, G).
+- Multiple inheritance only from pure interfaces: classes with only pure virtual and static functions (G).
+- `struct` only for passive data; everything else is a `class` with private data. Sections in the order `public`, `protected`, `private`; `protected` only for member functions (G).
+- `noexcept` on move operations and `swap`: `std::vector` moves its elements when it grows only if the move constructor is `noexcept` (EMC 14).
+- A `const` member function is safe to call from several threads: `std::atomic` for one variable, a `std::mutex` for several that change together (EMC 16).
+- Overload an operator only when its meaning is obvious and matches the built-in one. Define it with its type, define related operators together and keep them consistent. Never overload `&&`, `||`, `,` or unary `&`; no user-defined literals (G).
+- Different behaviour per class through virtual functions, not type checks (`typeid`, `dynamic_cast` chains) (G).
+
+**Functions**
+- Inputs before outputs. Return outputs by value (a struct for several) rather than through parameters (G, F.21).
+- Overload only when the call site shows which overload runs. Prefer overloads to default arguments (G).
+- `std::move` on rvalue references, `std::forward` on forwarding references (`T&&` with `T` deduced), each at the last use. Never on a local object you return: that blocks the return value optimization (EMC 23-25).
+- Never overload a function on a forwarding reference: it hijacks calls meant for the other overloads (EMC 26).
+- Pass by value and move only for copyable, cheap-to-move parameters the function always copies (EMC 41).
+- `cbegin()`, `cend()` and `const_iterator` when the code does not modify the elements (EMC 13).
+
+**Ownership**
+- `std::make_unique` and `std::make_shared` instead of `new` (EMC 21).
+- `std::weak_ptr` for caches, observer lists and breaking `std::shared_ptr` cycles (EMC 20).
+- Pimpl with `std::unique_ptr`: declare the special member functions in the header and define them in the `.cpp` (EMC 22).
+- `emplace_back` with a pointer from `new` can leak, and it accepts `explicit` constructors that `push_back` refuses (EMC 42).
+
+**Lambdas and concurrency**
+- No default captures (`[&]`, `[=]`): name each capture. `[&]` dangles once the locals are gone; `[=]` copies `this`, not the members (EMC 31).
+- Move an object into a lambda with an init capture: `[p = std::move(p)]` (EMC 32). Lambdas instead of `std::bind` (EMC 34).
+- Prefer tasks (`std::async`, with `std::launch::async` when the work must run concurrently) to threads you manage. Make every `std::thread` unjoinable on every path out of its scope (EMC 35-37).
+- `std::atomic` for data shared between threads; `volatile` only for special memory such as memory-mapped I/O (EMC 40).
+
+**Comments**
+- Each class: what it is for, how to use it, and its rules for use from several threads (G).
+- Each function declaration: inputs, outputs, whether it keeps references to its arguments or frees them, and its errors. The definition comments how it works (G).
+- Each data member: what it is for, including special values (G).
 
 ## Critical
 

@@ -21,6 +21,7 @@ Scope: every figure in the vault (`.figuri/` scripts and all `img/` folders). Co
 - Visual check: only new or modified figures, one at a time (`python3 .figuri/preview.py <file.svg>` → PNG in `.figuri/_preview/`, then view it).
 - Design: what makes a figure good, and the checklist each preview is checked against, is in `.claude/knowledge/figure-design.md`; whoever draws reads it, the main session only when it draws itself.
 - Who draws a set (decision 0050), for `book-notes` and `summary`: merge the figures of the set (the builders' reports, and those of notes written in the session) into one figure list in the scratchpad, in the format of `.claude/agents/figure-builder.md` (The brief). For a big set, or when the owner asks, one `figure-builder` run draws the whole list, after the subagent OK; its brief names the list, the generator, the tuple of the set and the sources. A run draws at most 15 figures; after each run, count the unmarked entries of the list and start another run with the same brief until none is left. Otherwise the session reads `figure-design.md` and, per entry: Source first, the function in the generator, only that figure generated, its preview checked against the checklist, the embed line and caption added where the note has none.
+- Code docs: `code-docs-builder` never draws; its report lists the figures, and the session runs `figure-builder` on them, whatever their number (how: both agents).
 
 ## The scripts in `.figuri/`
 
@@ -46,7 +47,7 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_misc.py` | new misc notes | `misc/img/` |
 | `gen_health.py` | health notes: Huberman "Protocols" figures | `health/img/` |
 | `gen_research.py` | the figures of explained research notes, from the builder's plan (`research.md`) | `research/img/` |
-| `gen_development.py` | development notes: backup, backend, React, Git, Linear, UI library, documentation, Docker, VS Code theme, Google C++ style and Effective Modern C++ (Meyers) figures | `development/img/` |
+| `gen_development.py` | development notes | `development/img/` |
 | `gen_psychology.py` | psychology notes: Nolan, Hughes, Willink figures | `psychology/img/` |
 | `gen_pom.py` | Housel "The Psychology of Money" figures, kept apart from `gen_psychology.py` | `psychology/img/` |
 | `gen_moc_map.py` | MOC maps, from the MOC itself (`mocs.md`) | argument = MOC file(s), `--changed` or `--all` |

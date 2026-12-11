@@ -4,7 +4,7 @@ Shared by `code-developer`, `code-reviewer`, `note-builder` and `summary`; the m
 
 ## Languages
 
-Read this file, then the checklist for every language in the files you touch, and nothing else. Each checklist names its authoritative reference and its check commands.
+Read this file, then the files of the code style (Code styles below; `professional` includes `coding.md`, the rules for every language), then the checklist for every language in the files you touch, and nothing else. Each checklist names its authoritative reference and its check commands.
 
 | Files | Checklist |
 |---|---|
@@ -25,7 +25,7 @@ Every piece of code is written in one code style (term in `setup/glossaries/setu
 
 | Style | Files | Default for |
 |---|---|---|
-| `professional` | `~/.claude/rules/code.md` and the language checklist | all code the row below does not cover |
+| `professional` | `~/.claude/rules/code.md`, `coding.md` and the language checklist | all code the row below does not cover |
 
 - **Choice:** the default comes from the table; a `Style: <name>` line in the brief overrides it. Code copied from a course source keeps the source's form, and C course code follows Context below.
 - **Review:** the reviewer judges the code against its style and reports a break of it as a finding.
