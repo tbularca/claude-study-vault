@@ -13,7 +13,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 16.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 7,558 lines of code.
+- **Scripts:** 16 (.verificare 16), 7,559 lines of code.
 - **Checks:** 35 config checks (17 of them gates).
 - **Hooks:** 3.
 
@@ -211,7 +211,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 5 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 7 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.

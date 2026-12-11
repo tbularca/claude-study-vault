@@ -110,6 +110,7 @@ DEVELOPMENT_TOPICS = {  # .claude/rules/development.md
     "documentation",
     "containers",
     "cpp",
+    "coding",
 }
 PSYCHOLOGY_TOPICS = {  # .claude/rules/psychology.md
     "behavior",
