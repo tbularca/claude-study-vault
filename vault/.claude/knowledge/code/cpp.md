@@ -16,7 +16,7 @@ cmake --build <scratchpad>/<task>/build
 g++ -std=c++20 -Wall -Wextra -g -fsanitize=address,undefined file.cpp -o <scratchpad>/<task>/prog
 ```
 
-Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (`CMAKE_CXX_STANDARD`) and formatter config (`uncrustify.cfg`, `.clang-format`). Not installed here: `clang-tidy`, `cppcheck`, `valgrind`.
+Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (`CMAKE_CXX_STANDARD`) and formatter config (`uncrustify.cfg`, `.clang-format`).
 
 ## Guidelines map
 
@@ -31,7 +31,7 @@ Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (
 
 ## Style rules (professional)
 
-**Naming**: the standard library's style. `snake_case` for types, functions, variables and namespaces; class data members end in `_` (`count_`); constants are `constexpr` and `snake_case`; macros in `ALL_CAPS`. Layout: 4 spaces, lines up to about 100 columns, `{` at the end of the line (`~/.claude/rules/code.md`). A project's own convention wins.
+**Naming**: the standard library's style. `snake_case` for types, functions, variables and namespaces; class data members end in `_` (`count_`); constants are `constexpr` and `snake_case`; macros in `ALL_CAPS`. Layout: 4 spaces, `{` at the end of the line; line length as in `~/.claude/rules/code.md`. A project's own convention wins.
 
 **Headers and scope**
 - Every header is self-contained and has `#pragma once` or an include guard, as the project does (G).
@@ -50,7 +50,7 @@ Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (
 - Macros only for include guards and conditional compilation: `constexpr`, `inline` functions and templates do the rest (G).
 
 **Classes**
-- Constructors call no virtual functions and do no work that can fail; avoid half-built objects that need an `Init()` call (G).
+- Constructors call no virtual functions, and no object is left half-built behind an `Init()` call (G). A constructor that cannot finish throws: exceptions are allowed (top of this file), and Google's "no work that can fail" comes from its exception ban.
 - `explicit` on conversion operators too, not only on single-argument constructors (G, C.46).
 - Copy constructor and copy assignment are defined or deleted together; likewise the two move operations (G).
 - Declaring a destructor or a copy operation stops the compiler from generating the move operations: declare all five special members or none (EMC 17, C.21).

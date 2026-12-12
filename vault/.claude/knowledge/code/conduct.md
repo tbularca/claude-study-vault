@@ -4,7 +4,7 @@ Shared by `code-developer`, `code-reviewer`, `note-builder` and `summary`; the m
 
 ## Languages
 
-Read this file, then the files of the code style (Code styles below; `professional` includes `coding.md`, the rules for every language), then the checklist for every language in the files you touch, and nothing else. Each checklist names its authoritative reference and its check commands.
+Read this file, then the files of the code style (Code styles below; `professional` includes `coding.md`, the rules for every language), then the checklist for every language in the files you touch, and no other checklist. Each checklist names its authoritative reference and its check commands.
 
 | Files | Checklist |
 |---|---|

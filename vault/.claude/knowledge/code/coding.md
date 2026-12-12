@@ -26,7 +26,7 @@ Sources: Steve McConnell, *Code Complete*, 2nd ed. (vault notes `development/cod
 
 ## Data
 
-- Named constants instead of magic numbers, strings and characters (`0` and `1` are fine). Never use a constant in one place and its literal value in another (CC 12).
+- Magic strings and characters get named constants too (`0` and `1` stay literal). Never use a constant in one place and its literal value in another (CC 12).
 - Make type conversions visible. Do not compare values of different types (CC 12).
 - Guard every division against zero (CC 12).
 - Integer division drops the fraction: divide last (`a * b / c`, not `a / c * b`). Check that products cannot overflow (CC 12).
@@ -36,7 +36,7 @@ Sources: Steve McConnell, *Code Complete*, 2nd ed. (vault notes `development/cod
 
 ## Functions
 
-- One function does one job. If its name needs "and", split it (CC 7).
+- If a function's name needs "and", split it (CC 7).
 - A function returns a valid value on every path (CC 7).
 - Parameters in the order input, modify, output; at most about 7; each one used; never reused as a working variable. Document the assumptions the interface makes (units, ranges, null allowed or not) (CC 7).
 - Prefer small functions. Past about 40 lines, ask whether it can be split (G); past about 200 lines it needs a strong reason (CC 7).
@@ -80,7 +80,7 @@ Sources: Steve McConnell, *Code Complete*, 2nd ed. (vault notes `development/cod
 ## Comments
 
 - Code first: rewrite tricky code instead of explaining it (CC 32).
-- A comment states intent or summarizes a block; it never repeats the code. It sits before the code it describes, indented with it (CC 32).
+- A comment states intent or summarizes a block, and sits before the code it describes, indented with it (CC 32).
 - No comments at the end of a code line, except beside a declaration (CC 32).
 - Declarations document units, ranges, coded meanings and limits on input (CC 32).
 - Document surprises and workarounds where they happen (CC 32).
@@ -91,7 +91,7 @@ Sources: Steve McConnell, *Code Complete*, 2nd ed. (vault notes `development/cod
 ## Layout
 
 - Layout shows the logical structure: indentation and blank lines follow the code's structure (CC 31).
-- One statement and one declaration per line. No side effects inside another expression (`a[i++] = b`) (CC 31).
+- One declaration per line. No side effects inside another expression (`a[i++] = b`) (CC 31).
 - Use more parentheses than the minimum (CC 31).
 - A wrapped line ends where it is obviously incomplete (on an operator or a comma); the continuation is indented the standard amount (CC 31).
 - Blank lines split a function into paragraphs (CC 31).

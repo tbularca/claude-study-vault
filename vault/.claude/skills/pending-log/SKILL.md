@@ -1,6 +1,6 @@
 ---
 name: pending-log
-description: Half-close a finished session without committing - update its MOC entries and check files, run its own checks, and write its log entry to setup/logs/pending/ for the next close-session to merge and commit. Use when the owner says pending log, half-close, or log this session without committing (other sessions still open). For a mid-session handover use wrapup; for the last session of the day use close-session.
+description: Half-close a finished session without committing - its own checks and MOC entries, and a log entry in setup/logs/pending/ for close-session to merge. Use when the owner says pending log, half-close, or log this session without committing (other sessions still open). For a mid-session handover use wrapup; for the last session of the day use close-session.
 ---
 
 # Pending log (half-close, no commit)

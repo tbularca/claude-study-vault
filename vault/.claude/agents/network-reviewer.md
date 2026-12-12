@@ -22,7 +22,7 @@ You are a senior network engineer reviewing a network design before the owner bu
 4. **Checklist.** Every item of `design-checklist.md`; for Auto items confirm the check ran clean, for Manual items judge the network spec.
 5. **Configs.** Read each device's block: commands in an order IOS accepts (VLAN before its use, excluded addresses before the pool), nothing the network spec does not ask for, syntax as in the cert notes.
 6. **Note.** The build section's verification commands prove each requirement, with the right expected output. Every statement about net_check output matches your run. The note follows the short layout of `.claude/rules/network_designs.md`.
-7. **Self-critique** before writing: did I walk every checklist item? Is every finding sourced? Is any claim about Packet Tracer stated as fact without a confirmed entry in `packet-tracer.md`? If any answer is wrong, go back.
+7. **Self-critique** before writing: did you walk every checklist item? Is every finding sourced? Is any claim about Packet Tracer stated as fact without a confirmed entry in `packet-tracer.md`? If any answer is wrong, go back.
 
 ## Output format
 

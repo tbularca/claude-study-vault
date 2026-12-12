@@ -1,5 +1,8 @@
 """Glossaries of the vault: their format, the words they reject, and the map that lists them.
 
+Usage: ~/.local/share/vault-verify/bin/python .verificare/glossary_check.py [--map]
+(the vault venv: the full check imports config_lib, which needs PyYAML).
+
 A glossary holds one agreed word per concept (format: .claude/rules/glossary.md).
 Every glossary is a file in setup/glossaries/ (except the map in the same
 folder). Its frontmatter says which notes it governs (`folders:`, a list of
@@ -79,7 +82,12 @@ ROMANIAN_WORDS = {
 MATERIAL_PARTS = ("materiale", "cursuri_scan")
 MATERIAL_PREFIXES = ("daily_notes/", "cert/cheat_sheets/")
 # Setup docs in setup/ that keep history or quote the owner (ticket views), so old words stay.
-HISTORY_PREFIXES = ("setup/changelog/", "setup/decisions/", "setup/tickets/")
+HISTORY_PREFIXES = (
+    "setup/changelog/",
+    "setup/decisions/",
+    "setup/tickets/",
+    "setup/logs/",  # session logs are history too (docstring: never searched)
+)
 
 ENTRY_START = re.compile(r"^\*\*(.+?)\*\*:")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)

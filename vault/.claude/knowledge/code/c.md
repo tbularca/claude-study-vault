@@ -34,7 +34,6 @@ Use the project's or the course's standard when it differs (`-std=c99`). Sanitiz
 ## Suggestions
 
 - Magic numbers: name them (`#define` or `enum`, `const` where it fits the course).
-- Functions over ~50 lines or nesting over 4 levels: split, return early.
 - `const` on pointer parameters that are only read.
 - Leftover debug `printf`, dead or commented-out code.
 

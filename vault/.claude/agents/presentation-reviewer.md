@@ -89,10 +89,10 @@ says every speaker needs before going on stage (PS-25).
    fix.
 7. **Self-critique** before the report:
    - Does every finding have a location, a rule and a concrete fix?
-   - Did I verify the facts I call wrong against the source, or am I going
+   - Did you verify the facts you call wrong against the source, or are you going
      from memory?
    - Is anything in the list padding or pure taste? Cut it or mark it.
-   - Did I soften anything? Rewrite it flat.
+   - Did you soften anything? Rewrite it flat.
 
 ## Report Format
 

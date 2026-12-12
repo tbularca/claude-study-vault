@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 72
-last_edited: 2026-12-11
+revision: 73
+last_edited: 2026-12-12
 ---
 
 # How Claude works: one session
@@ -28,9 +28,9 @@ Three things run without being asked:
 - every Edit or Write fires the `PostToolUse` hook, `hook_note_check.sh`, which runs `note_check.py` on the file just written and sends any problem straight back to Claude (for a MOC it first redraws that MOC's map);
 - reading or editing a file loads its folder rule, if one matches.
 
-Claude works out loud: one line before each step saying what it does, one line after saying what it showed. Long runs get live progress instead of a silent wait. A lone "." from the owner is a keep-alive for the context cache and gets a single "." back.
+Claude works out loud: a line on what a step is for when that is not obvious, and on what a result showed when it changes the plan or settles a question. Long runs get live progress instead of a silent wait. A lone "." from the owner is a keep-alive for the context cache and gets a single "." back.
 
-A big task of Claude's own (setup or vault upkeep, never faculty work) is split into one ticket per part before work starts; a small one gets none. Tickets are claimed before work on them starts and closed as soon as their part is done, not at the end of the session. Closing the last open ticket of a spec sheet's build plan also sets that spec sheet to `status: built`.
+A big task of Claude's own (setup or vault upkeep, never faculty work) is split before work starts into subtickets of one parent ticket, one per part; a small one gets none. A subticket is numbered under its parent (123.1, 123.2), and the parent closes itself when its last subticket closes, so a group is never left half-finished in the queue. Tickets are claimed before work on them starts and closed as soon as their part is done, not at the end of the session. Closing the last open ticket of a spec sheet's build plan also sets that spec sheet to `status: built`.
 
 ## Three ways to end
 
@@ -60,6 +60,10 @@ Which ending to use depends on whether the owner will continue soon and whether 
 After the session, only the disk remains: the log entry (written for Claude, one line per field: topic, done, decisions, open, files), the resume message after a `wrapup`, the memories, the ticket queue, the change log of the setup and the git history of both repos. The next session's start routine reads exactly these.
 
 ## References
+
+Files read on 2026-12-12 (prompt-audit fixes): `~/.claude/rules/answer-style.md` (Work out loud).
+
+Files read on 2026-12-12 (subtickets, ticket 150): the vault `CLAUDE.md` (Session logs), `.verificare/tickets.py` (docstring).
 
 Files read on 2026-12-05 (big tasks split into tickets): the vault `CLAUDE.md` (Session logs).
 

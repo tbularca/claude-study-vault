@@ -1,6 +1,6 @@
 ---
 name: close-session
-description: Close a study session in this vault - update MOCs and check files, run inchidere.sh, fix what it prints, merge the pending logs of half-closed sessions, write the session log and commit everything. Use when the owner asks to close or end the session (end of day, or the last open session). For a mid-session handover ("wrap up", before /clear) use wrapup; to log a finished session while others stay open, use pending-log.
+description: Close the last open session of the day in this vault - close checks, pending-log merge, session log, commit of everything. Use when the owner asks to close or end the session. For a mid-session handover ("wrap up", before /clear) use wrapup; to log a finished session while others stay open, use pending-log.
 ---
 
 # Close the session
@@ -23,7 +23,7 @@ Exception: if notes were committed mid-session without a close (e.g. a commit th
 ## 3. Fix only what it prints
 
 - Vault map lines (folders only), MOC lines, failing notes (or the check, if the note is right), missing check files for notes with calculations. Rerun the failing part only.
-- Lines under `## 1. Config` are reported to the owner and written under Open / next. They are fixed only on his OK: config edits are not pre-approved.
+- Lines under `## 1. Config` are reported to the owner and written under Open / next. They are fixed only on his OK: config edits are not pre-approved. The exception is a `setup_changes.py` line naming a file of this session: write its change log entry (step 1, pre-approved) and rerun that check.
 
 ## 4. Merge the pending logs
 

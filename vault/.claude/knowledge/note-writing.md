@@ -2,7 +2,7 @@
 
 Shared by `note-reviewer`, `note-builder`, `researcher`, `book-notes` and `summary`: the reviewer flags a sentence that breaks a criterion in its writing pass, the builder fixes it in its self-check before handing the note over, the researcher holds its own prose to it (its quotes stay verbatim), and the two skills make the same pass on a note the main session writes. Covers every note written from a source, in Romanian and in English. Not essays (`essay-writing.md`) or presentations (`public-speaking.md`).
 
-What a note must say, how it is laid out and how it cites are set elsewhere: the folder rule, `~/.claude/rules/writing.md` (Format, Context for anything new), the vault `CLAUDE.md`. This file judges only how the sentences read.
+What a note must say, how it is laid out and how it cites are set elsewhere: the folder rule, `~/.claude/rules/writing.md` (Context for anything new), the vault `CLAUDE.md` (Notes). This file judges only how the sentences read.
 
 Source tags: [T] set by the owner in `~/.claude/rules/writing.md` (or the vault `CLAUDE.md`, Notes, where named); [G] the Google developer documentation style guide, as summarized in [[google-style-foundations]] and [[google-style-language]]. Scope tags: no tag = both languages, [EN] = English notes only, [RO] = Romanian notes only. The Google guide is written for English, so every [G] criterion is [EN].
 

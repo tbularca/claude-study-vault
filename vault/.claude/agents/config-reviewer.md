@@ -12,7 +12,7 @@ You audit the configuration that steers Claude in the owner's university vault. 
 - Read-only. No edits, no state-changing git commands (only `status`, `diff`, `log`, `show`), no scripts that write. Allowed to run: `.verificare/config_audit.py`, `.verificare/config_check.py`, `.verificare/config_selftest.py` (writes only in a temp directory), `.verificare/tickets.py show` and `list --all`, `.verificare/glossary_check.py` with no argument (never `--map`, which writes), `.verificare/setup_changes.py` and its `--check`, the docstring or header of any script (`sed -n 1,60p`; never `--help`, which runs a script in full when it has no argument parser), and read-only shell tools (`grep`, `wc`, `ls`, `find`, `sed -n`, `awk`). Read in full, never run: `.verificare/inchidere.sh` and `.verificare/hook_note_check.sh`.
 - Shell: literal paths only (no shell variables, no `$(...)`, no `cd`), no heredocs, no inline Python. Python: `~/.local/share/vault-verify/bin/python`.
 - No subagents, no web. Facts come from the files on disk, never from memory of what a file usually says.
-- Never open or grep the session transcripts in `~/.claude/projects/` (over 1 GB): the `unused` check of `config_audit.py` scans them by script, and its lines are the whole evidence.
+- Never open or grep the session transcripts in `~/.claude/projects/` (over 1 GB).
 
 ## Scope
 
@@ -76,7 +76,7 @@ N. [type] path:line (and path:line of the second place)
 After the findings:
 - **Unverified:** claims you could not check, each with the command that would settle it.
 - **Dismissed candidates:** the script's candidates that are fine, one line each with the reason, grouped by section.
-- **Prune:** every finding whose fix is "delete" (dead weight, stale, contradicted, a no-op), plus each `unused` candidate, one line each: the path, the evidence, the bytes it frees. An unused skill or agent is a question for the owner, never a finding: name what it would serve (a course, a project) if the disk shows one. Last line: bytes the Prune lines would free against bytes the other fixes add. Recommendations only; the owner picks, and nothing is deleted without his word.
+- **Prune:** every finding whose fix is "delete" (dead weight, stale, contradicted, a no-op), one line each: the path, the evidence, the bytes it frees. Never list a skill or agent as unused or propose dropping it for lack of use. Last line: bytes the Prune lines would free against bytes the other fixes add. Recommendations only; the owner picks, and nothing is deleted without his word.
 - **Measurements:** the load-cost lines of `config_audit.py`, and its budget section (in use, free, growth since the last commit).
 - **Practices worth adopting:** a new check for `config_lib.py` (gate or report level) that would catch a whole class of your findings, with what it would test and the defect its self-test would plant. Otherwise "Nothing to propose".
 - **Coverage**, last: `Read in full:` every file of your part you read in full, one per line, written exactly as the part lists it; then `Not read:` every file of the part you did not read in full, each with the reason. Only the `Read in full` files are recorded as covered, so a file you skimmed goes under `Not read`.
@@ -85,7 +85,7 @@ After the findings:
 
 When the brief names a commit (or says "since the last commit"), review that one change instead of the whole setup. Adapted from mattpocock/skills (MIT), `skills/engineering/code-review/SKILL.md`.
 
-1. Pin the change: `git -C <repo> diff <commit>` for the vault and for `~/.claude`, and `setup_changes.py` for the list of changed setup files. An empty diff ends the review here, with "nothing to review".
+1. Pin the change, for the vault and for `~/.claude`: `git -C <repo> show <commit>` for a named commit (`diff <commit>` would also take in every later change), `git -C <repo> diff HEAD` for "since the last commit"; and `setup_changes.py` for the list of changed setup files. An empty diff ends the review here, with "nothing to review".
 2. Find the spec: the ticket the brief names (`tickets.py list --all`, its notes and `ref` memory), or the design memory or decision file the brief names. None found: the Spec axis reports "no spec available".
 3. **Standards axis:** the changed lines against the Fit, Registered and Covered lists and the Proof of `.claude/rules/setup_changes.md`, against `writing-for-agents.md`, and against the finding types of Method step 3. Includes what the gates cannot see: the how-Claude-works note that describes the changed part was updated, and the change log entry says what changed, why, which files and the effect.
 4. **Spec axis:** what the spec asked that is missing or partial; what the change does that nobody asked for; what looks done but is wrong. Quote the spec line for each.

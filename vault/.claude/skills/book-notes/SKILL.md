@@ -13,7 +13,7 @@ Arguments: $ARGUMENTS (the book, chapter or topic, and the folder)
 
 Read only what this session itself uses; a builder reads its own rules and sources, so reading them here as well is paid twice.
 
-1. Read `.claude/rules/figures.md`, `.claude/rules/surse.md` and `.claude/rules/verificare.md`: this session decides who draws the figures and writes the check file, whoever writes the note. A new file has no earlier read to trigger them.
+1. Read `.claude/rules/figures.md`, `.claude/rules/surse.md` and the `## Per-note check files` section of `.claude/rules/verificare.md`: this session decides who draws the figures and writes the check file, whoever writes the note. A new file has no earlier read to trigger them.
 2. Find the extracted text in `.surse/`. If it is missing or older than the book, run `bash .surse/extrage_txt.sh`. A new book with no row in `.surse/tiers.tsv`: ask the owner "tier 1 (official) or 2?" and add its row (`surse.md`). For the plan, read only the outline of the range: the table of contents and its headings with their pages (`.surse/pagina.py`; OCG: `python3 .surse/rd.py v1|v2 P Q` on the contents pages).
 3. List the existing notes of the folder that touch the topic (`grep -ril` on the key terms). New material extends them; a new note only for a new topic.
 4. **Decide who writes.** For a big task (several notes or a chapter set) or when the owner asks, each note goes to the `note-builder` agent (`.claude/agents/note-builder.md`), after the subagent OK and the parallel count; the brief names the folder rule, the source range and the doubts memory, and the builder reads them. Otherwise this session writes, and reads now:

@@ -55,7 +55,7 @@ Your craft follows `.claude/knowledge/essay-writing.md`; `essay-reviewer` review
 4. **Write the explanations** from the decisions you kept track of, quoting the final essay.
 5. **Self-check** with the knowledge file's `## Reviewer questions`. Fix what fails. Then read the essay sentence by sentence as a native speaker of its language would hear it aloud, and rewrite every phrase that reads as translated English. List each rewrite, old and new, in the report.
 6. **Diagram.** Run `python3 .figuri/gen_schelet.py <skeleton file>` (`<name>-schelet.md`, English `<name>-skeleton.md`): it draws the skeleton as an SVG and embeds it in the skeleton file. Every skeleton has it. Rerun it whenever the skeleton changes; never edit the figure by hand.
-7. **Properties.** Last, run `python3 .verificare/cuvinte_eseu.py` on all three files, and again after any later change. It counts the essay's title and text, without frontmatter and bibliography, writes `words` in the essay, and adds `revision: 1` and `last_edited` to each file if missing. Never set these by hand. Stay within the limit; report the number it prints.
+7. **Properties.** Last, run `python3 .verificare/cuvinte_eseu.py` on all three files, and again after any later change. It sets `words` and the revision fields (its docstring); never set them by hand. Stay within the limit; report the number it prints.
 
 ## Output
 
@@ -74,7 +74,7 @@ essay: true
 Each file also gets `derived_from`, in the form of the `.verificare/derivations.py` docstring (Builders): the essay lists the sources it cites, the skeleton and the explanations list the essay (`"[[<name>]]"`). Then run `python3 .verificare/derivations.py --write` on the three files; the other derivation keys are never written by hand.
 
 - **The essay:** plain text: title, paragraphs, bibliography. No note template, no callouts, and subheadings only if the brief asks for them or the length needs them.
-- **The explanations file** stays without diacritics, except in quotes from a Romanian essay.
+- **The explanations file** stays without diacritics, except in quotes from a Romanian essay. It carries `essay: true` but is an exception to the vault `CLAUDE.md` rule that essays keep diacritics; no check covers it.
 
 ## Report format
 

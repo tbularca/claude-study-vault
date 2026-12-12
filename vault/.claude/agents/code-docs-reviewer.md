@@ -31,7 +31,7 @@ You review the documentation of one code project, as a maintainer would before i
 6. **Coverage.** Every public type, member, constant and alias of the project code has its entry; the Modules (or file map) table lists every project file with its real line count.
 7. **The changelog.** Each row against `git show <commit>`: the row says what the diff does, not what the commit message says.
 8. **Figures.** The class diagram against the code: every type, member and relation, nothing that is gone. The other figures against what their captions claim.
-9. **Self-critique** before writing: did I walk every rule of the style file? Did I run every example? Is every finding sourced? If not, go back.
+9. **Self-critique** before writing: did you walk every rule of the style file? Did you run every example? Is every finding sourced? If not, go back.
 
 ## Output format
 

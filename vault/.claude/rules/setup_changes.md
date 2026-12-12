@@ -37,7 +37,7 @@ One line where its kind is listed:
 
 ## Covered
 
-- A new check gets its planted defect in `config_selftest.py`, `note_check_selftest.py`, for a build check of `setup_export.py` in `setup_export_selftest.py`, or, for the push anonymity check, `push_check_selftest.py`.
+- A new check gets its planted defect in `config_selftest.py`, `note_check_selftest.py`, for a build check of `setup_export.py` in `setup_export_selftest.py`, or, for the push anonymity check, `push_check_selftest.py`; a new rule of `tickets.py` gets its case in `tickets_selftest.py`.
 - A script that may run without a prompt gets its allow rule in `.claude/settings.json`; one that must ask the owner every time gets none, and its docstring says so.
 - A replaced or reversed rule goes through the `rule-change` skill, so the old version is gone everywhere.
 
@@ -52,6 +52,8 @@ Each reports 0 problems:
 python3 .verificare/setup_changes.py --check
 ~/.local/share/vault-verify/bin/python .verificare/push_check_selftest.py
 ~/.local/share/vault-verify/bin/python .verificare/setup_export_selftest.py
+~/.local/share/vault-verify/bin/python .verificare/tickets_selftest.py
+python3 .verificare/note_check_selftest.py
 python3 .verificare/plugin_shared_check.py
 ```
 

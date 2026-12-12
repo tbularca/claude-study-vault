@@ -1,6 +1,6 @@
 ---
 name: rule-change
-description: Change, reverse or remove a rule of the setup (a CLAUDE.md, rule file, skill or agent) without leaving the old version behind - finds every file and script that restates or enforces it, updates them in order, runs the gates and writes the change log. Use when the owner modifies a rule ("from now on", "the rule should be", "schimba regula") or a new rule touches an existing one; not for a brand-new rule that replaces nothing.
+description: Change, reverse or remove a rule of the setup (a CLAUDE.md, rule file, skill or agent) everywhere it is restated or enforced, so no old version survives. Use when the owner modifies a rule ("from now on", "the rule should be", "schimba regula") or a new rule touches an existing one; not for a brand-new rule that replaces nothing.
 ---
 
 # Rule change
@@ -20,7 +20,7 @@ Arguments: $ARGUMENTS (the rule and the change)
 
 Search by what the old rule **required**, not only by its name: the headings, markers, file names, section names and words it prescribed. Run each search over all of these:
 
-- Config: both `CLAUDE.md` files, `~/.claude/rules/`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/knowledge/`, `.claude/memory/`.
+- Config: both `CLAUDE.md` files, `~/.claude/rules/`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/knowledge/`, `.claude/memory/`, and the spinner tips of `.claude/settings.json`, which restate rules in one line.
 - Scripts: `.verificare/`, `.figuri/`, `.surse/`, `.export/`, `.backup/` (constants, messages, docstrings, selftests).
 - Claude's docs: `setup/*.md` (the change log is history and stays as written) and `setup/decisions/`: a decision the change replaces gets `status: superseded by NNNN`, nothing else.
 
@@ -44,10 +44,9 @@ Tell the owner: the new wording, its door and blast radius (`~/.claude/rules/ans
 
 ## 5. Gates
 
-Run the commands under Proof in `.claude/rules/setup_changes.md`, plus these two, since a rule change can break notes; each must report 0 problems:
+Run the commands under Proof in `.claude/rules/setup_changes.md`, plus this one, since a rule change can break notes; each must report 0 problems:
 
 ```
-python3 .verificare/note_check_selftest.py
 python3 .verificare/note_check.py --all
 ```
 

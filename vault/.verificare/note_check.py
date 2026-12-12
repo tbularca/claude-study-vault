@@ -191,11 +191,9 @@ DECISION_NAME = re.compile(r"^\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 DECISION_STATUS = re.compile(r"^status: (accepted|superseded by \d{4})$", re.M)
 DECISION_DOOR = re.compile(r"^Door: (one-way|two-way)\b", re.M)
 DECISION_LINES = ("Blast radius:", "Source:")
-# Files a script rewrites as a view of other data, never notes: the Kanban
-# board of the ticket queue (tickets.py) carries #ticket/... tags on purpose,
-# for the plugin's colours; it and the ticket history have no sources to cite.
+# Files a script rewrites as a view of other data, never notes: the ticket
+# details and history (tickets.py) have no sources to cite.
 GENERATED_VIEWS = (
-    "setup/tickets/ticket-queue.md",
     "setup/tickets/ticket-details.md",
     "setup/tickets/ticket-history.md",
 )

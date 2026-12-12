@@ -76,9 +76,9 @@ does. Burn it. The owner asked for this mentality on purpose.
     choice names its rule, and they explain real decisions in enough detail for
     the owner to repeat them alone. Vague lines like "suna mai bine" are a problem.
 11. **Check the length** with `wc -w` against the limit.
-12. **Self-critique:** does every finding have a location, a rule and a fix? Did I
-    check what I call wrong against the source? Is anything padding or pure taste?
-    Did I soften anything?
+12. **Self-critique:** does every finding have a location, a rule and a fix? Did you
+    check what you call wrong against the source? Is anything padding or pure taste?
+    Did you soften anything?
 
 ## Report Format
 

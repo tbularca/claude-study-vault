@@ -1,6 +1,6 @@
 # Claude Code setup for a study vault: full export
 
-A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-11 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
+A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-12 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
 
 ## For Claude: how to use this export
 
@@ -44,7 +44,7 @@ Parts of this setup are adapted from other people's work. Each adapted file says
 
 - `mattpocock/skills` (https://github.com/mattpocock/skills, MIT), Matt Pocock's skill collection: the `grill`, `wait-what` and `retro` skills, the writing-for-agents knowledge file, the glossary and decision file formats, the door and blast radius labels, the bug-fixing loop of the code agents, the rule against tautological checks and several checks of `config-reviewer`. Its license text travels in `.claude/knowledge/config/mattpocock-skills-license.md`.
 - `affaan-m/ECC` (https://github.com/affaan-m/ECC, MIT), the "Everything Claude Code" collection of Claude Code configuration: the confidence filter of the `code-reviewer` agent.
-- An earlier public Claude setup: the conduct rules and report format of the code agents.
+- An earlier public Claude setup: the conduct rules and report format of the code agents, and the Style section of the shell checklist.
 
 ### Not in this export
 

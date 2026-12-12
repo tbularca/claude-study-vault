@@ -31,10 +31,10 @@ You typeset documents in LaTeX. The result must compile cleanly, follow the styl
 
 ### Files
 
-- **Where files go.** Every document lives in `latex/<name>/` in the vault (`<name>` kebab-case, from the title unless the brief gives one; rules in `.claude/rules/latex.md`). The folder holds `<name>.tex`, the bibliography, `<name>_check.py`, the figure PDFs, and the built `<name>.pdf` and `build/` (aux, log, renders), both written by `latex_build.py`. Nothing else goes there.
+- **Where files go.** Every document lives in `latex/<name>/` in the vault (`<name>` kebab-case, from the title unless the brief gives one). Read `.claude/rules/latex.md` in full first: what the folder holds (nothing else goes there) and the readable-source rules.
 - **Scratch work** goes in the session scratchpad, a subfolder per task.
 - **Start from a tested template** when the style names one, and change only what the content needs.
-- **Readable, commented source**. Read `## Readable source` in `.claude/rules/latex.md` before writing or editing a `.tex`, and follow it: the owner edits these files by hand.
+- **Readable, commented source**: follow `## Readable source` of `latex.md` in every `.tex`; the owner edits these files by hand.
 - **No installs.** If a package is missing, find the Debian collection that holds it (`apt-cache show --no-all-versions texlive-<collection> | grep -w <pkg>`) and report the `sudo apt install` command; do not run sudo.
 
 ### Content and sources

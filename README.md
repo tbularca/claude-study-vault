@@ -13,8 +13,8 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 16.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 7,559 lines of code.
-- **Checks:** 35 config checks (17 of them gates).
+- **Scripts:** 16 (.verificare 16), 8,027 lines of code.
+- **Checks:** 38 config checks (18 of them gates).
 - **Hooks:** 3.
 
 ## Modes and key concepts
@@ -28,7 +28,10 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 - **Close**: Ending the last open session of the day with the `close-session` skill, which merges the pending log entries, runs the exports that commit and push the export repos, and commits the vault and `~/.claude`.
 - **Export repo**: A repo in `<repos>/` that a vault export script fills, commits and pushes to GitHub itself, after an anonymity check of what it pushes: the plugin repos of `plugin_export.py` and `claude-study-vault`; the only repos there that the owner does not commit.
 - **Anonymity check**: The check an export script runs before it pushes an export repo: every commit GitHub does not have yet must be by the identity of `.export/setup_export.yaml` (the owner's full name and personal email), with no `forbidden_personal` word in its message or in a file it changes; a failure pushes nothing.
-- **Ticket**: One of Claude's own tasks (setup, scripts, folders, plugins, vault upkeep; never faculty work) waiting in `.claude/tickets.yaml`, changed only through `tickets.py`: deferred work, or one part of a big task split before work starts.
+- **Ticket**: One of Claude's own tasks (setup, scripts, folders, plugins, vault upkeep; never faculty work) waiting in `.claude/tickets.yaml`, changed only through `tickets.py`: deferred work, or one part of a big task split before work starts (then a subticket).
+- **Parent ticket**: A ticket split into subtickets, which from then on holds them and does no work of its own; a ticket that is not split stays an ordinary ticket. "Ticket" alone also works beside "subticket".
+- **Subticket**: One part of a split ticket, numbered under its parent ticket as parent.index (123.1, 123.2, ...), its only id; also called a child ticket.
+- **Claude in Chrome extension**: The browser extension through which Claude acts in the owner's real Chrome, with his sign-ins; asked before every use. "Plugin" in this vault means an Obsidian plugin.
 
 ### Rules and decisions
 
@@ -73,8 +76,8 @@ A session after a handover starts with `pickup`. It ends in one of three ways: `
 
 - [pickup](vault/.claude/skills/pickup/SKILL.md): Start a session from the handover that wrapup left in .claude/resume.md - read it, check it is still current, load what it says to read, then stop and wait for the owner's go-ahead.
 - [wrapup](vault/.claude/skills/wrapup/SKILL.md): Mid-session handover - check whether anything from this session exists only in the conversation, save it to durable places, and write the resume message to .claude/resume.md.
-- [pending-log](vault/.claude/skills/pending-log/SKILL.md): Half-close a finished session without committing - update its MOC entries and check files, run its own checks, and write its log entry to setup/logs/pending/ for the next close-session to merge and commit.
-- [close-session](vault/.claude/skills/close-session/SKILL.md): Close a study session in this vault - update MOCs and check files, run inchidere.sh, fix what it prints, merge the pending logs of half-closed sessions, write the session log and commit everything.
+- [pending-log](vault/.claude/skills/pending-log/SKILL.md): Half-close a finished session without committing - its own checks and MOC entries, and a log entry in setup/logs/pending/ for close-session to merge.
+- [close-session](vault/.claude/skills/close-session/SKILL.md): Close the last open session of the day in this vault - close checks, pending-log merge, session log, commit of everything.
 
 ## Other skills
 
@@ -85,8 +88,8 @@ A skill is a written procedure. Its description is listed in every session, and 
 - [drift-report](vault/.claude/skills/drift-report/SKILL.md): Compare the docs in projects/\<name>/ with the code in <repos>/\<name> and report only where they differ - files gone or added, line counts, names a file no longer defines, described behaviour the code changed.
 - [grill](vault/.claude/skills/grill/SKILL.md): Interview the owner in numbered rounds about a plan or design until nothing is left silently assumed - each question with a recommended answer and its door and blast radius, "yes" accepts.
 - [retro](vault/.claude/skills/retro/SKILL.md): Retrospective on a session - find where Claude struggled and propose fixes to the setup (checks, pointers, rules, tools), most severe first, each traced to a moment of the session.
-- [rule-change](vault/.claude/skills/rule-change/SKILL.md): Change, reverse or remove a rule of the setup (a CLAUDE.md, rule file, skill or agent) without leaving the old version behind - finds every file and script that restates or enforces it, updates them in order, runs the gates and writes the change log.
-- [summary](vault/.claude/skills/summary/SKILL.md): Write the Romanian md version (transcriere, same name as the source) or a worked solution (_rezolvat) of a course material in a Y\*H\*_ course folder - lecture or lab PDF, book chapter, exercise sheet or exam model - into materiale_md/ (solutions - rezolvari/; Ethics readings - prezentare-N/).
+- [rule-change](vault/.claude/skills/rule-change/SKILL.md): Change, reverse or remove a rule of the setup (a CLAUDE.md, rule file, skill or agent) everywhere it is restated or enforced, so no old version survives.
+- [summary](vault/.claude/skills/summary/SKILL.md): Write the Romanian md transcription or the worked solution (_rezolvat) of a course file in a Y\*H\*_ course folder (lecture or lab PDF, book chapter, exercise sheet, exam model).
 - [ticket-list](vault/.claude/skills/ticket-list/SKILL.md): Show or change the ticket queue of Claude work (.claude/tickets.yaml) - prints it like the session-start welcome screen.
 - [wait-what](vault/.claude/skills/wait-what/SKILL.md): Re-pitch the last reply that did not land - a little context first, then the same point in simpler words, without new content.
 
@@ -99,7 +102,7 @@ An agent is a separate Claude with its own instructions and tools, started for o
 - [code-developer](vault/.claude/agents/code-developer.md): Senior developer for any language with a checklist in .claude/knowledge/code/. Use this agent to implement features, fix bugs, refactor, or change source and build files in the owner's project repos (<repos>/\<name>), and to write new or multi-file programs (vault scripts, course programs). (writes; knowledge: `code/.`, `code/conduct`)
 - [code-docs-builder](vault/.claude/agents/code-docs-builder.md): Writes or updates the docs of a code project in projects/\<name>/ in a style of .claude/knowledge/code-docs/ - learning (teaching notes per file) or the professional API reference, man or google. Brief - project, mode (new or update), and for new the style and the project-code scope; ask the owner for what is missing. (writes; knowledge: `code-docs/`)
 - [essay-builder](vault/.claude/agents/essay-builder.md): Essay writer for the owner's university essays, in Romanian or English, at student level or full formal. Use this agent to turn the sources the owner names into a finished essay with its skeleton and explanations. (writes; knowledge: `essay-writing`, `source-extraction`)
-- [figure-builder](vault/.claude/agents/figure-builder.md): Draws the figure list of a set of notes in one run - writes each figure function in the folder's generator, previews the SVG and checks it against figure-design.md. For book-notes and summary on a big set, after every code-docs-builder run with figure changes, or when the owner says figure-builder. (writes; knowledge: `figure-design`)
+- [figure-builder](vault/.claude/agents/figure-builder.md): Draws the figure list of a set of notes in one run - writes each figure function in the folder's generator, previews the SVG and checks it against figure-design.md. For book-notes and summary on a big set, after a code-docs-builder run with figure changes (asked first), or when the owner says figure-builder. (writes; knowledge: `figure-design`)
 - [latex-builder](vault/.claude/agents/latex-builder.md): LaTeX typesetter - turns the sources the owner names (vault notes, course PDFs, other files) into a .tex document in latex/\<name>/ or edits one there, builds it and leaves the PDF there. Styles in .claude/knowledge/latex/. (writes; knowledge: `latex/`, `source-extraction`)
 - [network-designer](vault/.claude/agents/network-designer.md): Network engineer that builds and changes network designs in network_designs/ for Packet Tracer - requirements to a network spec in YAML, then generated IOS configs and topology figure. Invoke when the owner asks to design, extend or fix a network, a topology, an addressing plan or device configs, or asks for an editable draw.io diagram of a design. (writes; knowledge: `network/conduct`)
 - [note-builder](vault/.claude/agents/note-builder.md): Writes one note from its source (topic note, transcription, summary, scan, _rezolvat with code, research explained), and self-checks it. For book-notes and summary on a big task, or when the owner says note-builder. (writes; knowledge: `note-writing`, `code/conduct`)
@@ -120,7 +123,7 @@ An agent is a separate Claude with its own instructions and tools, started for o
 
 Global rules in `~/.claude/rules/` load in every project; a vault folder rule loads when a file under its folder is read or edited, and applies only there. A global rule is listed with the bold names that open its bullets; a folder rule with its Scope line and the paths that load it. More: [setup-rules-and-permissions](vault/setup/docs/setup-rules-and-permissions.md).
 
-- [answer-style.md](global/rules/answer-style.md) (global): Answer style: Big tasks only · Decisions state door and blast radius · Work out loud, always, compactly · No LaTeX in chat · A lone "." is a keep-alive
+- [answer-style.md](global/rules/answer-style.md) (global): Answer style: Big tasks only · Decisions state door and blast radius · Work out loud, compactly · No LaTeX in chat · A lone "." is a keep-alive
 - [code.md](global/rules/code.md) (global): Code: Language checklists · Header · Comments say why, not what · English only · Names carry meaning · Layout · Plain over clever · Compound assignment · and 2 more
 - [shell-and-permissions.md](global/rules/shell-and-permissions.md) (global): Permissions, shell and tools: Ask before · External services: ask first, every time · Subagents: ask first, every time · No need to ask · Fixes outside the task get asked first · Leave existing code as it is · Git · Literal paths · and 1 more
 - [verification.md](global/rules/verification.md) (global): Verification: Verify claims, not just names · Self-confirmation is not verification · Sources only in files, no exceptions · Not found means out · Check before reporting done · Calculations and programs are verified by running them · A subagent's report is a claim, not evidence · Every reviewer finding gets one verdict, shown to the owner with the report, before anything is edited · and 4 more
@@ -164,7 +167,7 @@ The scripts check, so a result comes from a run rather than from rereading; each
 - [run.py](vault/.verificare/run.py): Run the vault's per-note check files and report the failed checks.
 - [schimbate.py](vault/.verificare/schimbate.py): List the .md notes changed since the last session close.
 - [setup_changes.py](vault/.verificare/setup_changes.py): List the changes to Claude's setup since the last commit, or check that the change log documents every one of them.
-- [tickets.py](vault/.verificare/tickets.py): Ticket queue for Claude work in the vault, shared by every session and agent.
+- [tickets.py](vault/.verificare/tickets.py): Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
 - [verifica_schimbate.py](vault/.verificare/verifica_schimbate.py): Check only the notes changed since the last session close (or the notes given).
 
 ## What runs on its own
@@ -173,8 +176,8 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 ### Hooks
 
-- **UserPromptSubmit** (`.claude/settings.json`): [tickets.py](vault/.verificare/tickets.py) `sync`: Ticket queue for Claude work in the vault, shared by every session and agent.
-- **SessionStart** (`.claude/settings.json`): [tickets.py](vault/.verificare/tickets.py) `welcome`: Ticket queue for Claude work in the vault, shared by every session and agent.
+- **UserPromptSubmit** (`.claude/settings.json`): [tickets.py](vault/.verificare/tickets.py) `sync`: Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
+- **SessionStart** (`.claude/settings.json`): [tickets.py](vault/.verificare/tickets.py) `welcome`: Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
 - **PostToolUse (Edit|Write)** (`.claude/settings.json`): [hook_note_check.sh](vault/.verificare/hook_note_check.sh): PostToolUse hook (Edit|Write, set in .claude/settings.json): runs note_check.py on the note that was just edited.
 
 ### Close steps of [inchidere.sh](vault/.verificare/inchidere.sh)
@@ -188,30 +191,31 @@ Hooks in the settings files run a script on an event, without being asked. At th
 7. `.verificare/setup_export_selftest.py`: Prove that every build check of .export/setup_export.py still catches what it is for.
 8. `.verificare/plugin_shared_check.py`: Check that the code our three Obsidian plugins share is identical in each.
 9. `.verificare/push_check_selftest.py`: Prove that the anonymity check before a push still catches what it is for.
-10. `.verificare/backup_age.py`: Warn when the last finished backup of a destination is too old.
-11. [.verificare/tickets.py](vault/.verificare/tickets.py): Ticket queue for Claude work in the vault, shared by every session and agent.
-12. [.verificare/moc_check.sh](vault/.verificare/moc_check.sh): MOC drift check: compares every folder MOC with the notes on disk.
-13. `.figuri/gen_moc_map.py`: Map of a MOC, generated from the MOC itself: its ## sections, ### groups and - \[\[note]] entries.
-14. `.figuri/gen_math_map.py`: Map of the subject matter (harta materiei) for Calculus, Algebra and matematica_baza, above the MOC map.
-15. `.figuri/gen_setup_map.py`: Map of Claude's setup in this vault, drawn from the files on disk.
-16. `.figuri/gen_setup_flow.py`: Flow map of Claude's setup in this vault: what triggers what, drawn from disk.
-17. `.figuri/gen_setup_guide.py`: Readable guide to Claude's setup in this vault: one session, top to bottom.
-18. `.verificare/setup_readme.py`: Write setup/README.md: what Claude is and every part of it, read from the disk.
-19. `.verificare/figure_drift.py`: Check that every figure generator still draws exactly the committed figures.
-20. `.verificare/materii.py`: Regenerate the `## Materii` section of 001_materii.md from its headings, one two-column table per year.
-21. `.verificare/cuvinte_eseu.py`: Set the `words` property of an essay (frontmatter `essay: true`).
-22. [.verificare/revizie.py](vault/.verificare/revizie.py): Keep the `revision` and `last_edited` frontmatter properties of the notes.
-23. [.verificare/schimbate.py](vault/.verificare/schimbate.py): List the .md notes changed since the last session close.
-24. [.verificare/verifica_schimbate.py](vault/.verificare/verifica_schimbate.py): Check only the notes changed since the last session close (or the notes given).
-25. `.verificare/derivations.py`: Compute where a note's content comes from: its roots, its distance from them, its trust.
-26. [.verificare/note_check.py](vault/.verificare/note_check.py): Form checks on vault notes: links, diacritics, banned words, tags, names, figure captions.
-27. `.verificare/note_check_selftest.py`: Prove that every check of note_check.py still catches what it is for.
+10. `.verificare/tickets_selftest.py`: Self-test of tickets.py: runs a copy of it on a fake vault and checks the subticket rules (decisions 0051, 0052; specs/ticket-subtickets-spec.md) and that plain tickets still work.
+11. `.verificare/backup_age.py`: Warn when the last finished backup of a destination is too old.
+12. [.verificare/tickets.py](vault/.verificare/tickets.py): Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
+13. [.verificare/moc_check.sh](vault/.verificare/moc_check.sh): MOC drift check: compares every folder MOC with the notes on disk.
+14. `.figuri/gen_moc_map.py`: Map of a MOC, generated from the MOC itself: its ## sections, ### groups and - \[\[note]] entries.
+15. `.figuri/gen_math_map.py`: Map of the subject matter (harta materiei) for Calculus, Algebra and matematica_baza, above the MOC map.
+16. `.figuri/gen_setup_map.py`: Map of Claude's setup in this vault, drawn from the files on disk.
+17. `.figuri/gen_setup_flow.py`: Flow map of Claude's setup in this vault: what triggers what, drawn from disk.
+18. `.figuri/gen_setup_guide.py`: Readable guide to Claude's setup in this vault: one session, top to bottom.
+19. `.verificare/setup_readme.py`: Write setup/README.md: what Claude is and every part of it, read from the disk.
+20. `.verificare/figure_drift.py`: Check that every figure generator still draws exactly the committed figures.
+21. `.verificare/materii.py`: Regenerate the `## Materii` section of 001_materii.md from its headings, one two-column table per year.
+22. `.verificare/cuvinte_eseu.py`: Set the `words` property of an essay (frontmatter `essay: true`).
+23. [.verificare/revizie.py](vault/.verificare/revizie.py): Keep the `revision` and `last_edited` frontmatter properties of the notes.
+24. [.verificare/schimbate.py](vault/.verificare/schimbate.py): List the .md notes changed since the last session close.
+25. [.verificare/verifica_schimbate.py](vault/.verificare/verifica_schimbate.py): Check only the notes changed since the last session close (or the notes given).
+26. `.verificare/derivations.py`: Compute where a note's content comes from: its roots, its distance from them, its trust.
+27. [.verificare/note_check.py](vault/.verificare/note_check.py): Form checks on vault notes: links, diacritics, banned words, tags, names, figure captions.
+28. `.verificare/note_check_selftest.py`: Prove that every check of note_check.py still catches what it is for.
 
 ## State and records
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 3 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 0 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.

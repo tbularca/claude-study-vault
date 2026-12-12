@@ -46,8 +46,17 @@ A **leading word** is a short concept the model already knows (*tight* loop, *re
 
 A prohibition puts the forbidden behaviour in context and makes it more available. Write the behaviour wanted ("one-line comments"). A ban earns its place only as a hard guardrail that cannot be phrased positively; even then, the target behaviour stands next to it. A skill's `## Never` list passes when the steps above it already state the target.
 
+## Claude Code's own practices
+
+From Anthropic's Claude Code pages, saved in `.surse/web/` as `llm-agent-config-practices-cc-best-practices.txt` [BP], `-cc-memory.txt` [Mem] and `-skills-best-practices.txt` [Sk] (ticket 152, grill Q14):
+
+- **Leave out what Claude finds:** a line fails when Claude could find the fact by reading the files and would go and look; both yes, it goes [BP, "Tell Claude what it can't see"].
+- **Rule or hook:** a rule that must hold every time, or that keeps being missed however it is worded, belongs in a hook (not in IMPORTANT or capitals, which make Claude over-apply it), a deny rule or a managed setting, which Claude Code applies every time; a hook that only enforces a preference goes, and Claude decides [BP, "Deterministic and non-deterministic instructions"].
+- **Built-in instructions:** a rule must not compete with what Claude Code adds on its own, such as its commit and pull-request guidance; switch the built-in off instead (`includeGitInstructions`, `attribution`) [Mem].
+- **Skill reference files:** linked straight from SKILL.md, one level deep, since a file reached through another file may be only previewed; a reference file over 100 lines opens with a table of contents [Sk].
+
 ## Pruning
 
 - **Cache:** text that restates what one command or one file shows (a script's flags, a folder listing, a count) is a copy that goes stale. Keep only what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the trap no file admits.
 - **Relevance:** every line still bears on what the file does. Stale layers settle because adding feels safe and removing feels risky.
-- **No-op:** a sentence that asks for what the model already does by default costs load and changes nothing. Delete the whole sentence. A leading word too weak to beat the default (*be thorough*) is a no-op too; the fix is a stronger word (*relentless*).
+- **No-op:** a sentence that asks for what the model already does by default costs load and changes nothing. Delete the whole sentence. A word added only to push effort (*be thorough*, *keep going*, *don't be lazy*) is a no-op too, and on current models it tends to cause over-work: delete it; when the behaviour matters, give a check to pass instead [BP, "What you can stop doing"].

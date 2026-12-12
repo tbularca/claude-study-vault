@@ -27,7 +27,7 @@ Nothing of a finished part may live only in the conversation, so that a session 
 
 1. For each report, compare its `Read in full:` list with the part's file list: a part file missing from it is "not read".
 2. Run `config_audit.py --record <every Read in full file of the batch, plus the always-loaded files of the plan's baseline, which every part reads>`, before any fix, so the files the fixes change count as changed at the next partial audit. A part that did not run records nothing.
-3. A report is a claim: check every finding against the file and give it a verdict (`~/.claude/rules/verification.md`: Fix, Contest, Escalate or Decline). Append the findings with their verdicts, under the part's number, to the memory the audit's ticket names as `--ref`; the first batch creates `.claude/memory/reviews-YYYY-MM-DD.md` with the audit's start date and sets it as that ref.
+3. A report is a claim: check every finding against the file and give it a verdict (`~/.claude/rules/verification.md`: Fix, Contest, Escalate or Decline). Append the findings with their verdicts, under the part's number, to the memory the audit's ticket names as `--ref`; the first batch creates `.claude/memory/reviews-YYYY-MM-DD.md` with the audit's start date, sets it as that ref and points the Reviews line of `MEMORY.md` at it.
 4. Write on the ticket which parts are done (`tickets.py set ID notes`).
 
 **Resume** in a later session: run `/config-audit partial`. It reads only the files no finished part recorded, plus anything changed since; the findings saved so far stay in the memory for the merge.
@@ -38,4 +38,4 @@ From the memory, not the conversation: drop a finding two parts report at the sa
 
 ## 6. Report to the owner
 
-Mode, parts run and not run, files read in full against files in scope, then the findings with verdicts, worst first. Nothing is edited before the owner picks the fixes; config edits need his OK.
+Mode, parts run and not run, files read in full against files in scope, then the findings with verdicts, worst first. Nothing is edited before the owner picks the fixes; config edits need his OK. After a full audit, offer in one line that the owner run `/doctor prompt-audit` as a second opinion: Claude Code's own audit of instruction files (older-model instructions, missing files, contradictions; `.surse/web/llm-agent-config-practices-cc-memory.txt`); its findings get verdicts like the reviewers'.

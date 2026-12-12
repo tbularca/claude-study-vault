@@ -13,7 +13,9 @@ bash -n script.sh        # syntax only (dash -n for /bin/sh scripts)
 
 Then run it on a copy of its input in `<scratchpad>/<task>/`, twice, and once with a failing step. Not installed here: `shellcheck` (review against the ShellCheck wiki by hand).
 
-## Style (upstream shell-style)
+## Style
+
+Adapted from an earlier public Claude setup, `rules/shell-style.md`.
 
 - In `case`, each pattern and each instruction on its own line; never compact a clause to one line.
 - One empty line after a closing `}` before the next statement or comment.

@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 5
-last_edited: 2026-12-05
+revision: 6
+last_edited: 2026-12-12
 ---
 
 # How Claude works: overview
@@ -48,13 +48,17 @@ The same split applies to detail. A rule names a script in one line, saying what
 
 Memory is what Claude keeps between sessions about the owner and the work: who he is (`user`), how he wants things done (`feedback`, with the reason), ongoing work (`project`) and pointers to outside resources (`reference`). Each memory is one file with one fact; `MEMORY.md` holds one line per topic and is the only part loaded every session. The vault's memories live in `.claude/memory/`, inside the vault's git, and the path Claude Code expects is a symlink to that folder. `config_check.py` fails the close if the link breaks.
 
-The ticket queue, `.claude/tickets.yaml`, holds only Claude's own tasks: setup, scripts, folders, plugins and vault upkeep. Faculty work never goes in: assignments and deadlines, which the owner tracks himself, and the notes, transcriptions and solutions written for a course. Two kinds of work go in: deferred work, and the parts of a big task (one that needs the big-task report), one ticket per part that can be finished and checked on its own, listed in the report before work starts; a small task gets no ticket. It is changed only through `.verificare/tickets.py`, which locks the file and refuses duplicates. Deferred work becomes a ticket, with its detail in a memory the ticket names, never a loose note. A hook shows the queue at every session start and reports changes on the next prompt. The owner reads it in Obsidian too. Every change rewrites three files in `setup/tickets/`. `ticket-queue.md` is a Kanban board of the open work, one lane per priority, with short cards that link to the full ticket in `ticket-details.md`; priority colours match the terminal, a blocked ticket carries a purple tag, and deadlines turn red when overdue and amber within 3 days. `ticket-history.md` holds the done and cancelled tickets. All three are views only. The `obsidian-setup-tweaks` plugin opens the board from a ribbon button and locks it against dragging and editing, because the next write would undo any change made there.
+The ticket queue, `.claude/tickets.yaml`, holds only Claude's own tasks: setup, scripts, folders, plugins and vault upkeep. Faculty work never goes in: assignments and deadlines, which the owner tracks himself, and the notes, transcriptions and solutions written for a course. Two kinds of work go in: deferred work, and the parts of a big task (one that needs the big-task report), each a subticket of one parent ticket (123.1, 123.2, ...) that can be finished and checked on its own, listed in the report before work starts; a small task gets no ticket. The parent closes itself with its last subticket. The session-start screen shows a parent alone with its progress ("2/6 done"); the `ticket-list` skill shows its subtickets under it. It is changed only through `.verificare/tickets.py`, which locks the file and refuses duplicates. Deferred work becomes a ticket, with its detail in a memory the ticket names, never a loose note. A hook shows the queue at every session start and reports changes on the next prompt. Every change rewrites two read-only notes in `setup/tickets/`: `ticket-details.md` holds every open ticket in full, and `ticket-history.md` the done and cancelled tickets. The queue is followed in chat only; the Kanban board and its ribbon button were removed on 2026-12-11.
 
 ## References
+
+Files read on 2026-12-12 (subtickets, ticket 150): the vault `CLAUDE.md` (Session logs), `.verificare/tickets.py` (docstring), `.claude/skills/ticket-list/SKILL.md`.
 
 Files read on 2026-12-05 (big tasks split into tickets): the vault `CLAUDE.md` (Session logs).
 
 Files read on 2026-11-27: `.verificare/tickets.py` (its docstring and the board section). Files read on 2026-12-02: `.obsidian/plugins/obsidian-setup-tweaks/main.js` (its header: the ticket board button and lock).
+
+Files read on 2026-12-11 (board removed): `.verificare/tickets.py` (its docstring).
 
 Files read on 2026-11-14: `.verificare/config_lib.py` (the budget section), `.verificare/config_check.py`, `.claude/budget.tsv`, and the size-budget rule of `~/.claude/CLAUDE.md`.
 

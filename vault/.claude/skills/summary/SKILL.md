@@ -1,6 +1,6 @@
 ---
 name: summary
-description: Write the Romanian md version (transcriere, same name as the source) or a worked solution (_rezolvat) of a course material in a Y*H*_ course folder - lecture or lab PDF, book chapter, exercise sheet or exam model - into materiale_md/ (solutions - rezolvari/; Ethics readings - prezentare-N/). Use when the owner asks to summarize, transcribe, solve or "fa rezumatul/transcrierea/rezolvarea" for a course file. Not for scanned handwritten notes in cursuri_scan/ (those get 1:1 transcriptions in cursuri_md/).
+description: Write the Romanian md transcription or the worked solution (_rezolvat) of a course file in a Y*H*_ course folder (lecture or lab PDF, book chapter, exercise sheet, exam model). Use when the owner asks to summarize, transcribe, solve or "fa rezumatul/transcrierea/rezolvarea" for a course file. Not for scanned handwritten notes in cursuri_scan/ (1:1 transcriptions in cursuri_md/).
 ---
 
 # Course source transcription or solution
@@ -13,7 +13,7 @@ Arguments: $ARGUMENTS (the source file, or the course and topic)
 
 Read only what this session itself uses; a builder reads its own rules and sources, so reading them here as well is paid twice.
 
-1. Read `.claude/rules/cursuri.md` (names and folders, step 2), `.claude/rules/figures.md` and `.claude/rules/verificare.md`: this session names the files, decides who draws the figures and writes the check file, whoever writes them. A new file has no earlier read to trigger them.
+1. Read `.claude/rules/cursuri.md` (names and folders, step 2), `.claude/rules/figures.md` and the `## Per-note check files` section of `.claude/rules/verificare.md`: this session names the files, decides who draws the figures and writes the check file, whoever writes them. A new file has no earlier read to trigger them.
 2. Find the extracted text in `.surse/<same path>.txt`. If it is missing or older than the source, run `bash .surse/extrage_txt.sh`. For the plan, read only the outline: the headings or exercises of the source and their pages.
 3. **Decide who writes.** For a big task (a chapter set, a whole book, several solutions) or when the owner asks, each file goes to the `note-builder` agent (`.claude/agents/note-builder.md`), after the subagent OK and the parallel count; the brief names the rule and the source range, and the builder reads them. Otherwise this session writes, and reads now:
    - `.claude/rules/course_pdf_transcriptions.md`, and one existing transcription of the same course for tone and structure (e.g. `Y1H1_programming/materiale_md/cap2_sintaxa_si_semantica_cpp.md`);
@@ -41,7 +41,7 @@ State the file name, the folder and the planned figures in one line and continue
 
 ## 4. Figures
 
-Add a figure wherever it makes a concept clearer, in the course generator `.figuri/gen_<course>.py`; a missing one is a script the task needs: this session creates it and lists it in `figures.md` before anyone draws. Build the figure list and decide who draws as `figures.md` sets (Who draws a set); a `figure-builder` report feeds step 5.
+Add a figure wherever it makes a concept clearer, in the generator `figures.md` names for the course; a course with none gets a new `.figuri/gen_<course>.py`, created by this session and listed in `figures.md` before anyone draws. Build the figure list and decide who draws as `figures.md` sets (Who draws a set); a `figure-builder` report feeds step 5.
 
 ## 5. Verify
 

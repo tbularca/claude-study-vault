@@ -16,18 +16,7 @@ Shared by `network-designer` and `network-reviewer`. CLAUDE.md, the general rule
 
 ## Tools
 
-All with `~/.local/share/vault-verify/bin/python`, from the vault root:
-
-| Command | Does |
-|---|---|
-| `.verificare/net_check.py <name>` | validates the network spec: E = does not work, W = breaks a Certification practice. Exit 1 on any E. Also flags stale or missing generated configs |
-| `.verificare/net_config.py <name>` | writes `<name>-configs.md` and `configs/<device>.txt`; refuses while net_check has errors |
-| `.figuri/gen_net.py <name>` | writes `img/<name>-topology.svg` |
-| `python3 .figuri/preview.py <svg>` | renders a PNG in `.figuri/_preview/` to look at |
-| `.figuri/gen_drawio.py <name> --check` | lists the owner's manual edits to the drawio file; run it before changing any design that has one |
-| `.figuri/gen_drawio.py <name>` | the editable `.drawio.svg`, only when the owner asks; it refuses over manual edits (`--force` only on the owner's word) |
-
-Options: each script's docstring.
+The pipeline, the Python to use and the draw.io rules: `network_designs.md`; what each script writes and its options: its docstring.
 
 Whatever the note says about net_check output must match the latest run: quote the message, or say none was printed. Rerun it after every network spec change; a check can change between sessions.
 
@@ -62,7 +51,7 @@ Every design is built for high security by default, whether or not the requireme
 
 - Read-only git. Never commit.
 - Never edit agent, rule or knowledge files, this one included; propose wording instead.
-- Never hand-edit generated files (`<name>-configs.md`, `configs/*.txt`, `<name>-topology.svg`). `gen_drawio.py`: flags as in Tools above.
+- Never hand-edit generated files (`<name>-configs.md`, `configs/*.txt`, `<name>-topology.svg`). `gen_drawio.py`: only as `network_designs.md` (draw.io) allows.
 - Never touch `cert/` notes. A doubt about one goes in the report.
 
 ## Closing every report

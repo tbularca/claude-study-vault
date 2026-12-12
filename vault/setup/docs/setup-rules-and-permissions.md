@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 13
-last_edited: 2026-12-10
+revision: 14
+last_edited: 2026-12-12
 ---
 
 # How Claude works: rules and permissions
@@ -25,7 +25,7 @@ Words get the same treatment as rules: one agreed word per concept, kept in a gl
 
 | Ask first | No need to ask |
 |---|---|
-| deleting, moving or renaming a file or folder; creating a folder | edits and new files that carry out a task the owner approved |
+| deleting, moving or renaming a file or folder; creating a folder no approved task needs | edits and new files that carry out a task the owner approved, and the folders it needs (its `img/`, a check-file folder, a subfolder its rule names) |
 | editing Claude config (CLAUDE.md, rules, skills, agents, settings) beyond what he asked | the files, figures, checks and scripts that task needs, and the config lines that describe them |
 | anything in calendar, mail, Drive or another connected account, every time, for that exact action | reminders, which go to the vault (memory, resume, log) |
 | spawning any agent, and how many may run in parallel | memory files in `.claude/memory/` |
@@ -33,7 +33,7 @@ Words get the same treatment as rules: one agreed word per concept, kept in a gl
 | editing the owner's own material: the "added by me" folders and `daily_notes/` | `.obsidian/` settings, CSS snippets and plugin config |
 | committing outside the session close, or undoing edits with `git restore` | read-only git commands (status, diff, log, show) |
 
-Code repos under `<repos>/` are the owner's to commit: Claude leaves its changes in the working tree and lists the changed files. The one exception is the export repos, which the vault's export scripts fill, commit and push to GitHub themselves at `close-session` or on request; the vault `CLAUDE.md` lists them on its `.export/` line. That push is also the one exception to "external services: ask first". Both scripts commit as the owner's full name and personal email, set in the yaml's `identity` and never read from the global git config. The repos are public, so the files stay anonymized: both scripts stop before writing when a word of the owner's identity (`forbidden_personal` in `.export/setup_export.yaml`) is left in what they would write. Before each push an anonymity check reads every commit GitHub does not have yet: a commit by anyone but that identity, or a personal word in its message or in a file it changes, blocks the push, and the commits wait locally until the cause is fixed. A push is never forced. The plugin repos get only the identity rules, not the setup ones, which would rename code, plus an MIT license. One more rule set renames a plugin on the way out: the vault plugin `obsidian-setup-tweaks` is published as `obsidian-vault-tweaks` ("Vault Tweaks"), its ticket board path loses the `setup/` folder, and "setup" is a `forbidden_personal` word, so no published file names Claude.
+Code repos under `<repos>/` are the owner's to commit: Claude leaves its changes in the working tree and lists the changed files. The one exception is the export repos, which the vault's export scripts fill, commit and push to GitHub themselves at `close-session` or on request; the vault `CLAUDE.md` lists them on its `.export/` line. That push is also the one exception to "external services: ask first". Both scripts commit as the owner's full name and personal email, set in the yaml's `identity` and never read from the global git config. The repos are public, so the files stay anonymized: both scripts stop before writing when a word of the owner's identity (`forbidden_personal` in `.export/setup_export.yaml`) is left in what they would write. Before each push an anonymity check reads every commit GitHub does not have yet: a commit by anyone but that identity, or a personal word in its message or in a file it changes, blocks the push, and the commits wait locally until the cause is fixed. A push is never forced. The plugin repos get only the identity rules, not the setup ones, which would rename code, plus an MIT license. One more rule set renames a plugin on the way out: the vault plugin `obsidian-setup-tweaks` is published as `obsidian-vault-tweaks` ("Vault Tweaks"), and "setup" is a `forbidden_personal` word, so no published file names Claude.
 
 Two habits come with this table. A fix outside the task is reported and run as its own command after the OK, never hidden inside a check run, because that reads as scope creep. And existing code stays as it is: bugs and old-style code noticed along the way are reported as flags, never fixed unless the owner asks.
 
@@ -60,6 +60,8 @@ Some of those decisions are kept after they are made. A decision that would surp
 Shell commands use literal paths by default: no shell variables, no `$(...)`, no `cd dir;` prefixes. Since 2026-11-20 `blockReadsOutsideWorkingDirectories` is `false`: the read block could not resolve such commands and asked the owner for confirmation even in bypass mode, even for a path inside the vault, so reading only from the working and extra directories is a rule Claude follows. `blockWritesOutsideWorkingDirectories` is `false` too: when it was `true`, it also refused every edit to a settings file, so no settings change could be made. Lifting either block takes effect only after a restart; turning one on applies at once. New files are written with the Write tool, not heredocs, and independent read-only commands run in parallel. The tool is chosen by token cost first: a targeted `grep -n` and a line range instead of reading a whole file.
 
 ## References
+
+Files read on 2026-12-12 (prompt-audit fixes): `~/.claude/rules/shell-and-permissions.md` (What needs my OK).
 
 Files read on 2026-11-14: `.claude/rules/setup_changes.md` and the cohesion rule of `~/.claude/CLAUDE.md`.
 

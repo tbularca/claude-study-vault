@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 20
-last_edited: 2026-12-11
+revision: 21
+last_edited: 2026-12-12
 ---
 
 # How Claude works: skills and agents
@@ -52,7 +52,7 @@ Builders write files; reviewers only read and report. A reviewer runs only when 
 | `config-reviewer` | no | audits its part of the Claude setup (from the `config-audit` skill) with `config_audit.py`, reads every file of it in full and lists them, each finding with a fix; besides contradictions, duplicates and stale facts it reports checks nothing runs, one concept under two names, rules whose reason is gone, one meaning in two files, files doing several jobs and loops between files; with a commit in its brief it reviews only that change, on two separate axes: the setup standards of `setup_changes.md` and the ticket that asked for it | `config/writing-for-agents.md` (also read by the `rule-change` and `retro` skills) |
 | `essay-builder` | yes | writes an essay from the sources the owner names, with its skeleton and explanations | `essay-writing.md`, `source-extraction.md` |
 | `essay-reviewer` | no | tears an essay apart, each problem with a fix | same as above |
-| `figure-builder` | yes | draws the whole figure list of a set in one run for `book-notes` or `summary` (big sets, or the owner's word) and after every `code-docs-builder` run with figure changes (also `CLASS_MODEL` and the editable drawio): each note read whole once and each figure drawn to its point (the takeaway, usually the caption), its labels confirmed in the source, its function written in the folder's generator, its preview checked against the design checklist; in notes it touches only the embed lines and captions of its own figures (decision 0050) | `figure-design.md`; reads `figures.md` and the folder rule |
+| `figure-builder` | yes | draws the whole figure list of a set, in runs of at most 15 figures, for `book-notes` or `summary` (big sets, or the owner's word) and, asked first, after a `code-docs-builder` run with figure changes (also `CLASS_MODEL` and the editable drawio): each note read whole once and each figure drawn to its point (the takeaway, usually the caption), its labels confirmed in the source, its function written in the folder's generator, its preview checked against the design checklist; in notes it touches only the embed lines and captions of its own figures (decisions 0050, 0053) | `figure-design.md`; reads `figures.md` and the folder rule |
 | `latex-builder` | yes | typesets a LaTeX document in `latex/<name>/` and builds the PDF | `latex/` styles, `source-extraction.md` |
 | `network-designer` | yes | builds a Packet Tracer design: network spec (YAML), generated configs, topology figure | `network/conduct.md` |
 | `network-reviewer` | no | checks a design against its network spec, the checklist and the Certification notes | `network/conduct.md` |
@@ -96,6 +96,8 @@ Claude gives every finding one verdict and shows the verdicts to the owner with 
 Three limits keep the verdicts honest. A gap that a fresh reader could not follow is never contested, since the text is what lacks the context. Context is added only when a human reader needs it, never just to satisfy a reviewer. And a severity is never changed; a finding rated too high is contested instead. A reviewer that times out, fails or returns nothing is run once more and then reported as "not run", never as a review with zero findings.
 
 ## References
+
+Files read on 2026-12-12 (audit fixes, ticket 144.4): `.claude/agents/figure-builder.md`, `setup/decisions/0053-figure-builder-hands-over-in-runs-of-15.md`.
 
 Files read on 2026-12-09 (figure builder, ticket #120): `.claude/agents/figure-builder.md`, `.claude/knowledge/figure-design.md`, `specs/figure-builder-spec.md` (Design), `.claude/skills/book-notes/SKILL.md` and `.claude/skills/summary/SKILL.md` (Figures).
 

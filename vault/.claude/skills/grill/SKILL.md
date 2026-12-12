@@ -32,7 +32,7 @@ Word each question so "yes" accepts the recommendation, and "yes to all" accepts
 
 ## 3. Record, then recompute
 
-As soon as the owner answers, write the round to a memory file (the one the ticket's `--ref` names, or a new project memory for this design): each question in one line with the answer, amendments in the owner's words. When the grilling has a spec sheet, the memory keeps the rounds only; the design goes in the spec sheet at close (step 4). Nothing settled may exist only in the conversation. A later round that changes an earlier answer says so, and the later answer wins.
+As soon as the owner answers, write the round to a memory file (the one the ticket's `--ref` names, or a new project memory for this design, listed in `.claude/memory/grill-records-index.md`, never in `MEMORY.md`): each question in one line with the answer, amendments in the owner's words. When the grilling has a spec sheet, the memory keeps the rounds only; the design goes in the spec sheet at close (step 4). Nothing settled may exist only in the conversation. A later round that changes an earlier answer says so, and the later answer wins.
 
 Questions use the terms of the glossary the design falls under: `setup/glossaries/setup.md` for the setup, `setup/glossaries/<project>.md` for a project. A term a round settles (the name of a concept, or a word rejected) goes into that glossary in the same step, the rejected word under `_Avoid_` (format: `.claude/rules/glossary.md`).
 
@@ -45,7 +45,7 @@ The grilling ends when the frontier is empty: every branch visited, nothing assu
 - the spec sheet gets its Decision, Design and Build plan from the settled rounds, `status: accepted`, and its `grill:` field set to the memory file; where rounds differ, the later one wins;
 - the memory file states the final design by linking the spec sheet, with no design section of its own. A grilling without a spec sheet (no real options) states the final design in the memory file;
 - every settled point that passes the decision bar of `.claude/rules/setup_docs.md` becomes a decision file in `setup/decisions/`, in that rule's format, its source the memory file. A code project has no decision folder yet: propose one to the owner (door, blast radius) before writing it;
-- work that follows from it becomes tickets (`tickets.py add`, the spec sheet as `--ref`, which names the memory in `grill:`; the memory when there is no spec sheet), one per piece that can be built and checked on its own;
+- work that follows from it becomes subtickets of the design's ticket (`tickets.py add --parent N`, the spec sheet as `--ref`, which names the memory in `grill:`; the memory when there is no spec sheet), one per piece that can be built and checked on its own; with no ticket for the design, add one first as their parent;
 - nothing is built in the grilling session itself unless the owner says go.
 
 ## Never

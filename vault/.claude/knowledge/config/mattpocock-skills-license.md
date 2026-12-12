@@ -1,6 +1,6 @@
 # License of mattpocock/skills
 
-Every setup file that adapts https://github.com/mattpocock/skills names this file. The MIT license asks that its text travel with every copy; it is reproduced below unchanged, as fetched from the repo's `LICENSE` on 2026-11-25.
+The license text of https://github.com/mattpocock/skills, saved once (`.claude/rules/setup_changes.md`, Registered); every setup file that adapts it carries the credit line. The MIT license asks that its text travel with every copy; it is reproduced below unchanged, as fetched from the repo's `LICENSE` on 2026-11-25.
 
 ```text
 MIT License

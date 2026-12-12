@@ -36,7 +36,6 @@ Run it on real input and the edge cases (empty file, missing file, no match). Va
 
 - Match the existing script's style. Type hints on public functions when the codebase uses them; do not add them wholesale to scripts that don't.
 - Comprehensions over manual append loops; `"".join()` over `+=` in a loop; `Enum` or named constants over magic numbers.
-- Functions over ~50 lines, more than 5 parameters (a dataclass), nesting over 4 levels.
 - `from module import *`, unused imports, debug `print` left in library code (CLI output via `print` is fine).
 
 ## Known bad patterns

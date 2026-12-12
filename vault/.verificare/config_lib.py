@@ -144,6 +144,11 @@ AGING_PHRASES = [
     "deocamdata",
     "inca nu",
 ]
+# Each phrase matched as whole words: a plain substring test let
+# "currently" hit "concurrently" (ticket 152)
+AGING_PATTERNS = {
+    phrase: re.compile(rf"\b{re.escape(phrase)}\b") for phrase in AGING_PHRASES
+}
 # Phrases the ticket check already covers in a memory that is a ticket's ref
 TICKET_COVERED_PHRASES = {"parked", "for now"}
 
@@ -461,6 +466,24 @@ def settings_files(context):
     return found
 
 
+def spinner_tips_file(context):
+    """The settings file whose spinner tips are scanned like config text."""
+    return context.claude_dir / "settings.json"
+
+
+def spinner_tips(context):
+    """The strings of `spinnerTipsOverride.tips` in the vault settings.json.
+
+    Each tip is shown to the owner and steers like a rule line, so the duplicate
+    and broken-reference checks read them too (ticket 152, Q8).
+    """
+    path = spinner_tips_file(context)
+    settings = load_settings(path) if path.exists() else None
+    override = (settings or {}).get("spinnerTipsOverride") or {}
+    tips = override.get("tips") if isinstance(override, dict) else None
+    return [str(tip) for tip in tips] if isinstance(tips, list) else []
+
+
 def script_folders(context):
     """Top-level dot-folders of the vault that hold scripts (.verificare, ...)."""
     folders = []
@@ -769,10 +792,17 @@ def shared_passages(text, shared_runs):
 @check("duplicates", f"Duplicates (shared passages of {SHINGLE_WORDS}+ words)", REPORT)
 def check_duplicates(context, report):
     """File pairs that share passages, the pairs with most shared bytes first."""
+    # path -> its text pieces; each spinner tip is its own piece, so no
+    # 12-word run is made of the end of one tip and the start of the next
+    pieces_by_path = {path: [content_text(path)] for path in config_paths(context)}
+    tips = spinner_tips(context)
+    if tips:
+        pieces_by_path[spinner_tips_file(context)] = tips
     files_by_shingle = defaultdict(set)
-    for path in config_paths(context):
-        for shingle in shingles(content_text(path)):
-            files_by_shingle[shingle].add(path)
+    for path, pieces in pieces_by_path.items():
+        for piece in pieces:
+            for shingle in shingles(piece):
+                files_by_shingle[shingle].add(path)
 
     shared_by_pair = defaultdict(list)
     for shingle, paths in files_by_shingle.items():
@@ -797,7 +827,8 @@ def check_duplicates(context, report):
     # printed line use the same number
     sized_pairs = []
     for (first, second), shared in pairs:
-        passages, shared_bytes = shared_passages(content_text(first), set(shared))
+        first_text = "\n".join(pieces_by_path[first])
+        passages, shared_bytes = shared_passages(first_text, set(shared))
         sized_pairs.append(((first, second), shared, passages, shared_bytes))
 
     def rank(item):
@@ -948,30 +979,44 @@ def names_in_latex_listings(context):
     REPORT,
 )
 def check_broken_references(context, report):
-    """Backticked paths found nowhere, tool names with no file, "future" tools."""
-    index = index_tree(context)
-    tool_names = known_tool_names(context)
-    latex_listing_names = names_in_latex_listings(context)
+    """Backticked paths found nowhere, tool names with no file, "future" tools.
+    The spinner tips of settings.json are read as lines too ("tip N")."""
+    known = (
+        index_tree(context),
+        known_tool_names(context),
+        names_in_latex_listings(context),
+    )
     for path in config_paths(context):
         if path.suffix != ".md":
             continue
         for number, line in unfenced_lines(path):
             place = f"{context.shown(path)}:{number}"
-            for token in BACKTICK_PATTERN.findall(line):
-                candidate = path_candidate(token)
-                if not candidate or candidate in latex_listing_names:
-                    continue
-                if f"e.g. `{token}`" in line:
-                    continue  # the text itself calls it an example
-                if not reference_exists(context, candidate, path, index):
-                    report.add(f"{place}: path `{candidate}` not found")
-            for name in FUTURE_TOOL.findall(line):
-                if name in tool_names:
-                    report.add(f"{place}: `{name}` exists, yet called future")
-            for match in NAMED_TOOL_PATTERN.finditer(line):
-                name = match.group(1) or match.group(2)
-                if name not in tool_names:
-                    report.add(f"{place}: skill/agent `{name}` has no file here")
+            line_reference_problems(context, report, place, line, path, known)
+    tips_path = spinner_tips_file(context)
+    for number, tip in enumerate(spinner_tips(context), start=1):
+        place = f"{context.shown(tips_path)}: tip {number}"
+        line_reference_problems(context, report, place, tip, tips_path, known)
+
+
+def line_reference_problems(context, report, place, line, path, known):
+    """The broken-reference tests on one line of `path`; `known` holds the
+    path index, the skill and agent names and the LaTeX listing names."""
+    index, tool_names, latex_listing_names = known
+    for token in BACKTICK_PATTERN.findall(line):
+        candidate = path_candidate(token)
+        if not candidate or candidate in latex_listing_names:
+            continue
+        if f"e.g. `{token}`" in line:
+            continue  # the text itself calls it an example
+        if not reference_exists(context, candidate, path, index):
+            report.add(f"{place}: path `{candidate}` not found")
+    for name in FUTURE_TOOL.findall(line):
+        if name in tool_names:
+            report.add(f"{place}: `{name}` exists, yet called future")
+    for match in NAMED_TOOL_PATTERN.finditer(line):
+        name = match.group(1) or match.group(2)
+        if name not in tool_names:
+            report.add(f"{place}: skill/agent `{name}` has no file here")
 
 
 # ---- Wording that ages ----
@@ -989,8 +1034,8 @@ def check_aging_wording(context, report):
         lines_by_phrase = defaultdict(list)
         for number, line in unfenced_lines(path):
             lowered = line.lower()
-            for phrase in AGING_PHRASES:
-                if phrase in lowered:
+            for phrase, pattern in AGING_PATTERNS.items():
+                if pattern.search(lowered):
                     lines_by_phrase[phrase].append(str(number))
         for phrase, numbers in lines_by_phrase.items():
             # A memory that is a ticket's ref: the ticket check reports its state
@@ -1328,13 +1373,47 @@ def is_placeholder(name):
     return name.startswith(("_", ".", "-")) or name in EXAMPLE_NAMES
 
 
-@check("stale_names", "Gate: script and data file names that exist nowhere", GATE)
+# The files whose backticked `.claude/...` paths must exist in the vault
+# (ticket 152, Q2): CLAUDE.md is left out, as the grill named these four
+VAULT_CLAUDE_PATH_KINDS = {
+    KIND_GLOBAL_RULE,
+    KIND_VAULT_RULE,
+    KIND_SKILL,
+    KIND_AGENT,
+    KIND_KNOWLEDGE,
+}
+VAULT_CLAUDE_PREFIX = ".claude/"
+
+
+def missing_vault_claude_paths(context, text):
+    """Backticked paths starting with .claude/ that do not exist under the
+    vault root. Resolved against the vault only, never ~/, so a path that
+    exists only in ~/.claude is reported too. Placeholders are skipped by
+    path_candidate (`<name>`, `*`, `YYYY`, a lone N)."""
+    missing = set()
+    for token in BACKTICK_PATTERN.findall(text):
+        candidate = path_candidate(token)
+        if not candidate or not candidate.startswith(VAULT_CLAUDE_PREFIX):
+            continue
+        if not (context.vault / candidate.rstrip("/")).exists():
+            missing.add(candidate)
+    return sorted(missing)
+
+
+@check(
+    "stale_names", "Gate: script, data file and .claude/ paths that exist nowhere", GATE
+)
 def check_stale_names(context, report):
     existing = existing_names(context)
     for path, text in steering_texts(context).items():
         for name in sorted(set(NAME_PATTERN.findall(text))):
             if not is_placeholder(name) and name not in existing:
                 report.add(f"stale reference in {context.shown(path)}: {name}")
+    for path, _, kind in collect_config_files(context):
+        if kind not in VAULT_CLAUDE_PATH_KINDS or path.suffix != ".md":
+            continue
+        for name in missing_vault_claude_paths(context, read_text(path)):
+            report.add(f"missing vault path in {context.shown(path)}: {name}")
 
 
 @check("unlisted_scripts", "Gate: scripts that no config file names", GATE)
@@ -1503,6 +1582,13 @@ def check_memory_link(context, report):
 # ---- Gate: frontmatter ----
 
 
+# A skill or agent description opening with "I" or "You". Anthropic's skill
+# best practices: the description "is injected into the system prompt", so
+# write it in third person (.surse/web/llm-agent-config-practices-
+# skills-best-practices.txt; ticket 152, Q4)
+FIRST_OR_SECOND_PERSON_START = re.compile(r"(?:I|You)\b")
+
+
 def has_broken_frontmatter(path):
     """True when the file opens a frontmatter block that does not parse."""
     return read_text(path).startswith("---\n") and not frontmatter(path)
@@ -1517,8 +1603,13 @@ def tool_frontmatter_problems(context, report, path, expected_name):
         return
     if data.get("name") != expected_name:
         report.add(f"{name}: name is {data.get('name')!r}, expected {expected_name!r}")
-    if not str(data.get("description") or "").strip():
+    description = str(data.get("description") or "").strip()
+    if not description:
         report.add(f"{name}: no description")
+    elif FIRST_OR_SECOND_PERSON_START.match(description):
+        report.add(
+            f"{name}: description starts with I or You (write it in third person)"
+        )
     model = data.get("model")
     if model and model not in MODEL_ALIASES and not str(model).startswith("claude-"):
         report.add(f"{name}: unknown model {model!r}")
@@ -1530,6 +1621,11 @@ def check_frontmatter(context, report):
         tool_frontmatter_problems(context, report, path, path.parent.name)
     for path in agent_files(context):
         tool_frontmatter_problems(context, report, path, path.stem)
+        # Without `tools:` an agent inherits every tool
+        # (.surse/web/llm-agent-config-practices-cc-subagents.txt; ticket 152, Q4)
+        data = frontmatter(path)
+        if data and "tools" not in data:
+            report.add(f"{context.shown(path)}: agent without a `tools:` key")
     for path in vault_rule_files(context) + global_rule_files(context):
         if has_broken_frontmatter(path):
             report.add(f"{context.shown(path)}: frontmatter is not valid YAML")
@@ -1924,98 +2020,6 @@ def check_many_jobs(context, report):
         report.note("    " + "; ".join(reasons))
 
 
-# ---- Report: pieces nobody uses, read from the session transcripts ----
-
-UNUSED_DAYS = 30  # the owner's choice, 2026-11-25
-SECONDS_PER_DAY = 86_400
-# How a transcript records a use: a Skill tool call, a typed /command, an
-# agent call. Each group captures the name.
-USE_PATTERN = re.compile(
-    r'"skill":"([^"]+)"|<command-name>/([^<\s]+)</command-name>'
-    r'|"subagent_type":"([^"]+)"'
-)
-
-
-def transcript_uses(context):
-    """Names of the skills and agents used in the session transcripts of every
-    project (subagent transcripts included) modified in the last UNUSED_DAYS.
-    None when there are no transcripts: then there is no evidence either way."""
-    projects = context.home_claude / "projects"
-    cutoff = datetime.datetime.now().timestamp() - UNUSED_DAYS * SECONDS_PER_DAY
-    transcripts = (
-        [path for path in projects.rglob("*.jsonl") if path.stat().st_mtime >= cutoff]
-        if projects.is_dir()
-        else []
-    )
-    if not transcripts:
-        return None
-    used = set()
-    for path in transcripts:
-        for match in USE_PATTERN.finditer(read_text(path)):
-            used.add(next(group for group in match.groups() if group))
-    return used
-
-
-def recently_added(repo):
-    """Paths (relative to the repo) added in the last UNUSED_DAYS or not yet
-    committed: too new to be judged unused. Empty when repo is not a git repo."""
-    commands = [
-        [
-            "log",
-            f"--since={UNUSED_DAYS}.days",
-            "--diff-filter=A",
-            "--name-only",
-            "--format=",
-        ],
-        ["ls-files", "--others", "--exclude-standard"],
-    ]
-    added = set()
-    for arguments in commands:
-        result = subprocess.run(
-            ["git", "-C", str(repo), *arguments],
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode == 0:
-            added.update(line for line in result.stdout.splitlines() if line)
-    return added
-
-
-def usable_pieces(context):
-    """(kind, name, file, repo) for every vault skill, personal skill and
-    vault agent; the name is how a transcript records its use."""
-    pieces = []
-    for skill in sorted(context.claude_dir.glob("skills/*/SKILL.md")):
-        pieces.append(("skill", skill.parent.name, skill, context.vault))
-    for skill in sorted(context.home_claude.glob("skills/*/SKILL.md")):
-        if skill.parent.name != SYNCED_SKILLS_DIR:
-            pieces.append(("skill", skill.parent.name, skill, context.home_claude))
-    for agent in sorted(context.claude_dir.glob("agents/*.md")):
-        pieces.append(("agent", agent.stem, agent, context.vault))
-    return pieces
-
-
-@check("unused", f"Skills and agents unused for {UNUSED_DAYS} days", REPORT)
-def check_unused(context, report):
-    """A skill or agent no session called in UNUSED_DAYS (transcripts of every
-    project) is a pruning candidate: the reviewer recommends, the owner decides,
-    nothing is deleted on this evidence alone (a course may not have started).
-    Pieces added in the same window are skipped as too new to judge."""
-    used = transcript_uses(context)
-    if used is None:
-        return
-    added = {
-        context.vault: recently_added(context.vault),
-        context.home_claude: recently_added(context.home_claude),
-    }
-    for kind, name, path, repo in usable_pieces(context):
-        if name in used or str(path.relative_to(repo)) in added[repo]:
-            continue
-        report.add(
-            f"{context.shown(path)}: {kind} `{name}` not used in {UNUSED_DAYS} days"
-        )
-
-
 # ---- Report: loops between config files ----
 #
 # Ticket #55: two files that send the reader to each
@@ -2376,6 +2380,232 @@ def check_folder_inventory(context, report):
             named = re.search(rf"`{re.escape(entry.name)}(?:`|/)", rule_text)
             if not named:
                 report.add(f"{folder}/{entry.name}: not named in {rule_name}")
+
+
+# ---- Checks added by ticket 152 (grill: config-reviewer-checks-grill.md) ----
+
+SETUP_CHANGES_RULE = Path(".claude") / "rules" / "setup_changes.md"
+CLOSE_SCRIPT = Path(".verificare") / "inchidere.sh"
+SELF_TEST_FOLDERS = (".verificare", ".export")
+PROOF_HEADING = "## Proof"
+
+
+def proof_block(context):
+    """The first fenced code block under the Proof heading of
+    setup_changes.md: the commands a setup change must pass ("" if absent)."""
+    rule = context.vault / SETUP_CHANGES_RULE
+    if not rule.is_file():
+        return ""
+    lines = read_text(rule).splitlines()
+    if PROOF_HEADING not in lines:
+        return ""
+    block = []
+    inside_fence = False
+    for line in lines[lines.index(PROOF_HEADING) + 1 :]:
+        if line.startswith("## "):
+            break  # the next section: the Proof section has no block
+        if line.lstrip().startswith("```"):
+            if inside_fence:
+                break
+            inside_fence = True
+            continue
+        if inside_fence:
+            block.append(line)
+    return "\n".join(block)
+
+
+@check("selftests_in_proof", "Gate: self-tests missing from Proof or the close", GATE)
+def check_selftests_in_proof(context, report):
+    """Every *_selftest.py of .verificare/ and .export/ is named in the Proof
+    block of setup_changes.md and run by inchidere.sh: a self-test that runs
+    nowhere stops proving anything (ticket 152, Q1)."""
+    block = proof_block(context)
+    close_path = context.vault / CLOSE_SCRIPT
+    close_text = read_text(close_path) if close_path.is_file() else ""
+    for folder in SELF_TEST_FOLDERS:
+        for path in sorted((context.vault / folder).glob(f"*{SELF_TEST_SUFFIX}")):
+            name = f"{folder}/{path.name}"
+            if name not in block:
+                report.add(f"{name}: not in the Proof block of {SETUP_CHANGES_RULE}")
+            if name not in close_text:
+                report.add(f"{name}: not run by {CLOSE_SCRIPT}")
+
+
+CLOSED_STATUSES = ("done", "cancelled")
+# Words that call a ticket's work unfinished, and the ticket mention itself
+STATUS_WORDS = re.compile(r"\b(?:paused|open|pending|resume)\b", re.IGNORECASE)
+TICKET_MENTION = re.compile(r"#(\d+(?:\.\d+)*)")
+# "Next to" = within this many characters on either side of the #N
+STATUS_WORD_WINDOW = 40
+CHECKBOX = re.compile(r"^\s*[-*] \[([ xX])\]", re.MULTILINE)
+RAW_DESCRIPTION = re.compile(r"^description:(.*)$", re.MULTILINE)
+
+
+def closed_tickets_called_open(text, statuses):
+    """Ids of closed tickets that `text` mentions as #N with a status word
+    (paused, open, pending, resume) within STATUS_WORD_WINDOW characters."""
+    found = []
+    for match in TICKET_MENTION.finditer(text):
+        ticket_id = match.group(1)
+        if statuses.get(ticket_id) not in CLOSED_STATUSES:
+            continue
+        start = max(0, match.start() - STATUS_WORD_WINDOW)
+        window = text[start : match.end() + STATUS_WORD_WINDOW]
+        if STATUS_WORDS.search(window) and ticket_id not in found:
+            found.append(ticket_id)
+    return found
+
+
+def memory_description_text(path):
+    """The description as parsed plus its raw frontmatter line: an unquoted
+    ` #` starts a YAML comment, so "Ticket #37 paused" loads as "Ticket"."""
+    text = read_text(path)
+    parsed = str(frontmatter_of(text).get("description", ""))
+    raw = RAW_DESCRIPTION.search(text.split("\n---", 1)[0])
+    return parsed + "\n" + (raw.group(1) if raw else "")
+
+
+@check("memory_status", "Memories that call a closed ticket open", REPORT)
+def check_memory_status(context, report):
+    """(a) A memory's description or MEMORY.md line says paused, open,
+    pending or resume next to a #N that is done or cancelled; (b) every
+    checkbox of a memory is ticked while every ticket whose ref names it is
+    closed. A memory no ticket refs is left to (a) (ticket 152, Q6)."""
+    tickets = load_tickets(context)
+    statuses = {str(ticket.get("id")): ticket.get("status") for ticket in tickets}
+    statuses_by_ref = defaultdict(list)
+    for ticket in tickets:
+        ref = str(ticket.get("ref") or "").split("#")[0]
+        if ref:
+            statuses_by_ref[context.vault / ref].append(ticket.get("status"))
+    index_text = (
+        read_text(context.memory_index) if context.memory_index.exists() else ""
+    )
+
+    for path in sorted(context.memory_dir.glob("*.md")):
+        if path == context.memory_index:
+            continue
+        name = context.shown(path)
+        for ticket_id in closed_tickets_called_open(
+            memory_description_text(path), statuses
+        ):
+            report.add(f"{name}: description calls #{ticket_id} open, it is closed")
+        for line in index_text.splitlines():
+            if f"]({path.name})" not in line:
+                continue
+            for ticket_id in closed_tickets_called_open(line, statuses):
+                report.add(
+                    f"{name}: MEMORY.md line calls #{ticket_id} open, it is closed"
+                )
+        boxes = CHECKBOX.findall(read_text(path))
+        ref_statuses = statuses_by_ref.get(path, [])
+        all_ticked = boxes and all(box in "xX" for box in boxes)
+        all_closed = ref_statuses and all(s in CLOSED_STATUSES for s in ref_statuses)
+        if all_ticked and all_closed:
+            report.add(
+                f"{name}: all {len(boxes)} checkboxes ticked and every ticket"
+                " that refs it is closed"
+            )
+
+
+# "decision 0044", "decisions 0050, 0053", "decision `setup/decisions/0045-...`"
+DECISION_CITATION = re.compile(r"\bdecisions?\b[^.;\n]{0,40}")
+FOUR_DIGITS = re.compile(r"\b\d{4}\b")
+
+
+def accepted_decisions(context):
+    """Number -> date of every decision file with `status: accepted`."""
+    accepted = {}
+    for path in sorted((context.vault / DECISIONS_FOLDER).glob("*.md")):
+        match = DECISION_NUMBER.match(path.name)
+        fields = frontmatter(path)
+        if not match or str(fields.get("status", "")) != "accepted":
+            continue
+        try:
+            accepted[match.group(1)] = datetime.date.fromisoformat(
+                str(fields.get("date", ""))[:10]
+            )
+        except ValueError:
+            continue  # no date: nothing to compare the change log with
+    return accepted
+
+
+def dated_changelog_entries(context):
+    """(date, title, files, full text) of every change log entry; the date
+    is the log file's name (one file per day, setup_docs.md)."""
+    entries = []
+    folder = context.vault / CHANGELOG_FOLDER
+    for log in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        try:
+            day = datetime.date.fromisoformat(log.stem)
+        except ValueError:
+            continue
+        for block in read_text(log).split("\n" + ENTRY_HEADING)[1:]:
+            lines = block.splitlines()
+            title = lines[0].strip() if lines else ""  # a log ending in "## "
+            files = set()
+            for line in lines:
+                if line.startswith("**Files:**"):
+                    files = set(BACKTICK_PATTERN.findall(line))
+            entries.append((day, title, files, block))
+    return entries
+
+
+@check("decision_drift", "Files changed after a decision they cite, without it", REPORT)
+def check_decision_drift(context, report):
+    """An accepted decision cited by a setup file ("decision NNNN") that a
+    later change log entry changed without naming the decision: the change
+    may have drifted from it (ticket 152, Q7)."""
+    accepted = accepted_decisions(context)
+    citing = defaultdict(set)  # decision number -> shown paths citing it
+    for path, text in steering_texts(context).items():
+        for citation in DECISION_CITATION.findall(text):
+            for number in FOUR_DIGITS.findall(citation):
+                if number in accepted:
+                    citing[number].add(context.shown(path))
+    entries = dated_changelog_entries(context)
+    for number in sorted(citing):
+        for shown in sorted(citing[number]):
+            for day, title, files, text in entries:
+                if day <= accepted[number] or shown not in files:
+                    continue
+                if re.search(rf"\b{number}\b", text):
+                    continue
+                report.add(
+                    f"decision {number} <-> {shown}: changed {day}"
+                    f' ("{title}") without naming it'
+                )
+
+
+EMPHASIS_WORDS = re.compile(r"\b(?:IMPORTANT|CRITICAL|MUST|NEVER)\b")
+CODE_SPAN = re.compile(r"`[^`\n]*`")
+EMPHASIS_KINDS = {
+    KIND_CLAUDE_MD,
+    KIND_GLOBAL_RULE,
+    KIND_VAULT_RULE,
+    KIND_SKILL,
+    KIND_PERSONAL_SKILL,
+    KIND_AGENT,
+    KIND_KNOWLEDGE,
+}
+
+
+@check("emphasis_words", "Capitalised emphasis words in config text", REPORT)
+def check_emphasis_words(context, report):
+    """IMPORTANT, CRITICAL, MUST, NEVER in capitals outside code. Anthropic's
+    best practices: current models follow a plainly worded line, and piled-up
+    emphasis makes Claude over-apply the rule; a rule that needs it belongs
+    in a hook (.surse/web/llm-agent-config-practices-cc-best-practices.txt,
+    "What you can stop doing"; ticket 152, Q10)."""
+    for path, _, kind in collect_config_files(context):
+        if kind not in EMPHASIS_KINDS or path.suffix != ".md":
+            continue
+        lines_by_word = defaultdict(list)
+        for number, line in unfenced_lines(path):
+            for word in EMPHASIS_WORDS.findall(CODE_SPAN.sub("", line)):
+                lines_by_word[word].append(str(number))
+        for word, numbers in lines_by_word.items():
+            report.add(f'{context.shown(path)}: "{word}" on line {", ".join(numbers)}')
 
 
 # ---- Audit plan: the scope of a config audit, its parts, the coverage record ----

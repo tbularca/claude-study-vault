@@ -31,7 +31,7 @@ Examples: `Y1H1_calculus/materiale_md/cap3_serii_numere_reale.md`, `Y1H1_algebra
 - Math in LaTeX; the source line lists `Note de baza:` (the `matematica_baza/` notes used).
 - Inside a section: explaining paragraphs, then the short math form (numbered method steps, a compact table of cases), then worked examples.
 - Math summary sections, in every transcription (not in `_rezolvat` files), as the **last two sections, after `## Pentru examen`**:
-  - `## Tehnici (rezumat)`: a table with three columns. *Daca vezi* = the shape you recognize in an exercise, *Faci* = the step to apply, *Unde* = the section that explains it, as plain `§N` (the headings carry a PDF page link, so they are not linked). Row from `matematica_baza/modul.md`: `$\lvert E \rvert < r$` | `$-r < E < r$ (un interval)` | `§4`.
+  - `## Tehnici (rezumat)`: a table with three columns. *Daca vezi* = the shape an exercise shows, *Faci* = the step to apply, *Unde* = the section that explains it, as plain `§N` (the headings carry a PDF page link, so they are not linked). Row from `matematica_baza/modul.md`: `$\lvert E \rvert < r$` | `$-r < E < r$ (un interval)` | `§4`.
   - `## Greseli frecvente`: a short list of the usual mistakes on this chapter, each followed by the correct version and a small counterexample (`modul.md`: "$|-x| = x$: corect este $|-x| = |x|$. Pentru $x = -3$, ...").
 - Check file `.verificare/<course>/<note>.py` for every calculation.
 - Subject map: a new chapter adds its definitions, criteria and formulas (short name, course reference or "" when it numbers nothing, page from the section heading) to `MATH_MAP` in `.figuri/gen_math_map.py`, as a new chapter entry `Cap. <N> <title>` (no lecture number, a split chapter: one entry per part, `Cap. <N> (<k>/<parts>) <title>`); then `python3 .figuri/gen_math_map.py <calculus|algebra>` and check the preview. No theorems.
@@ -63,4 +63,4 @@ Examples: `Y1H1_programming/rezolvari/examen_model_rezolvat.md`, `Y1H1_calculus/
 - One section per question or group of related questions: what it tests, the steps, the answer (Calculus, on request: `math_format.md`, Detailed explanations). Programming marks traps with a bold **Capcana:** line. Programming sections open with the statement copied word for word from the PDF, code included (as a fenced block), right under the heading as `> **Enunt (din PDF):** ...`; only the diacritics go. From lab 8 on; earlier solutions stay as they are.
 - Last section: what to know for the exam (`## Ce trebuie sa stii pentru examen` / `## Pentru examen`).
 - Every answer checked by running it (`.verificare/<course>/<note>.py`), including answers taken from the professor's key.
-- `Y1H1_english` tests: the rules in its line in `cursuri.md` (solve only when asked, score my answers against the key).
+- `Y1H1_english` tests: its line in `cursuri.md`.

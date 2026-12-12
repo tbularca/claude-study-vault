@@ -43,6 +43,8 @@ $VERIFY_PYTHON .verificare/setup_export_selftest.py | grep -v " 0 problems$"
 python3 .verificare/plugin_shared_check.py | grep -v "^0 problem(s) in "
 # The anonymity check before every push must still catch its planted leaks.
 $VERIFY_PYTHON .verificare/push_check_selftest.py | grep -v " 0 problems$"
+# The ticket queue rules (subtickets, auto-close, prune by group) must hold.
+$VERIFY_PYTHON .verificare/tickets_selftest.py | grep -v " 0 problems$"
 
 # Backups run only by hand: warn when a destination falls behind.
 echo "## 1. Backup"

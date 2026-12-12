@@ -1,4 +1,5 @@
-"""Ticket queue for Claude work in the vault, shared by every session and agent.
+"""Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every
+session and agent.
 
 The queue lives in .claude/tickets.yaml (tracked by git). This script is the
 only writer: it takes a lock, so two parallel sessions can't claim the same
@@ -9,10 +10,12 @@ Usage (run with the vault venv, it has PyYAML):
     ~/.local/share/vault-verify/bin/python .verificare/tickets.py list
     tickets.py add "Rewrite gen_net.py" --priority high --deadline 2026-11-20 \
         --ref .claude/memory/git-object-gap.md --notes "wave 3"
+    tickets.py add "Draw the figures" --parent 4   # subticket 4.1, then 4.2 ...
     tickets.py claim 4 --owner "session 2026-11-11 transcription"
     tickets.py done 4              # clears the working notes; --notes "..."
                                    # leaves a closing remark instead
-    tickets.py cancel 6            # dropped without being done (--notes too)
+    tickets.py cancel 6            # dropped without being done (--notes too);
+                                   # a parent needs --with-children
     tickets.py block 5 --reason "waiting for the owner's go"
     tickets.py reopen 5            # back to open, owner and reason cleared
     tickets.py set 5 priority low  # change one field: title, priority,
@@ -21,33 +24,43 @@ Usage (run with the vault venv, it has PyYAML):
     tickets.py prune --days 14     # delete tickets closed more than 14 days ago,
                                    # after archiving each as one line
     tickets.py show                # the welcome screen as text
-    tickets.py board               # rewrite the board and history by hand
+    tickets.py views               # rewrite the two view notes by hand
     tickets.py welcome             # JSON for the SessionStart hook
     tickets.py sync                # UserPromptSubmit hook: changes since
                                    # this session last looked, else silent
 
-add refuses a title too close to an open ticket's (--force overrides) and,
-like set, a title over 80 characters (the detail belongs in --notes).
+add refuses a title too close to an open ticket's (--force overrides; with
+--parent N the other subtickets of N are not compared) and, like set, a
+title over 80 characters (the detail belongs in --notes).
 done, cancel and block refuse a ticket that is already closed (reopen first).
 A claim older than 2 days is marked stale in list and show.
 
 list and show colour the output (faint red/yellow/green = high/medium/low)
 only in a real terminal; --color forces it, NO_COLOR turns it off.
 
-Ticket fields: id, title, priority (high|medium|low), status
+Subtickets (decisions 0051, 0052; specs/ticket-subtickets-spec.md): a
+ticket split into parts gets them with add --parent N, numbered N.1, N.2 ...
+(never reused, one level only); every command takes N.k. They start with
+the parent's priority and deadline, and a claimed parent hands its claim to
+its first subticket. While a parent has open subtickets it cannot be
+claimed, blocked or closed by hand, and cancel needs --with-children. When
+the last one closes and at least one was done, the parent closes as done
+by itself; when all were cancelled it stays open. Reopening a subticket
+reopens a closed parent; prune removes a group only with its parent.
+The welcome hook shows a parent alone with its "k/n done", one slot of the
+top 10; show, list and the views put its subtickets under it, indented.
+
+Ticket fields: id (an integer, or the string "N.k" for a subticket), title,
+priority (high|medium|low), status
 (open|claimed|blocked|done|cancelled), deadline, owner, claimed (the date of
 the claim), blocked_reason, ref (a file with the details, usually a memory),
 notes, added, closed.
 
-Every command that changes the queue also rewrites three read-only views in
-setup/tickets/. ticket-queue.md is a board for the Obsidian Kanban plugin with the
-open work in one lane per priority: short cards (title, deadline, claim or
-block line, ref) that link to the ticket in ticket-details.md, a note with
-every open ticket in full. Priority tags use the terminal's colours, a
-blocked ticket carries a purple #ticket/blocked tag, and deadlines turn red
-when overdue and amber within 3 days. ticket-history.md holds the done and
-cancelled tickets. Tickets are changed only here; the obsidian-setup-tweaks
-plugin locks the board and opens it from the ribbon.
+Every command that changes the queue also rewrites two read-only notes in
+setup/tickets/: ticket-details.md holds every open ticket in full, and
+ticket-history.md holds the done and cancelled tickets. Tickets are followed
+in chat (show, and the welcome and sync hooks) and changed only here; the
+Obsidian Kanban board was removed on 2026-12-11 (ticket #151).
 
 prune keeps the queue small: the YAML and the history hold only open tickets
 and those closed in the last PRUNE_DAYS days. Before deleting a ticket it
@@ -56,7 +69,7 @@ appends one line to setup/tickets/archive/YYYY-MM.md (the month it closed):
 `grep -rh "Ticket N " setup/tickets/archive/`, never by reading the archive
 or git history whole.
 
-Reads and writes: .claude/tickets.yaml; the three views in setup/tickets/
+Reads and writes: .claude/tickets.yaml; the two views in setup/tickets/
 and the monthly archive in setup/tickets/archive/ (tracked in git, the owner,
 2026-11-27); git-ignored: lock file
 .claude/tickets.lock, per-session snapshots .claude/tickets.seen.json.
@@ -70,6 +83,7 @@ import difflib
 import fcntl
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -88,7 +102,10 @@ CLOSED_STATUSES = ("done", "cancelled")  # hidden from show/list, pruned later
 PRIORITY_STYLE = {"high": "2;31", "medium": "2;33", "low": "2;32"}
 DIM = "2"
 BOLD = "1"
-DETAIL_INDENT = 12  # under the title: "#" + 3-wide id + space + 6-wide priority + space
+# Columns of a ticket line: "#" and a 3-digit id, then the priority word.
+ID_WIDTH = 4
+PRIORITY_WIDTH = 6
+SUBTICKET_INDENT = "  "  # a subticket line, under its parent
 
 # A new title this similar to an open ticket's is refused as a duplicate
 # (difflib ratio, 0-1; 0.8 catches rewordings, not merely related topics).
@@ -112,6 +129,12 @@ SEEN_MAX_DAYS = 7
 # hook's systemMessage (the owner checked, 2026-11-12); set to False for plain text.
 HOOK_COLOR = True
 EDITABLE_FIELDS = ["title", "priority", "deadline", "ref", "notes"]
+DEFAULT_PRIORITY = "medium"  # for a ticket; a subticket takes its parent's
+
+# "123.4": subticket 4 of ticket 123 (decision 0051).
+SUBTICKET_ID = re.compile(r"^(\d+)\.(\d+)$")
+# The closing note of a parent closed by its last subticket (decision 0052).
+AUTO_CLOSE_NOTE = "all subtickets closed"
 
 # Field order in the YAML file, so hand-reading stays predictable.
 FIELD_ORDER = [
@@ -131,21 +154,6 @@ FIELD_ORDER = [
 
 WELCOME_TOP = 10  # tickets shown after the overdue ones
 
-# The Kanban board: a view only, rewritten after every
-# change. The obsidian-setup-tweaks plugin locks this path and opens it from the
-# ribbon, so a rename here needs the same rename in its BOARD_PATH.
-BOARD_FILE = VAULT / "setup" / "tickets" / "ticket-queue.md"
-# One lane per priority, open work only, with short cards: the notes stay
-# out and a link leads to the ticket in DETAILS_FILE. Claimed and blocked
-# tickets sit in their priority's lane with a line saying so; closed tickets
-# go to HISTORY_FILE. (An earlier board by status was dropped, 2026-11-27.)
-BOARD_LANES = [
-    (
-        priority.capitalize(),
-        lambda t, p=priority: t["priority"] == p and not is_closed(t),
-    )
-    for priority in PRIORITIES
-]
 DETAILS_FILE = VAULT / "setup" / "tickets" / "ticket-details.md"
 HISTORY_FILE = VAULT / "setup" / "tickets" / "ticket-history.md"
 HISTORY_SECTIONS = [("Done", "done"), ("Cancelled", "cancelled")]
@@ -153,74 +161,8 @@ PRUNE_DAYS = 14  # prune's default; the history note names it
 # One file per month of closing date, one line per pruned ticket: small enough
 # that a grep for "Ticket N " finds an old ticket without reading git history.
 ARCHIVE_DIR = VAULT / "setup" / "tickets" / "archive"
-BOARD_TAG_PREFIX = (
-    "ticket/"  # a nested tag, so #ticket/high stays apart from other tags
-)
-BOARD_INDENT = "    "  # a card's further lines; the plugin accepts spaces or a tab
-
-# The terminal's faint red/yellow/green (PRIORITY_STYLE) as Kanban tag colours:
-# a translucent background reads on both the light and the dark theme.
-BOARD_PRIORITY_COLORS = {
-    "high": ("#d04545", "rgba(208, 69, 69, 0.15)"),
-    "medium": ("#b8860b", "rgba(184, 134, 11, 0.15)"),
-    "low": ("#3c9a4a", "rgba(60, 154, 74, 0.15)"),
-}
-# A blocked ticket also carries this tag: it sits among
-# open work in its priority's lane, so the state needs its own mark. Purple
-# stays apart from the three priority colours.
-BLOCKED_TAG = f"#{BOARD_TAG_PREFIX}blocked"
-BLOCKED_COLOR = ("#8e5cc4", "rgba(142, 92, 196, 0.15)")
-DUE_SOON_DAYS = 3  # a deadline this close turns amber on the board
-# px; only while the plugin's lock is off; with it on, the lanes share the window
-BOARD_LANE_WIDTH = 600
-
-# Board settings, keys as the plugin's main.js reads them. The show-* keys
-# hide the menus that would edit the board.
-BOARD_SETTINGS = {
-    "kanban-plugin": "board",
-    "show-checkboxes": False,
-    "show-add-list": False,
-    "show-archive-all": False,
-    "show-board-settings": False,
-    "show-view-as-markdown": False,
-    "show-relative-date": True,
-    "move-dates": True,
-    "move-tags": True,
-    "date-display-format": "YYYY-MM-DD",
-    "lane-width": BOARD_LANE_WIDTH,
-    "tag-colors": [
-        {
-            "tagKey": f"#{BOARD_TAG_PREFIX}{priority}",
-            "color": text,
-            "backgroundColor": background,
-        }
-        for priority, (text, background) in BOARD_PRIORITY_COLORS.items()
-    ]
-    + [
-        {
-            "tagKey": BLOCKED_TAG,
-            "color": BLOCKED_COLOR[0],
-            "backgroundColor": BLOCKED_COLOR[1],
-        }
-    ],
-    "date-colors": [
-        {
-            "isBefore": True,
-            "color": BOARD_PRIORITY_COLORS["high"][0],
-            "backgroundColor": BOARD_PRIORITY_COLORS["high"][1],
-        },
-        {
-            "distance": DUE_SOON_DAYS,
-            "unit": "days",
-            "direction": "after",
-            "color": BOARD_PRIORITY_COLORS["medium"][0],
-            "backgroundColor": BOARD_PRIORITY_COLORS["medium"][1],
-        },
-    ],
-}
-
 FILE_HEADER = """\
-# Ticket queue for Claude work (Claude jobs only, not the owner's homework).
+# Ticket queue of Claude's own tasks; never faculty work (vault CLAUDE.md, Ticket queue).
 # Written by .verificare/tickets.py; run it rather than editing by hand
 # while sessions are open. Fields and commands: the script's docstring.
 """
@@ -254,6 +196,7 @@ def validate_ticket(ticket):
         raise QueueError(f"{where}: priority must be one of {PRIORITIES}")
     if ticket["status"] not in STATUSES:
         raise QueueError(f"{where}: status must be one of {STATUSES}")
+    ticket["id"] = parse_id(ticket["id"])
     for field in ("deadline", "claimed", "added", "closed"):
         ticket[field] = parse_date(ticket.get(field), f"{where} {field}")
 
@@ -301,6 +244,7 @@ def load_queue():
     data.setdefault("tickets", [])
     for ticket in data["tickets"]:
         validate_ticket(ticket)
+    validate_links(data)
     return data
 
 
@@ -340,7 +284,7 @@ class LockedQueue:
         try:
             if exc_type is None:
                 save_queue(self.data)
-                write_board_safely(self.data)
+                write_views_safely(self.data)
         finally:
             fcntl.flock(self.lock_handle, fcntl.LOCK_UN)
             self.lock_handle.close()
@@ -354,10 +298,109 @@ def find_ticket(data, ticket_id):
     raise QueueError(f"no ticket with id {ticket_id}")
 
 
+# ---- Subtickets -----------------------------------------------------------
+#
+# A subticket's only id is "N.k": parent N, index k (decision 0051,
+# specs/ticket-subtickets-spec.md). Top-level ids stay integers; "N.k" is a
+# string, since YAML would read an unquoted 150.1 as a float (150.10 would
+# become 150.1). One level only: a subticket is never a parent.
+
+
+def parse_id(value):
+    """A ticket id from the command line or the YAML: 37 or '123.4'.
+    Returns an int for a ticket, a normalised 'N.k' string for a subticket."""
+    if isinstance(value, bool) or isinstance(value, float):
+        raise QueueError(f"id {value!r} must be an integer or a quoted 'N.k'")
+    if isinstance(value, int):
+        return value
+    text = str(value).strip().lstrip("#")
+    if text.isdigit():
+        return int(text)
+    match = SUBTICKET_ID.match(text)
+    if not match:
+        raise QueueError(f"'{value}' is not a ticket id (37, or 123.4 for a subticket)")
+    return f"{int(match[1])}.{int(match[2])}"
+
+
+def cli_id(text):
+    """parse_id for argparse, which reports only its own error types."""
+    try:
+        return parse_id(text)
+    except QueueError as error:
+        raise argparse.ArgumentTypeError(str(error))
+
+
+def id_parts(ticket_id):
+    """(parent number, index) for sorting: 123 -> (123, 0), '123.4' -> (123, 4),
+    so subtickets sort right after their parent and in creation order."""
+    if isinstance(ticket_id, int):
+        return (ticket_id, 0)
+    number, index = ticket_id.split(".")
+    return (int(number), int(index))
+
+
+def parent_number(ticket_id):
+    """The parent's id of a subticket, None for a top-level ticket."""
+    if isinstance(ticket_id, int):
+        return None
+    return id_parts(ticket_id)[0]
+
+
+def subtickets_of(data, parent):
+    """The parent's subtickets, in index order."""
+    found = [t for t in data["tickets"] if parent_number(t["id"]) == parent["id"]]
+    return sorted(found, key=lambda t: id_parts(t["id"]))
+
+
+def open_subtickets_of(data, parent):
+    return [t for t in subtickets_of(data, parent) if not is_closed(t)]
+
+
+def id_list(tickets):
+    return ", ".join(f"#{t['id']}" for t in tickets)
+
+
+def validate_links(data):
+    """Every subticket's parent is in the queue: prune removes a group whole,
+    so a missing parent means a hand edit went wrong."""
+    top_ids = {t["id"] for t in data["tickets"] if isinstance(t["id"], int)}
+    for ticket in data["tickets"]:
+        number = parent_number(ticket["id"])
+        if number is not None and number not in top_ids:
+            raise QueueError(f"subticket {ticket['id']}: no parent ticket {number}")
+
+
+def next_subticket_id(data, parent):
+    """Indexes count from 1 and are never reused (grill Q8): one past the
+    highest index the parent has had. A subticket leaves the queue only
+    with its parent (prune), so the highest one is still there."""
+    indexes = [id_parts(t["id"])[1] for t in subtickets_of(data, parent)]
+    return f"{parent['id']}.{max(indexes, default=0) + 1}"
+
+
+def close_parent_if_finished(data, ticket):
+    """After a subticket closes: close its parent as done when none is left
+    open and at least one was done (decision 0052). When every subticket
+    was cancelled the parent stays open: whether it is done is the owner's call.
+    Returns the line to print, or None."""
+    number = parent_number(ticket["id"])
+    if number is None:
+        return None
+    parent = find_ticket(data, number)
+    if is_closed(parent) or open_subtickets_of(data, parent):
+        return None
+    if any(t["status"] == "done" for t in subtickets_of(data, parent)):
+        close_ticket(parent, "done", AUTO_CLOSE_NOTE)
+        return f"Done #{number}: {AUTO_CLOSE_NOTE}"
+    return (
+        f"#{number}: every subticket was cancelled; it stays open (done or cancel it)"
+    )
+
+
 def sort_key(ticket):
     """Priority first, then the nearest deadline, then the oldest ticket."""
     deadline = ticket["deadline"] or datetime.date.max
-    return (PRIORITIES.index(ticket["priority"]), deadline, ticket["id"])
+    return (PRIORITIES.index(ticket["priority"]), deadline, id_parts(ticket["id"]))
 
 
 def is_closed(ticket):
@@ -388,22 +431,50 @@ def wants_color(args):
     return getattr(args, "color", False) or sys.stdout.isatty()
 
 
-def format_ticket(ticket, use_color=False):
-    """Two lines at most: the ticket, then its details dimmed.
+def index_subtickets(data):
+    """Parent id -> its subtickets in index order, built once per view so a
+    display never rescans the queue for every parent."""
+    index = {}
+    for ticket in data["tickets"]:
+        number = parent_number(ticket["id"])
+        if number is not None:
+            index.setdefault(number, []).append(ticket)
+    for children in index.values():
+        children.sort(key=lambda t: id_parts(t["id"]))
+    return index
+
+
+def progress(children):
+    """'k/n done' of a parent; cancelled subtickets count in neither number,
+    since they were dropped, not left undone."""
+    counted = [t for t in children if t["status"] != "cancelled"]
+    done = sum(1 for t in counted if t["status"] == "done")
+    return f"{done}/{len(counted)} done"
+
+
+def format_ticket(ticket, use_color=False, children=(), indent=""):
+    """Two lines at most: the ticket, then its details dimmed. A parent's
+    head ends with its progress, and its details count blocked subtickets.
 
     #9   high    No permission mode  (due 2026-11-20)
                  blocked: waiting for the owner | ref: .claude/memory/x.md
     """
-    head = f"#{ticket['id']:<3} {ticket['priority']:<6} {ticket['title']}"
+    id_text = f"#{ticket['id']}"
+    head = f"{indent}{id_text:<{ID_WIDTH}} {ticket['priority']:<6} {ticket['title']}"
     if ticket["deadline"]:
         late_days = (today() - ticket["deadline"]).days
         if late_days > 0 and not is_closed(ticket):
             head += f"  (due {ticket['deadline']}, {late_days} d late)"
         else:
             head += f"  (due {ticket['deadline']})"
+    if children:
+        head += f"  ({progress(children)})"
     lines = [paint(head, PRIORITY_STYLE[ticket["priority"]], use_color)]
 
     details = []
+    blocked_children = sum(1 for t in children if t["status"] == "blocked")
+    if blocked_children:
+        details.append(f"{blocked_children} blocked")
     if ticket["status"] == "claimed":
         claim = f"claimed by {ticket.get('owner') or '?'}"
         claimed_on = ticket.get("claimed")
@@ -419,8 +490,19 @@ def format_ticket(ticket, use_color=False):
     if ticket.get("ref"):
         details.append(f"ref: {ticket['ref']}")
     if details:
-        indent = " " * DETAIL_INDENT
-        lines.append(paint(indent + " | ".join(details), DIM, use_color))
+        # Under the title: the line's indent, the id column, the priority.
+        width = len(indent) + max(ID_WIDTH, len(id_text)) + 1 + PRIORITY_WIDTH + 1
+        lines.append(paint(" " * width + " | ".join(details), DIM, use_color))
+    return lines
+
+
+def group_lines(ticket, children, use_color, include_closed=False):
+    """A ticket's lines, then its subtickets a little indented under it
+    (the owner, grill round 1): the open ones, or all with include_closed."""
+    lines = format_ticket(ticket, use_color, children)
+    for child in children:
+        if include_closed or not is_closed(child):
+            lines += format_ticket(child, use_color, indent=SUBTICKET_INDENT)
     return lines
 
 
@@ -428,23 +510,23 @@ def open_tickets(data):
     return sorted((t for t in data["tickets"] if not is_closed(t)), key=sort_key)
 
 
-# ---- Kanban board ---------------------------------------------------------
+def open_top_tickets(data):
+    """Open tickets that are not subtickets: what welcome and the top 10 count."""
+    return [t for t in open_tickets(data) if parent_number(t["id"]) is None]
+
+
+# ---- Views ----------------------------------------------------------------
 #
-# setup/tickets/ticket-queue.md is a read-only view of the queue for the Obsidian
-# Kanban plugin (2.0.51). The format below was read from that plugin's
-# main.js: a frontmatter with kanban-plugin: board, one "## Lane" heading per
-# column, one "- [ ] " list item per card whose further lines are indented,
-# "@{YYYY-MM-DD}" for a date, and a JSON settings block at the end. The
-# board is never read back: tickets.yaml stays the only source.
+# Two read-only notes in setup/tickets/. They are never read back: tickets.yaml stays the only source.
 
 
-def board_escape(text):
-    """Make free text safe on a card: a '#' would become a tag, and a
-    newline would end the card."""
+def escape_text(text):
+    """Make free text safe in a note: a '#' would become a tag, and a
+    newline would break the entry."""
     return " ".join(str(text).split()).replace("#", "\\#")
 
 
-def board_ref(ref):
+def ref_link(ref):
     """A ref as a link Obsidian can open. Obsidian does not index dot
     folders (.claude/, .verificare/), so those stay as plain code."""
     if ref.startswith("."):
@@ -453,78 +535,25 @@ def board_ref(ref):
     return f"[[{target}]]"
 
 
-def details_link(ticket):
-    """A link to the ticket's heading in the details note."""
-    return f"[[{DETAILS_FILE.stem}#{entry_heading(ticket)}|full ticket]]"
-
-
-def board_card(ticket):
-    """One card: the title line, one line per detail, a link to the full
-    ticket in the details note, and the tags on a line of their own. The
-    plugin cuts a tag out of the text to show it in the card footer; on the
-    title line, that cut also joined the next line to the title. The
-    deadline is a Kanban date, which the plugin colours live (overdue, due
-    soon)."""
-    lines = [f"- [ ] **\\#{ticket['id']}** {board_escape(ticket['title'])}"]
-
-    details = []
-    if ticket["deadline"]:
-        details.append(f"@{{{ticket['deadline']}}}")
-    if ticket["status"] == "claimed":
-        claim = f"Claimed by {board_escape(ticket.get('owner') or '?')}"
-        claimed_on = ticket.get("claimed")
-        if claimed_on:
-            claim += f" on {claimed_on}"
-            if (today() - claimed_on).days > STALE_CLAIM_DAYS:
-                claim += " (stale? reopen if that session ended)"
-        details.append(claim)
-    if ticket["status"] == "blocked":
-        reason = ticket.get("blocked_reason") or "no reason given"
-        details.append(f"Blocked: {board_escape(reason)}")
-    if ticket.get("ref"):
-        details.append(f"Ref: {board_ref(ticket['ref'])}")
-    details.append(details_link(ticket))
-    tags = f"#{BOARD_TAG_PREFIX}{ticket['priority']}"
-    if ticket["status"] == "blocked":
-        tags += " " + BLOCKED_TAG
-    details.append(tags)
-    lines += [BOARD_INDENT + detail for detail in details]
-    return lines
-
-
-def board_text(data):
-    """The whole board file as text: one lane per (title, test) pair of
-    BOARD_LANES, each in queue order."""
-    lines = ["---", "", "kanban-plugin: board", "tags:", "  - setup", "", "---", ""]
-    for lane_title, belongs in BOARD_LANES:
-        lines += [f"## {lane_title}", ""]
-        lane = sorted((t for t in data["tickets"] if belongs(t)), key=sort_key)
-        for ticket in lane:
-            lines += board_card(ticket)
-        lines.append("")
-    settings = json.dumps(BOARD_SETTINGS)
-    lines += ["", "", "%% kanban:settings", "```", settings, "```", "%%", ""]
-    return "\n".join(lines)
-
-
 def entry_heading(ticket):
     """'Ticket 37': plain words, so a link can name the heading exactly
     (a heading starting with an escaped # cannot be linked)."""
     return f"Ticket {ticket['id']}"
 
 
-def ticket_entry(ticket, heading="###"):
+def ticket_entry(ticket, heading="###", children=()):
     """One ticket in a note: a heading, the title, its facts as short lines
-    (a single newline is a line break in Obsidian), the notes as a paragraph."""
+    (a single newline is a line break in Obsidian), the notes as a paragraph.
+    A parent's facts end with its progress."""
     if is_closed(ticket):
         state = f"{ticket['status'].capitalize()} {ticket.get('closed')}"
     elif ticket["status"] == "claimed":
-        state = f"Claimed by {board_escape(ticket.get('owner') or '?')}"
+        state = f"Claimed by {escape_text(ticket.get('owner') or '?')}"
         if ticket.get("claimed"):
             state += f" on {ticket['claimed']}"
     elif ticket["status"] == "blocked":
         reason = ticket.get("blocked_reason") or "no reason given"
-        state = f"Blocked: {board_escape(reason)}"
+        state = f"Blocked: {escape_text(reason)}"
     else:
         state = "Open"
     facts = [state, f"priority {ticket['priority']}"]
@@ -532,14 +561,16 @@ def ticket_entry(ticket, heading="###"):
         facts.append(f"added {ticket['added']}")
     if ticket["deadline"]:
         facts.append(f"due {ticket['deadline']}")
+    if children:
+        facts.append(f"subtickets {progress(children)}")
 
     lines = [f"{heading} {entry_heading(ticket)}", ""]
-    lines.append(f"**{board_escape(ticket['title'])}**")
+    lines.append(f"**{escape_text(ticket['title'])}**")
     lines.append(", ".join(facts) + ".")
     if ticket.get("ref"):
-        lines.append(f"Ref: {board_ref(ticket['ref'])}")
+        lines.append(f"Ref: {ref_link(ticket['ref'])}")
     if ticket.get("notes"):
-        lines += ["", board_escape(ticket["notes"])]
+        lines += ["", escape_text(ticket["notes"])]
     lines.append("")
     return lines
 
@@ -548,14 +579,20 @@ def details_text(data):
     """The details note: every open ticket in full, in queue order."""
     lines = ["---", "tags:", "  - setup", "---", "", "# Ticket details", ""]
     lines.append(
-        "Every open ticket in full, in queue order: the cards of "
-        f"[[{BOARD_FILE.stem}|the board]] link here. A read-only "
+        "Every open ticket in full, in queue order. A read-only "
         "view: `.verificare/tickets.py` rewrites it after every change."
     )
     lines.append("")
-    for ticket in open_tickets(data):
-        lines += ticket_entry(ticket, heading="##")
-    if not open_tickets(data):
+    children_by_parent = index_subtickets(data)
+    tops = open_top_tickets(data)
+    for ticket in tops:
+        children = children_by_parent.get(ticket["id"], [])
+        lines += ticket_entry(ticket, heading="##", children=children)
+        # Its open subtickets one level down (grill Q16).
+        for child in children:
+            if not is_closed(child):
+                lines += ticket_entry(child, heading="###")
+    if not tops:
         lines += ["No open tickets.", ""]
     return "\n".join(lines)
 
@@ -567,20 +604,32 @@ def history_text(data):
         "Closed tickets, newest first. A read-only view: `.verificare/tickets.py` "
         f"rewrites it after every change, and `prune` moves tickets closed more "
         f"than {PRUNE_DAYS} days ago to one line each in `setup/tickets/archive/`. "
-        "Open work is on [[ticket-queue|the board]]."
+        f"Open work is in [[{DETAILS_FILE.stem}|the ticket details]]."
     )
     lines.append("")
+    children_by_parent = index_subtickets(data)
+    closed_ids = {t["id"] for t in data["tickets"] if is_closed(t)}
+
+    def nested(ticket):
+        """A subticket shown under its closed parent, not on its own."""
+        return parent_number(ticket["id"]) in closed_ids
+
     for section_title, status in HISTORY_SECTIONS:
-        closed = [t for t in data["tickets"] if t["status"] == status]
+        closed = [t for t in data["tickets"] if t["status"] == status and not nested(t)]
         closed.sort(
-            key=lambda t: (t.get("closed") or datetime.date.min, t["id"]),
+            key=lambda t: (t.get("closed") or datetime.date.min, id_parts(t["id"])),
             reverse=True,
         )
         lines += [f"## {section_title}", ""]
         if not closed:
             lines += ["None.", ""]
         for ticket in closed:
-            lines += ticket_entry(ticket)
+            children = children_by_parent.get(ticket["id"], [])
+            lines += ticket_entry(ticket, children=children)
+            # A closed parent keeps its subtickets one level down (grill Q16),
+            # whatever their own outcome.
+            for child in children:
+                lines += ticket_entry(child, heading="####")
     return "\n".join(lines)
 
 
@@ -595,20 +644,19 @@ def write_atomically(path, text):
     os.replace(tmp_path, path)
 
 
-def write_board(data):
-    """Write every view of the queue: the board and the two notes."""
-    write_atomically(BOARD_FILE, board_text(data))
+def write_views(data):
+    """Write both views of the queue: the details note and the history note."""
     write_atomically(DETAILS_FILE, details_text(data))
     write_atomically(HISTORY_FILE, history_text(data))
 
 
-def write_board_safely(data):
+def write_views_safely(data):
     """The views are only views: failing to write them must never fail the
     ticket change that triggered it, so the error is reported and dropped."""
     try:
-        write_board(data)
+        write_views(data)
     except OSError as error:
-        print(f"tickets: board not written: {error}", file=sys.stderr)
+        print(f"tickets: views not written: {error}", file=sys.stderr)
 
 
 # ---- commands -------------------------------------------------------------
@@ -617,12 +665,21 @@ def write_board_safely(data):
 def cmd_list(args):
     use_color = wants_color(args)
     data = load_queue()
-    shown = data["tickets"] if args.all else open_tickets(data)
+    children_by_parent = index_subtickets(data)
     if args.all:
-        shown = sorted(shown, key=sort_key)
-    for ticket in shown:
-        print("\n".join(format_ticket(ticket, use_color)))
-    print(f"Total: {len(shown)} ticket(s)")
+        tops = [t for t in data["tickets"] if parent_number(t["id"]) is None]
+        tops.sort(key=sort_key)
+    else:
+        tops = open_top_tickets(data)
+    total = 0
+    for ticket in tops:
+        children = children_by_parent.get(ticket["id"], [])
+        shown_children = (
+            children if args.all else [c for c in children if not is_closed(c)]
+        )
+        total += 1 + len(shown_children)
+        print("\n".join(group_lines(ticket, children, use_color, args.all)))
+    print(f"Total: {total} ticket(s)")
 
 
 def normalize_title(title):
@@ -631,12 +688,17 @@ def normalize_title(title):
     return " ".join(words)
 
 
-def find_duplicate(data, title):
-    """The open ticket whose title is closest to this one, if close enough."""
+def find_duplicate(data, title, parent=None):
+    """The open ticket whose title is closest to this one, if close enough.
+    For a new subticket of parent, its siblings are skipped: parts of one
+    split have alike titles by design ("batch A", "batch B"; grill memory
+    config-reviewer-checks-grill.md, Q13). The parent itself still counts."""
     wanted = normalize_title(title)
     best, best_ratio = None, 0.0
     for ticket in data["tickets"]:
         if is_closed(ticket):
+            continue
+        if parent is not None and parent_number(ticket["id"]) == parent["id"]:
             continue
         ratio = difflib.SequenceMatcher(
             None, wanted, normalize_title(ticket["title"])
@@ -646,34 +708,87 @@ def find_duplicate(data, title):
     return best if best_ratio >= DUPLICATE_RATIO else None
 
 
+def find_parent_for_add(data, parent_id):
+    """The ticket a new subticket goes under: a top-level ticket (one level
+    only, grill Q2) that is still open."""
+    if parent_number(parent_id) is not None:
+        raise QueueError(
+            f"#{parent_id} is a subticket; a subticket cannot have its own"
+        )
+    parent = find_ticket(data, parent_id)
+    require_not_closed(parent, "add a subticket to")
+    return parent
+
+
+def move_claim(parent, ticket):
+    """A claimed ticket being split hands its claim to the new subticket and
+    becomes an open container (grill Q10): one owner per piece of work."""
+    ticket["status"] = "claimed"
+    ticket["owner"] = parent.get("owner")
+    ticket["claimed"] = parent.get("claimed")
+    parent["status"] = "open"
+    parent["owner"] = None
+    parent["claimed"] = None
+
+
 def cmd_add(args):
     check_title(args.title)
+    deadline = parse_date(args.deadline, "--deadline")
     with LockedQueue() as data:
-        duplicate = None if args.force else find_duplicate(data, args.title)
+        parent = None
+        if args.parent is not None:
+            parent = find_parent_for_add(data, args.parent)
+        duplicate = None if args.force else find_duplicate(data, args.title, parent)
         if duplicate:
             raise QueueError(
                 f"looks like #{duplicate['id']} '{duplicate['title']}'; "
                 "update that ticket (set ... notes) or use --force"
             )
+        if parent:
+            # Priority and deadline come from the parent unless given (grill Q9).
+            ticket_id = next_subticket_id(data, parent)
+            priority = args.priority or parent["priority"]
+            deadline = deadline or parent["deadline"]
+        else:
+            ticket_id = data["next_id"]
+            priority = args.priority or DEFAULT_PRIORITY
+            data["next_id"] += 1
         ticket = {
-            "id": data["next_id"],
+            "id": ticket_id,
             "title": args.title,
-            "priority": args.priority,
+            "priority": priority,
             "status": "open",
-            "deadline": parse_date(args.deadline, "--deadline"),
+            "deadline": deadline,
             "ref": args.ref,
             "notes": args.notes,
             "added": today(),
         }
         validate_ticket(ticket)
+        claim_moved = parent is not None and parent["status"] == "claimed"
+        if claim_moved:
+            move_claim(parent, ticket)
         data["tickets"].append(ticket)
-        data["next_id"] += 1
-    print(f"Added #{ticket['id']}")
+    message = f"Added #{ticket['id']}"
+    if claim_moved:
+        message += f", claimed by {ticket['owner']} (claim moved from #{parent['id']})"
+    print(message)
+
+
+def refuse_if_container(data, ticket, action):
+    """A ticket with open subtickets does no work of its own (grill Q3):
+    it is not claimed, blocked or closed by hand while they are open."""
+    still_open = open_subtickets_of(data, ticket)
+    if still_open:
+        raise QueueError(
+            f"#{ticket['id']} has open subtickets ({id_list(still_open)}); "
+            f"{action} those instead"
+        )
 
 
 def cmd_claim(args):
     with LockedQueue() as data:
         ticket = find_ticket(data, args.id)
+        refuse_if_container(data, ticket, "claim")
         if ticket["status"] != "open":
             # Refuse instead of stealing: another session may be on it.
             raise QueueError(
@@ -701,20 +816,43 @@ def close_ticket(ticket, status, closing_notes):
 
 def cmd_done(args):
     with LockedQueue() as data:
-        close_ticket(find_ticket(data, args.id), "done", args.notes)
+        ticket = find_ticket(data, args.id)
+        # A parent is closed by its last subticket (decision 0052).
+        refuse_if_container(data, ticket, "close")
+        close_ticket(ticket, "done", args.notes)
+        parent_line = close_parent_if_finished(data, ticket)
     print(f"Done #{args.id}")
+    if parent_line:
+        print(parent_line)
 
 
 def cmd_cancel(args):
-    """Dropped without being done; kept until prune, so the history is honest."""
+    """Dropped without being done; kept until prune, so the history is honest.
+    A parent with open subtickets is cancelled only with --with-children,
+    which cancels them too (grill Q5): a silent cascade could drop work."""
     with LockedQueue() as data:
-        close_ticket(find_ticket(data, args.id), "cancelled", args.notes)
-    print(f"Cancelled #{args.id}")
+        ticket = find_ticket(data, args.id)
+        still_open = open_subtickets_of(data, ticket)
+        if still_open and not args.with_children:
+            raise QueueError(
+                f"#{args.id} has open subtickets ({id_list(still_open)}); "
+                "cancel them too with --with-children, or close them first"
+            )
+        for child in still_open:
+            close_ticket(child, "cancelled", args.notes)
+        close_ticket(ticket, "cancelled", args.notes)
+        parent_line = close_parent_if_finished(data, ticket)
+    print(
+        f"Cancelled #{args.id}" + (f" and {id_list(still_open)}" if still_open else "")
+    )
+    if parent_line:
+        print(parent_line)
 
 
 def cmd_block(args):
     with LockedQueue() as data:
         ticket = find_ticket(data, args.id)
+        refuse_if_container(data, ticket, "block")
         require_not_closed(ticket, "block")
         ticket["status"] = "blocked"
         # Its own field: the notes describe the job and must survive a block.
@@ -722,15 +860,31 @@ def cmd_block(args):
     print(f"Blocked #{args.id}")
 
 
+def reopen_ticket(ticket):
+    ticket["status"] = "open"
+    ticket["owner"] = None
+    ticket["claimed"] = None
+    ticket["blocked_reason"] = None
+    ticket["closed"] = None
+
+
 def cmd_reopen(args):
+    """An open subticket under a closed parent would be pruned with it, so
+    reopening a subticket reopens a closed parent too."""
     with LockedQueue() as data:
         ticket = find_ticket(data, args.id)
-        ticket["status"] = "open"
-        ticket["owner"] = None
-        ticket["claimed"] = None
-        ticket["blocked_reason"] = None
-        ticket["closed"] = None
-    print(f"Reopened #{args.id}")
+        reopen_ticket(ticket)
+        number = parent_number(ticket["id"])
+        parent = find_ticket(data, number) if number is not None else None
+        parent_reopened = parent is not None and is_closed(parent)
+        if parent_reopened:
+            reopen_ticket(parent)
+            if parent.get("notes") == AUTO_CLOSE_NOTE:
+                parent["notes"] = None  # no longer true
+    print(
+        f"Reopened #{args.id}"
+        + (f" and its parent #{number}" if parent_reopened else "")
+    )
 
 
 def cmd_set(args):
@@ -749,14 +903,14 @@ def cmd_set(args):
 def archive_line(ticket):
     """The archive's line for a closed ticket. "Ticket N", not "#N": the
     vault treats a "#" stuck to text as an Obsidian tag."""
-    return f"- Ticket {ticket['id']} · {ticket['status']} {ticket['closed']} · {board_escape(ticket['title'])}"
+    return f"- Ticket {ticket['id']} · {ticket['status']} {ticket['closed']} · {escape_text(ticket['title'])}"
 
 
 def archive_tickets(tickets):
     """Append each ticket's line to the archive file of the month it closed,
     creating the file with its frontmatter and title when it is new."""
     by_month = {}
-    for ticket in sorted(tickets, key=lambda t: (t["closed"], t["id"])):
+    for ticket in sorted(tickets, key=lambda t: (t["closed"], id_parts(t["id"]))):
         by_month.setdefault(ticket["closed"].strftime("%Y-%m"), []).append(ticket)
     for month, month_tickets in by_month.items():
         path = ARCHIVE_DIR / f"{month}.md"
@@ -780,46 +934,104 @@ def cmd_prune(args):
         def is_old(ticket):
             return is_closed(ticket) and ticket["closed"] and ticket["closed"] < cutoff
 
-        old = [t for t in data["tickets"] if is_old(t)]
+        # A group leaves whole, decided by its parent (grill Q17): a subticket
+        # never outlives its parent, and an open one keeps the group.
+        parents_with_open = {
+            parent_number(t["id"]) for t in data["tickets"] if not is_closed(t)
+        }
+        old_top = {
+            t["id"]
+            for t in data["tickets"]
+            if isinstance(t["id"], int)
+            and is_old(t)
+            and t["id"] not in parents_with_open
+        }
+        old = [
+            t
+            for t in data["tickets"]
+            if t["id"] in old_top or parent_number(t["id"]) in old_top
+        ]
+        old_ids = {t["id"] for t in old}
         # Archive first: if writing the archive fails, the queue keeps the tickets.
         archive_tickets(old)
-        data["tickets"] = [t for t in data["tickets"] if not is_old(t)]
+        data["tickets"] = [t for t in data["tickets"] if t["id"] not in old_ids]
     print(f"Pruned {len(old)} ticket(s), archived in {ARCHIVE_DIR.relative_to(VAULT)}/")
 
 
-def section(title, tickets, use_color):
-    """A bold heading and its tickets, indented two spaces."""
-    lines = [paint(title, BOLD, use_color)]
+def section(title, tickets, render):
+    """A bold heading and its tickets, indented two spaces; render(ticket)
+    gives a ticket's lines (with or without its subtickets)."""
+    lines = [render.title(title)]
     for ticket in tickets:
-        lines += ["  " + line for line in format_ticket(ticket, use_color)]
+        lines += ["  " + line for line in render(ticket)]
     return lines
 
 
-def welcome_text(data, use_color=False):
+class GroupRender:
+    """How welcome_text draws one top-level ticket: its line with progress,
+    and its open subtickets under it when with_subtickets is set."""
+
+    def __init__(self, children_by_parent, use_color, with_subtickets):
+        self.children_by_parent = children_by_parent
+        self.use_color = use_color
+        self.with_subtickets = with_subtickets
+
+    def __call__(self, ticket):
+        children = self.children_by_parent.get(ticket["id"], [])
+        if self.with_subtickets:
+            return group_lines(ticket, children, self.use_color)
+        return format_ticket(ticket, self.use_color, children)
+
+    def title(self, text):
+        return paint(text, BOLD, self.use_color)
+
+
+def welcome_text(data, use_color=False, with_subtickets=False):
     """The session-start summary: every overdue ticket, then the top 10.
 
     The top 10 lists work a session can start now (NEXT) before the
-    tickets waiting on something (BLOCKED).
+    tickets waiting on something (BLOCKED). It counts top-level tickets: a
+    parent and its subtickets take one slot, ordered by the parent's
+    priority (grill Q6, Q13). The welcome hook shows the parents only;
+    show (the ticket-list skill) adds the subtickets under them.
     """
-    pending = open_tickets(data)
+    pending = open_top_tickets(data)
     if not pending:
         return "Ticket queue: empty."
-    overdue = [t for t in pending if is_overdue(t)]
-    rest = [t for t in pending if not is_overdue(t)]
-    actionable = [t for t in rest if t["status"] != "blocked"]
-    blocked = [t for t in rest if t["status"] == "blocked"]
+    children_by_parent = index_subtickets(data)
+
+    def open_children(ticket):
+        children = children_by_parent.get(ticket["id"], [])
+        return [t for t in children if not is_closed(t)]
+
+    def group_overdue(ticket):
+        """A late subticket makes its group late: welcome hides it otherwise."""
+        return is_overdue(ticket) or any(is_overdue(t) for t in open_children(ticket))
+
+    def group_blocked(ticket):
+        """A parent waits only when all its open subtickets wait (grill Q14)."""
+        children = open_children(ticket)
+        if children:
+            return all(t["status"] == "blocked" for t in children)
+        return ticket["status"] == "blocked"
+
+    overdue = [t for t in pending if group_overdue(t)]
+    rest = [t for t in pending if not group_overdue(t)]
+    actionable = [t for t in rest if not group_blocked(t)]
+    blocked = [t for t in rest if group_blocked(t)]
     top_next = actionable[:WELCOME_TOP]
     top_blocked = blocked[: WELCOME_TOP - len(top_next)]
 
-    blocked_total = sum(1 for t in pending if t["status"] == "blocked")
+    blocked_total = sum(1 for t in pending if group_blocked(t))
     header = f"Ticket queue, {today()}: {len(pending)} open, {blocked_total} blocked"
     lines = [paint(header, BOLD, use_color)]
+    render = GroupRender(children_by_parent, use_color, with_subtickets)
     if overdue:
-        lines += section("OVERDUE", overdue, use_color)
+        lines += section("OVERDUE", overdue, render)
     if top_next:
-        lines += section("NEXT", top_next, use_color)
+        lines += section("NEXT", top_next, render)
     if top_blocked:
-        lines += section("BLOCKED", top_blocked, use_color)
+        lines += section("BLOCKED", top_blocked, render)
     hidden = len(rest) - len(top_next) - len(top_blocked)
     if hidden > 0:
         lines.append(f"  + {hidden} more (tickets.py list)")
@@ -827,20 +1039,20 @@ def welcome_text(data, use_color=False):
 
 
 def cmd_show(args):
-    """The welcome screen as text, for the ticket-list skill and the terminal."""
-    print(welcome_text(load_queue(), wants_color(args)))
+    """The welcome screen with the subtickets, for the ticket-list skill and
+    the terminal."""
+    print(welcome_text(load_queue(), wants_color(args), with_subtickets=True))
 
 
-def cmd_board(args):
-    """Rewrite the board on request, e.g. after a view was deleted or damaged.
-    Every other write already rewrites it; this needs no lock, since it
+def cmd_views(args):
+    """Rewrite the views on request, e.g. after one was deleted or damaged.
+    Every other write already rewrites them; this needs no lock, since it
     only reads the queue."""
-    write_board(load_queue())
+    write_views(load_queue())
     print(
         "Written: "
         + ", ".join(
-            str(path.relative_to(VAULT))
-            for path in (BOARD_FILE, DETAILS_FILE, HISTORY_FILE)
+            str(path.relative_to(VAULT)) for path in (DETAILS_FILE, HISTORY_FILE)
         )
     )
 
@@ -924,7 +1136,9 @@ def describe_changes(old, new):
     that made the change, which only needs to recognise the ticket.
     """
     changes = []
-    for tid in sorted(set(old) | set(new), key=int):
+    # Snapshot keys are the ids as text; a parent is a key some "N.k" names.
+    parents = {tid.split(".")[0] for tid in new if "." in tid}
+    for tid in sorted(set(old) | set(new), key=lambda t: id_parts(parse_id(t))):
         before, after = old.get(tid), new.get(tid)
         if before is None:
             if after["status"] not in CLOSED_STATUSES:
@@ -936,7 +1150,11 @@ def describe_changes(old, new):
                 changes.append(f"#{tid} removed: {title}")
         else:
             title = shorten(after["title"], SYNC_TITLE_MAX)
-            if before["status"] != after["status"]:
+            auto_closed = tid in parents and after["status"] == "done"
+            if before["status"] != after["status"] and auto_closed:
+                # A parent is done only through its last subticket (0052).
+                changes.append(f"#{tid} done: {AUTO_CLOSE_NOTE}: {title}")
+            elif before["status"] != after["status"]:
                 changes.append(
                     f"#{tid} {before['status']} -> {after['status']}: {title}"
                 )
@@ -997,39 +1215,49 @@ def build_parser():
 
     p = sub.add_parser("add", help="add a ticket")
     p.add_argument("title")
-    p.add_argument("--priority", choices=PRIORITIES, default="medium")
-    p.add_argument("--deadline", help="YYYY-MM-DD")
+    p.add_argument(
+        "--priority",
+        choices=PRIORITIES,
+        help=f"default {DEFAULT_PRIORITY}; a subticket's: its parent's",
+    )
+    p.add_argument("--deadline", help="YYYY-MM-DD; a subticket's default: its parent's")
+    p.add_argument("--parent", type=cli_id, help="make it the next subticket N.k of N")
     p.add_argument("--ref", help="file with the details, e.g. a memory")
     p.add_argument("--notes")
     p.add_argument("--force", action="store_true", help="skip the duplicate check")
     p.set_defaults(func=cmd_add)
 
     p = sub.add_parser("claim", help="take an open ticket")
-    p.add_argument("id", type=int)
+    p.add_argument("id", type=cli_id, help="37, or 123.4 for a subticket")
     p.add_argument("--owner", required=True, help="who works on it")
     p.set_defaults(func=cmd_claim)
 
     p = sub.add_parser("done", help="mark finished")
-    p.add_argument("id", type=int)
+    p.add_argument("id", type=cli_id, help="37, or 123.4 for a subticket")
     p.add_argument("--notes", help="closing remark; replaces the working notes")
     p.set_defaults(func=cmd_done)
 
     p = sub.add_parser("cancel", help="drop a ticket without doing it")
-    p.add_argument("id", type=int)
+    p.add_argument("id", type=cli_id, help="37, or 123.4 for a subticket")
     p.add_argument("--notes", help="closing remark; replaces the working notes")
+    p.add_argument(
+        "--with-children",
+        action="store_true",
+        help="also cancel a parent's open subtickets",
+    )
     p.set_defaults(func=cmd_cancel)
 
     p = sub.add_parser("block", help="mark blocked, with the reason")
-    p.add_argument("id", type=int)
+    p.add_argument("id", type=cli_id, help="37, or 123.4 for a subticket")
     p.add_argument("--reason", required=True)
     p.set_defaults(func=cmd_block)
 
     p = sub.add_parser("reopen", help="back to open (stale claim, unblock)")
-    p.add_argument("id", type=int)
+    p.add_argument("id", type=cli_id, help="37, or 123.4 for a subticket")
     p.set_defaults(func=cmd_reopen)
 
     p = sub.add_parser("set", help="change one field")
-    p.add_argument("id", type=int)
+    p.add_argument("id", type=cli_id, help="37, or 123.4 for a subticket")
     p.add_argument("field", help=", ".join(EDITABLE_FIELDS))
     p.add_argument("value", help="new value, or 'none' to clear")
     p.set_defaults(func=cmd_set)
@@ -1042,8 +1270,8 @@ def build_parser():
     p.add_argument("--color", action="store_true", help="colour even when piped")
     p.set_defaults(func=cmd_show)
 
-    p = sub.add_parser("board", help="rewrite the Kanban board from the queue")
-    p.set_defaults(func=cmd_board)
+    p = sub.add_parser("views", help="rewrite the two view notes from the queue")
+    p.set_defaults(func=cmd_views)
 
     p = sub.add_parser("welcome", help="JSON for the SessionStart hook")
     p.set_defaults(func=cmd_welcome)
