@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 14
-last_edited: 2026-12-12
+revision: 15
+last_edited: 2026-12-15
 ---
 
 # How Claude works: rules and permissions
@@ -51,15 +51,17 @@ Files the owner reads are written like a good technical guide that a beginner ca
 
 In chat, the answer comes first, followed by a short explanation; "go detail" switches to a structured one. Math in chat is plain text with Unicode symbols, since the terminal shows LaTeX raw. A big task (a whole chapter set, many files) starts with a compact report of what will be done and what it costs, and waits for the owner's go; a small task just starts.
 
-Every decision Claude puts to the owner that changes files, config or code carries two labels. The **door** says how drastically the change affects the system, leaving git aside, since git can revert anything: a two-way door stays cheap to undo because nothing grows on top of it, while a one-way door is one that notes, scripts, rules or habits come to depend on, so walking it back means redoing that work. The test: if it were undone a month later, what else would have to change? The **blast radius** says what it touches: which files, folders or behaviour. The labels come from the "Merge Danger" section of Matt Pocock's `pr` skill, and they apply wherever a decision is proposed: a grilling round (the `grill` skill, [[setup-skills-and-agents]]), a question popup, a plain proposal in chat. A question of taste that changes no file skips them.
+Every decision Claude puts to the owner that changes files, config or code carries two labels. The **door** says how drastically the change affects the system, leaving git aside, since git can revert anything: a two-way door stays cheap to undo because nothing grows on top of it, while a one-way door is one that notes, scripts, rules or habits come to depend on, so walking it back means redoing that work. The test: if it were undone a month later, what else would have to change? The **blast radius** says what it touches: which files, folders or behaviour. The labels come from the "Merge Danger" section of Matt Pocock's `pr` skill, and the doors go back to Jeff Bezos's 2015 letter to Amazon shareholders ([[setup-credits]]), and they apply wherever a decision is proposed: a grilling round (the `grill` skill, [[setup-skills-and-agents]]), a question popup, a plain proposal in chat. A question of taste that changes no file skips them.
 
-Some of those decisions are kept after they are made. A decision that would surprise a reader without context and involved a real trade-off gets a short file in `setup/decisions/`, numbered in order: the choice and its reason in one to three sentences, then its door, its blast radius and the rule or change log entry that records it. The config shows only the rules as they are now; the decision files say why some of them are that way. `grill` writes one for each such point of a finished design, `rule-change` for each such rule change, and the change log entry links it. A decision that a later one replaces is never rewritten: its `status` names the new file. The first 24 were seeded on 2026-11-25 from the rules and the change log.
+Some of those decisions are kept after they are made. A decision that would surprise a reader without context and involved a real trade-off gets a short file in `setup/decisions/`, numbered in order: the choice and its reason in one to three sentences, then its door, its blast radius and the rule or change log entry that records it. The config shows only the rules as they are now; the decision files say why some of them are that way. `grill` writes one for each such point of a finished design, `rule-change` for each such rule change, and the change log entry links it. A decision that a later one replaces is never rewritten: its `status` names the new file. The practice is Michael Nygard's architecture decision record, in the format of Pocock's `ADR-FORMAT.md` ([[setup-credits]]). The first 24 were seeded on 2026-11-25 from the rules and the change log.
 
 ## Shell habits
 
 Shell commands use literal paths by default: no shell variables, no `$(...)`, no `cd dir;` prefixes. Since 2026-11-20 `blockReadsOutsideWorkingDirectories` is `false`: the read block could not resolve such commands and asked the owner for confirmation even in bypass mode, even for a path inside the vault, so reading only from the working and extra directories is a rule Claude follows. `blockWritesOutsideWorkingDirectories` is `false` too: when it was `true`, it also refused every edit to a settings file, so no settings change could be made. Lifting either block takes effect only after a restart; turning one on applies at once. New files are written with the Write tool, not heredocs, and independent read-only commands run in parallel. The tool is chosen by token cost first: a targeted `grep -n` and a line range instead of reading a whole file.
 
 ## References
+
+Files read on 2026-12-15 (credits, ticket 156.2): `setup/docs/setup-credits.md`, the saved pages `.surse/web/concept-bezos-2015-letter-pdf.txt` (one-way and two-way doors) and `.surse/web/concept-nygard-adr.txt`.
 
 Files read on 2026-12-12 (prompt-audit fixes): `~/.claude/rules/shell-and-permissions.md` (What needs my OK).
 

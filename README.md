@@ -2,7 +2,7 @@
 
 To build a setup like this one in your own vault, start with [GUIDE.md](GUIDE.md): it tells your Claude how to adapt it to you.
 
-For more: the six how-Claude-works notes, [setup-overview](vault/setup/docs/setup-overview.md), [setup-session-lifecycle](vault/setup/docs/setup-session-lifecycle.md), [setup-rules-and-permissions](vault/setup/docs/setup-rules-and-permissions.md), [setup-notes-pipeline](vault/setup/docs/setup-notes-pipeline.md), [setup-skills-and-agents](vault/setup/docs/setup-skills-and-agents.md), [setup-checks-and-gates](vault/setup/docs/setup-checks-and-gates.md).
+For more: the how-Claude-works notes, [setup-overview](vault/setup/docs/setup-overview.md), [setup-session-lifecycle](vault/setup/docs/setup-session-lifecycle.md), [setup-rules-and-permissions](vault/setup/docs/setup-rules-and-permissions.md), [setup-notes-pipeline](vault/setup/docs/setup-notes-pipeline.md), [setup-skills-and-agents](vault/setup/docs/setup-skills-and-agents.md), [setup-checks-and-gates](vault/setup/docs/setup-checks-and-gates.md), [setup-credits](vault/setup/docs/setup-credits.md).
 
 ## What this is
 
@@ -13,7 +13,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 16.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 8,027 lines of code.
+- **Scripts:** 16 (.verificare 16), 8,043 lines of code.
 - **Checks:** 38 config checks (18 of them gates).
 - **Hooks:** 3.
 
@@ -48,7 +48,7 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 
 - **Gate**: A mechanical check that needs no judgement; `config_check.py` runs the gate checks at every close, and a problem is reported to the owner and listed under Open / next, without stopping the close.
 - **Candidate**: A finding of a report-level check, which the `config-reviewer` agent confirms or dismisses.
-- **Proposal**: A fix to the setup that `retro` puts to the owner, traced to a moment of the session; nothing changes until the owner picks it.
+- **Proposal**: A fix to the setup that `aar` puts to the owner, traced to a moment of the session; nothing changes until the owner picks it.
 - **Planted defect**: A known error a self-test puts in a fake vault or config, to prove that the check meant to catch it still does.
 - **Change review**: A `config-reviewer` run on one change (the diff since a commit), reported on two separate axes: the setup standards of `setup_changes.md` and the ticket or design the change came from.
 - **Full audit**: A `config-reviewer` audit in which every setup file in its Scope is read in full, split over as many agents as the measured size needs.
@@ -83,15 +83,15 @@ A session after a handover starts with `pickup`. It ends in one of three ways: `
 
 A skill is a written procedure. Its description is listed in every session, and the whole file loads when a task calls for it. More: [setup-skills-and-agents](vault/setup/docs/setup-skills-and-agents.md).
 
+- [aar](vault/.claude/skills/aar/SKILL.md): After Action Review of a session - find where Claude struggled and propose fixes to the setup (checks, pointers, rules, tools), most severe first, each traced to a moment of the session.
 - [book-notes](vault/.claude/skills/book-notes/SKILL.md): Write or extend topic notes from a book or a long source outside the courses - cert/ (OCG), c_cpp/ (cpp_intro), psychology/, security/, misc/, health/, development/ (and networking/ when it works from a source document).
 - [config-audit](vault/.claude/skills/config-audit/SKILL.md): Audit the Claude setup of this vault with config-reviewer agents - full (every setup file) or partial (files changed since their last full read); asks the owner the agent count first.
 - [drift-report](vault/.claude/skills/drift-report/SKILL.md): Compare the docs in projects/\<name>/ with the code in <repos>/\<name> and report only where they differ - files gone or added, line counts, names a file no longer defines, described behaviour the code changed.
 - [grill](vault/.claude/skills/grill/SKILL.md): Interview the owner in numbered rounds about a plan or design until nothing is left silently assumed - each question with a recommended answer and its door and blast radius, "yes" accepts.
-- [retro](vault/.claude/skills/retro/SKILL.md): Retrospective on a session - find where Claude struggled and propose fixes to the setup (checks, pointers, rules, tools), most severe first, each traced to a moment of the session.
 - [rule-change](vault/.claude/skills/rule-change/SKILL.md): Change, reverse or remove a rule of the setup (a CLAUDE.md, rule file, skill or agent) everywhere it is restated or enforced, so no old version survives.
+- [say-again](vault/.claude/skills/say-again/SKILL.md): Re-pitch the last reply that did not land - a little context first, then the same point in simpler words, without new content.
 - [summary](vault/.claude/skills/summary/SKILL.md): Write the Romanian md transcription or the worked solution (_rezolvat) of a course file in a Y\*H\*_ course folder (lecture or lab PDF, book chapter, exercise sheet, exam model).
 - [ticket-list](vault/.claude/skills/ticket-list/SKILL.md): Show or change the ticket queue of Claude work (.claude/tickets.yaml) - prints it like the session-start welcome screen.
-- [wait-what](vault/.claude/skills/wait-what/SKILL.md): Re-pitch the last reply that did not land - a little context first, then the same point in simpler words, without new content.
 
 ## Agents
 
@@ -116,7 +116,7 @@ An agent is a separate Claude with its own instructions and tools, started for o
 - [config-reviewer](vault/.claude/agents/config-reviewer.md): Auditor of the vault's Claude setup (config, rules, skills, agents, knowledge, memory, settings, tickets). Started by the config-audit skill, one agent per part of a full or partial audit, or briefed directly to review one change (a commit) against setup_changes.md and its ticket. (read-only; knowledge: `config/writing-for-agents`)
 - [essay-reviewer](vault/.claude/agents/essay-reviewer.md): Burn-me critic for essays. Use this agent to tear apart an essay (from essay-builder or written by the owner) - weak thesis, unsupported claims, uncited ideas, padding, words above the chosen vocabulary level - with a concrete fix for each problem. (read-only; knowledge: `essay-writing`, `source-extraction`)
 - [network-reviewer](vault/.claude/agents/network-reviewer.md): Senior network engineer reviewing a design in network_designs/ - runs net_check.py, walks the design checklist item by item, and checks the generated configs against the network spec and the vault's Certification notes. Read-only. (read-only; knowledge: `network/conduct`)
-- [note-reviewer](vault/.claude/agents/note-reviewer.md): Fresh reader for a note - restates it without the source and reports where a reader with only the note gets lost (undefined terms, unexplained names, missing steps, parts that do not connect) and which sentences read unclean. Read-only. (read-only; knowledge: `note-writing`)
+- [note-reviewer](vault/.claude/agents/note-reviewer.md): Fresh reader for a note - restates it without the source and reports where a reader with only the note gets lost (undefined terms, unexplained names, missing steps, parts that do not connect) and which sentences read unclean. Read-only. (read-only; knowledge: `config/egm-license`, `note-writing`)
 - [presentation-reviewer](vault/.claude/agents/presentation-reviewer.md): Brutal critic for presentations from presentation-builder - unclear, unsupported, too long or off-audience parts, each with a concrete fix. Read-only. (read-only; knowledge: `public-speaking`, `source-extraction`)
 
 ## Rules

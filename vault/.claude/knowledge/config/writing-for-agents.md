@@ -1,6 +1,6 @@
 # Writing for agents
 
-Shared by `config-reviewer`, `rule-change` and `retro`: the first judges text that steers Claude, the second writes it, the third proposes it. Applies to every file an agent reads: CLAUDE.md, a rule, a skill, an agent definition, a knowledge file, a memory. Adapted from mattpocock/skills (MIT), `skills/productivity/writing-for-agents/SKILL.md` and `SKILL-MECHANICS.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`.
+Shared by `config-reviewer`, `rule-change` and `aar`: the first judges text that steers Claude, the second writes it, the third proposes it. Applies to every file an agent reads: CLAUDE.md, a rule, a skill, an agent definition, a knowledge file, a memory. Adapted from mattpocock/skills (MIT), `skills/productivity/writing-for-agents/SKILL.md` and `SKILL-MECHANICS.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`.
 
 Where each kind of detail lives and how much always-loaded text may exist are already settled in `~/.claude/CLAUDE.md` ("Keep the config lean") and `.claude/rules/setup_changes.md`; the style of the prose is `~/.claude/rules/writing.md`. This file adds what makes a text work the same way on every run: the agent takes the same path through it each time.
 
@@ -11,7 +11,7 @@ A **pointer** is a line in context that names material outside it and says when 
 A pointer says what the material is and lists its **branches**, the distinct cases that should send the agent to it.
 
 - Put the word that triggers it first.
-- One trigger per branch. Synonyms of one case are the same branch written twice; keep one, unless the owner really uses both words (the `wait-what` triggers in two languages are two branches).
+- One trigger per branch. Synonyms of one case are the same branch written twice; keep one, unless the owner really uses both words (the `say-again` triggers in two languages are two branches).
 - Leave out what the body already says about itself.
 
 ## Two costs

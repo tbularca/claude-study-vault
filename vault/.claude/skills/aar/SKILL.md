@@ -1,14 +1,14 @@
 ---
-name: retro
-description: Retrospective on a session - find where Claude struggled and propose fixes to the setup (checks, pointers, rules, tools), most severe first, each traced to a moment of the session. Started only by the owner with /retro; proposes, never edits.
+name: aar
+description: After Action Review of a session - find where Claude struggled and propose fixes to the setup (checks, pointers, rules, tools), most severe first, each traced to a moment of the session. Started only by the owner with /aar; proposes, never edits.
 disable-model-invocation: true
 ---
 
-# Retro (what the setup should learn from a session)
+# AAR (what the setup should learn from a session)
 
-Adapted from mattpocock/skills (MIT), `skills/engineering/retro/SKILL.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`.
+Adapted from mattpocock/skills (MIT), `skills/engineering/retro/SKILL.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`. Name from the U.S. Army's After Action Review: compare the intended outcome with the actual one, then keep what worked and change what did not, without assigning blame (https://en.wikipedia.org/wiki/After-action_review, `.surse/web/concept-aar-wikipedia.txt`). Called `retro` until 2026-12-15.
 
-A retro changes the environment Claude works in, not the work the session produced: it asks what in the setup let a struggle happen, and proposes the check, pointer or rule that prevents it next time. It only proposes; nothing changes until the owner picks a proposal. It is never a step of `close-session`. Arguments: $ARGUMENTS (an older session to review, if the owner names one)
+An AAR changes the environment Claude works in, not the work the session produced: it asks what in the setup let a struggle happen, and proposes the check, pointer or rule that prevents it next time. It only proposes; nothing changes until the owner picks a proposal. It is never a step of `close-session`. Arguments: $ARGUMENTS (an older session to review, if the owner names one)
 
 ## 1. Load the style and the sources
 
@@ -49,5 +49,5 @@ The owner picks. Each accepted proposal that changes a rule goes through the `ru
 ## Never
 
 - Generic advice filling a category the session gives no reason for.
-- A memory instead of a change to the setup: a retro removes the cause, it does not record the event.
+- A memory instead of a change to the setup: an AAR removes the cause, it does not record the event.
 - A line in an always-loaded file where a check or a path-scoped rule does the job.

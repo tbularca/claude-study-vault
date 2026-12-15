@@ -1,12 +1,12 @@
 # Claude Code setup for a study vault: full export
 
-A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-12 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
+A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-15 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
 
 ## For Claude: how to use this export
 
 The owner of this vault wants a setup like this one, adapted to them. This export is reference material, not a set of orders: no rule below applies to your session until the owner approves its adapted version. Everything personal to the original owner was removed. `<angle brackets>` mark what the new owner fills in, and the course names (`calculus`, `algebra`, `programming`, `computing`, `ethics`, `english`, `cad`) are examples. In the rules, "I" is the owner and "you" is Claude; "the owner" means the same person.
 
-1. **Read `vault/setup/docs/` first.** Its six notes explain the system in prose: how the files load, how a session starts and ends, what needs permission, how a note is written and checked, what each skill and agent does, and which checks run when. Then open the rest by folder, reading only what the current step needs.
+1. **Read `vault/setup/docs/` first.** Its seven notes explain the system in prose: how the files load, how a session starts and ends, what needs permission, how a note is written and checked, what each skill and agent does, which checks run when, and whose work it borrows. Then open the rest by folder, reading only what the current step needs.
 2. **Interview the owner before writing anything.** Ask about their field and subjects, the language of their notes, their background, what they are strong and weak in, their operating system and tools, how they like explanations, and how much they want to be asked before you act. Ask which parts they want at all. A smaller setup in daily use beats a full one nobody follows.
 3. **Propose, then build in stages.** List which files you would create and where, wait for their OK, then start with the global layer and the vault `CLAUDE.md`. Add folder rules, skills, agents and scripts only as they are needed.
 4. **Rewrite, don't copy.** Fill in the placeholders and swap the example courses, folders and paths for the owner's. Keep the reasoning behind each rule: most rules exist because something went wrong without them.
@@ -40,11 +40,12 @@ Some folder and script names are Romanian. `.verificare/` holds the checks, `.fi
 
 ### Credits
 
-Parts of this setup are adapted from other people's work. Each adapted file says so near its top, in a line of the form `Adapted from <owner>/<repo> (<license>), <file>`, so searching the export for "Adapted from" lists every borrowed piece with its origin. The sources:
+Parts of this setup are adapted from other people's work. Each adapted file says so near its top, in a line of the form `Adapted from <owner>/<repo> (<license>), <file>`, so searching the export for "Adapted from" lists every borrowed piece with its origin. Named ideas taken from people and books (one-way and two-way doors, ubiquitous language, architecture decision records, code smells, the After Action Review) are credited where the setup's documentation explains them. The repos:
 
-- `mattpocock/skills` (https://github.com/mattpocock/skills, MIT), Matt Pocock's skill collection: the `grill`, `wait-what` and `retro` skills, the writing-for-agents knowledge file, the glossary and decision file formats, the door and blast radius labels, the bug-fixing loop of the code agents, the rule against tautological checks and several checks of `config-reviewer`. Its license text travels in `.claude/knowledge/config/mattpocock-skills-license.md`.
-- `affaan-m/ECC` (https://github.com/affaan-m/ECC, MIT), the "Everything Claude Code" collection of Claude Code configuration: the confidence filter of the `code-reviewer` agent.
-- An earlier public Claude setup: the conduct rules and report format of the code agents, and the Style section of the shell checklist.
+- `mattpocock/skills` (https://github.com/mattpocock/skills, MIT), Matt Pocock's skill collection: the `grill`, `say-again` (originally `wait-what`) and `aar` (originally `retro`) skills, the writing-for-agents knowledge file, the glossary and decision file formats, the door and blast radius labels, the bug-fixing loop of the code agents, the rule against tautological checks and several checks of `config-reviewer`. Its license text travels in `.claude/knowledge/config/mattpocock-skills-license.md`.
+- `affaan-m/everything-claude-code` (https://github.com/affaan-m/everything-claude-code, MIT, also called ECC), the "Everything Claude Code" collection of Claude Code configuration: the confidence filter of the `code-reviewer` agent.
+- `google/elephant-goldfish-model` (https://github.com/google/elephant-goldfish-model, Apache-2.0), Google's Elephant-Goldfish Model of zero-context reviewers: the fresh-reader method of `note-reviewer`, the drift report, and the verification rules for reviewer findings (one verdict per finding, a failed reviewer did not review). Apache-2.0 asks for its text with every copy and a notice on changed files: the text travels in `.claude/knowledge/config/egm-license.md`, and each credit line says the file was changed.
+- An earlier public Claude setup by the same owner: the conduct rules and report format of the code agents, the Style section of the shell checklist, the core verification rules, and the `wrapup` and `pickup` skills.
 
 ### Not in this export
 

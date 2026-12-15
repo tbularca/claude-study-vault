@@ -1824,6 +1824,8 @@ def check_export_discovery(context, report):
 # The export guide: its Credits section lists every repo the setup adapts
 EXPORT_GUIDE = ".export/setup_export_guide.md"
 CREDITS_HEADING = "### Credits"
+# The how-Claude-works note that lists every borrowed piece and idea
+CREDITS_DOC = "setup/docs/setup-credits.md"
 # The credit line of an adapted file: "Adapted from <owner>/<repo> (...)"
 ADAPTED_FROM = re.compile(r"adapted from ([\w.-]+/[\w.-]+)", re.IGNORECASE)
 
@@ -1860,13 +1862,21 @@ def export_name(context, repo):
     return repo
 
 
-@check("credits", "Gate: adapted repos missing from the export guide's Credits", GATE)
+@check(
+    "credits",
+    "Gate: adapted repos missing from the export guide's Credits or setup-credits.md",
+    GATE,
+)
 def check_credits(context, report):
     """Every repo a setup file says it is adapted from must be listed in the
     Credits section of the export guide, under its own name or the name the
-    export gives it, so the export credits each source (setup_changes.md,
-    Registered; )."""
+    export gives it, so the export credits each source, and in the credits
+    note setup/docs/setup-credits.md, so that note cannot fall behind the
+    files (setup_changes.md, Registered; note added
+    2026-12-15). A missing note counts as one that lists nothing."""
     credited = credits_section(context).lower()
+    credits_doc = context.vault / CREDITS_DOC
+    in_doc = read_text(credits_doc).lower() if credits_doc.is_file() else ""
     for path in config_paths(context):
         if not path.is_file() or path.suffix != ".md":
             continue
@@ -1876,6 +1886,11 @@ def check_credits(context, report):
                 report.add(
                     f"{context.shown(path)}: adapted from `{repo}`, which the"
                     f" Credits section of {EXPORT_GUIDE} does not list"
+                )
+            if repo.lower() not in in_doc:
+                report.add(
+                    f"{context.shown(path)}: adapted from `{repo}`, which"
+                    f" {CREDITS_DOC} does not list"
                 )
 
 

@@ -5,6 +5,8 @@ description: Mid-session handover - check whether anything from this session exi
 
 # Wrap up (handover before /clear)
 
+Adapted from an earlier public Claude setup, `skills/wrapup/SKILL.md`, and changed.
+
 The question: **does anything from this session exist only in the conversation?** Everything that does gets written down now, because `/clear` destroys it and compaction blurs it.
 
 This is not `close-session`. **Never write to `setup/logs/` and never commit**: logs and commits mark a closed session, and `inchidere.sh` finds changed notes by diffing against the last commit, so a mid-session commit would make the real close skip everything before it. No MOC updates, no `inchidere.sh` here.

@@ -2,6 +2,8 @@
 
 Plausible is not the same as correct: a fact written from memory reads exactly like a checked one. These rules close that gap. A project may add its own sources and check tools on top.
 
+Adapted from google/elephant-goldfish-model (Apache-2.0), `skills/egm-resolve/SKILL.md` and `skills/egm-review-loop/SKILL.md` (the verdict and failed-reviewer rules), and from an earlier public Claude setup, `settings/CLAUDE.md` and `rules/technical-writing.md`; both changed. EGM license: vault `.claude/knowledge/config/egm-license.md`.
+
 - **Verify claims, not just names.** Before writing a file path, script name, flag, page number, formula, value, date, citation, or how a tool/protocol/standard behaves, confirm it from a source read in this session: the source document (or its extracted text), the book, the script itself, official docs (Vendor, cppreference, Claude Code docs). For "how does X work / is X possible / what happens if", the first step is locating the source, not reasoning about it. If the evidence is on disk or in official docs, check it now, before writing.
 - **Self-confirmation is not verification.** Something you wrote earlier in the session, or a memory file, is not a source. Each reuse gets the same scrutiny as the first.
 - **Sources only in files, no exceptions**: every fact, explanation and gloss written in a file exists in a source read in this session, located by search before it is written. General knowledge doesn't count, however sure you are and however small the clause. The wording may be yours, the content may not.

@@ -5,7 +5,7 @@ description: Compare the docs in projects/<name>/ with the code in <repos>/<name
 
 # Drift report (project docs against their repo)
 
-Project docs are written once and the code keeps moving. This skill finds where a note in `projects/<name>/` no longer matches `<repos>/<name>`. It reports and changes nothing: no note, no repo file. The idea comes from the drift report of the Elephant-Goldfish Model (`github.com/google/elephant-goldfish-model/skills/egm-drift-report/SKILL.md`), cut down to what a script can compare plus a reading of the files that changed.
+Project docs are written once and the code keeps moving. This skill finds where a note in `projects/<name>/` no longer matches `<repos>/<name>`. It reports and changes nothing: no note, no repo file. Adapted from google/elephant-goldfish-model (Apache-2.0), `skills/egm-drift-report/SKILL.md`, and changed (license in `.claude/knowledge/config/egm-license.md`): cut down to what a script can compare plus a reading of the files that changed.
 
 Arguments: $ARGUMENTS (project folder names; none = every folder in `projects/`)
 

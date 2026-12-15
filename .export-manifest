@@ -39,6 +39,7 @@ vault/.claude/knowledge/code/php.md
 vault/.claude/knowledge/code/python.md
 vault/.claude/knowledge/code/shell.md
 vault/.claude/knowledge/code/web.md
+vault/.claude/knowledge/config/egm-license.md
 vault/.claude/knowledge/config/mattpocock-skills-license.md
 vault/.claude/knowledge/config/writing-for-agents.md
 vault/.claude/knowledge/essay-writing.md
@@ -69,6 +70,7 @@ vault/.claude/rules/specs.md
 vault/.claude/rules/surse.md
 vault/.claude/rules/verificare.md
 vault/.claude/settings.json
+vault/.claude/skills/aar/SKILL.md
 vault/.claude/skills/book-notes/SKILL.md
 vault/.claude/skills/close-session/SKILL.md
 vault/.claude/skills/config-audit/SKILL.md
@@ -76,11 +78,10 @@ vault/.claude/skills/drift-report/SKILL.md
 vault/.claude/skills/grill/SKILL.md
 vault/.claude/skills/pending-log/SKILL.md
 vault/.claude/skills/pickup/SKILL.md
-vault/.claude/skills/retro/SKILL.md
 vault/.claude/skills/rule-change/SKILL.md
+vault/.claude/skills/say-again/SKILL.md
 vault/.claude/skills/summary/SKILL.md
 vault/.claude/skills/ticket-list/SKILL.md
-vault/.claude/skills/wait-what/SKILL.md
 vault/.claude/skills/wrapup/SKILL.md
 vault/.gitignore
 vault/.verificare/config_audit.py
@@ -101,6 +102,7 @@ vault/.verificare/tickets.py
 vault/.verificare/verifica_schimbate.py
 vault/CLAUDE.md
 vault/setup/docs/setup-checks-and-gates.md
+vault/setup/docs/setup-credits.md
 vault/setup/docs/setup-notes-pipeline.md
 vault/setup/docs/setup-overview.md
 vault/setup/docs/setup-rules-and-permissions.md

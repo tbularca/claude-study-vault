@@ -5,6 +5,8 @@ description: Start a session from the handover that wrapup left in .claude/resum
 
 # Pick up (start from the wrapup handover)
 
+Adapted from an earlier public Claude setup, `skills/pickup/SKILL.md`, and changed.
+
 Picks up the work that the last session handed over with `wrapup`. It replaces the "Start" routine in CLAUDE.md (Session logs) for this session, and covers the same ground.
 
 Read-only: no edits, no generators, no checks that write files, no commits.

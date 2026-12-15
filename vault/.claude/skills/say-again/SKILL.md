@@ -1,11 +1,11 @@
 ---
-name: wait-what
-description: Re-pitch the last reply that did not land - a little context first, then the same point in simpler words, without new content. Use when the owner says wait what or nu am inteles, or otherwise signals the last reply was unclear.
+name: say-again
+description: Re-pitch the last reply that did not land - a little context first, then the same point in simpler words, without new content. Use when the owner says say again, wait what or nu am inteles, or otherwise signals the last reply was unclear.
 ---
 
-# Wait, what? (re-pitch the last reply)
+# Say again (re-pitch the last reply)
 
-Adapted from mattpocock/skills (MIT), `skills/productivity/wait-what/SKILL.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`.
+Adapted from mattpocock/skills (MIT), `skills/productivity/wait-what/SKILL.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`. Its name is the radio procedure word SAY AGAIN, "I have not understood your message, please say again" (https://en.wikipedia.org/wiki/Procedure_word, `.surse/web/concept-procedure-word-wikipedia.txt`). Called `wait-what` until 2026-12-15.
 
 The last reply did not land. Say it again, better, not longer. Arguments: $ARGUMENTS (the part that was unclear, if the owner named one; otherwise the whole last reply)
 
