@@ -8,7 +8,7 @@ paths:
 
 Scope: `cursuri_scan/` and `cursuri_md/` in the course folders only, plus the solved homework scans in `rezolvari/` (Solved homework). Not for PDF transcriptions (`materiale_md/`, rule `course_pdf_transcriptions.md`): no "Pe scurt", no sections per topic, no Tehnici/Greseli frecvente here.
 
-Who writes: several scans at once, or any scan when the owner asks, go to the `note-builder` agent, one file each (type: scan transcription), asked first like any agent; the main session draws the figures and writes the check file from its report. One scan is transcribed in the main session, and its own additions (callouts, footnotes, answers) get a writing pass with `.claude/knowledge/note-writing.md`.
+Who writes: several scans at once, or any scan when the owner asks, go to the `note-builder` agent, one file each (type: scan transcription), asked first like any agent; the main session draws the figures and writes the check file from its report. The homework marked in a scan goes to the same agent that transcribed it, as a follow-up brief for its `_rezolvat`: it already read the pages. One scan is transcribed in the main session, and its own additions (callouts, footnotes, answers) get a writing pass with `.claude/knowledge/note-writing.md`.
 
 ## Sources
 
@@ -32,5 +32,6 @@ Who writes: several scans at once, or any scan when the owner asks, go to the `n
 ## Solved homework (`rezolvari/<same name>_rezolvat.md`)
 
 - In the course's `rezolvari/`, with the other solutions; the scan stays in `cursuri_scan/`.
+- The homework takes the number of the seminar that gave it: the "Tema" of seminar N is `<subj>_tN_<seminar date>_rezolvat.md`, and its scan `<subj>_tN_<date>.pdf`.
 - Tags: course tag + `rezolvat`. One section per exercise: what it tests, the steps, the answer (Calculus, on request: `math_format.md`, Detailed explanations).
 - Check file `.verificare/<course>/<same name>_rezolvat.py`.

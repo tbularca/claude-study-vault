@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 13
-last_edited: 2026-12-10
+revision: 14
+last_edited: 2026-12-16
 ---
 
 # How Claude works: from a source to a note
@@ -30,7 +30,7 @@ The procedure comes from a skill, the format from the folder rule:
 | handwritten scan | none (the rule is the procedure) | `course_scan_transcriptions.md` | `cursuri_md/<same name>.md`, a 1:1 transcription; a homework scan gets only its solution, `rezolvari/<same name>_rezolvat.md` |
 | book or long source outside the courses | `book-notes` | `cert.md`, `c_cpp.md`, `psychology.md`, `security.md`, `misc.md`, `health.md`, `networking.md` | topic notes in that folder |
 
-Who writes the text depends on the size of the job. One note is written by Claude in the main session. For a big task (several notes, a chapter set, several scans) or on the owner's word, the skill, or the main session for scans, hands each file to the `note-builder` agent with a brief (path, type, scope, sources, sibling notes, folder rule). The builder writes only that file, code included, and checks it before reporting: every fact grepped in the sources, `note_check.py`, the writing criteria of `.claude/knowledge/note-writing.md`. The main session keeps everything shared and reads only what it uses: the figure and check rules and the outline of the source, never the folder rule or the full source a builder will read itself. It merges the builders' figures into one figure list (section 5), writes the check file from its list of examples, adds its proposed glossary terms, and runs the final verification (decision 0044).
+Who writes the text depends on the size of the job. One note is written by Claude in the main session. For a big task (several notes, a chapter set, several scans) or on the owner's word, the skill, or the main session for scans, hands each file to the `note-builder` agent with a brief (path, type, scope, sources, sibling notes, folder rule). The builder writes only that file, code included, and checks it before reporting: every fact grepped in the sources, `note_check.py`, the writing criteria of `.claude/knowledge/note-writing.md`. The main session keeps everything shared and reads only what it uses: the figure and check rules and the outline of the source, never the folder rule or the full source a builder will read itself. It merges the builders' figures into one figure list (section 5), writes the check file from its list of examples, adds its proposed glossary terms, and runs the final verification (decision 0044). The homework marked in a scan goes back to the builder that transcribed it, as a follow-up brief for its `_rezolvat`, because that builder has already read the pages.
 
 Course notes are in Romanian without diacritics, with the English technical term in parentheses at first use. The folders `cert/`, `c_cpp/`, `misc/`, `health/`, `development/`, `psychology/`, `security/`, `networking/`, `projects/`, `network_designs/` and `specs/` are in English only. Math notes follow `math_format.md` as well. Before writing a new file, Claude reads the folder rule and one existing note of the same kind, to copy its shape.
 
@@ -63,6 +63,8 @@ Every note is listed in its folder's MOC (map of content, `NNN_<folder>.md`) wit
 At the end of the day, `close-session` runs `inchidere.sh`, which checks every changed note again, bumps its revision number, and the session is committed to git. From then on the note's history is in the git log.
 
 ## References
+
+Files read on 2026-12-16 (scan homework): `.claude/rules/course_scan_transcriptions.md` (Who writes).
 
 Files read on 2026-12-09 (derivation keys): `.verificare/derivations.py` (docstring), `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`, `.claude/agents/note-builder.md`.
 
