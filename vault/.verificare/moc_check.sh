@@ -6,7 +6,8 @@
 # Usage: bash .verificare/moc_check.sh   (from the vault root or from anywhere)
 # Reads: every folder MOC <folder>/NNN_<name>.md and the .md notes next to it (Excalidraw drawings, *.excalidraw.md, count as notes).
 # Writes: nothing. Always exits 0 (drift is reported, not an error).
-# Needs: bash, GNU grep (-P), diff, comm, sed, sort, xargs.
+# Needs: bash, GNU grep (-P), diff, comm, sed, sort, GNU xargs (-d, so file
+# names with spaces, such as "Unit 1_rezolvat.md", stay whole).
 #
 # The folders come from the MOC files on disk, so a new folder with its own
 # NNN_ MOC is checked without editing this script. The main MOC 000_moc.md sits
@@ -36,7 +37,7 @@ MOC_ENTRY_REGEX='^- \[\[\K[^\]#|]+(?=\]\] —)'
 # MOC links its glossaries in their own last section, not as entries (mocs.md).
 notes_in_folder() {
     ls "$1"/*.md \
-        | xargs -n1 basename \
+        | xargs -d '\n' -n1 basename \
         | grep -vE '^[0-9]{3}_|_ex\.md$' \
         | sed 's/\.md$//' \
         | sort
@@ -50,7 +51,7 @@ notes_listed_in_moc() {
 # Names of the _ex files in subfolder $2 of folder $1.
 ex_files_in() {
     ls "$1"/"$2"/*_ex.md \
-        | xargs -n1 basename \
+        | xargs -d '\n' -n1 basename \
         | sed 's/\.md$//' \
         | sort
 }
@@ -102,7 +103,7 @@ check_course_folder() {
     local moc_file=$2
     local search_dir
     comm -23 <(for search_dir in "$folder" "$folder"/*/; do ls "${search_dir%/}"/*.md 2> /dev/null; done \
-        | xargs -n1 basename \
+        | xargs -d '\n' -n1 basename \
         | grep -vE '^[0-9]{3}_' \
         | sed 's/\.md$//' \
         | sort) \
