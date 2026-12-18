@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 15
-last_edited: 2026-12-15
+revision: 16
+last_edited: 2026-12-18
 ---
 
 # How Claude works: rules and permissions
@@ -33,7 +33,7 @@ Words get the same treatment as rules: one agreed word per concept, kept in a gl
 | editing the owner's own material: the "added by me" folders and `daily_notes/` | `.obsidian/` settings, CSS snippets and plugin config |
 | committing outside the session close, or undoing edits with `git restore` | read-only git commands (status, diff, log, show) |
 
-Code repos under `<repos>/` are the owner's to commit: Claude leaves its changes in the working tree and lists the changed files. The one exception is the export repos, which the vault's export scripts fill, commit and push to GitHub themselves at `close-session` or on request; the vault `CLAUDE.md` lists them on its `.export/` line. That push is also the one exception to "external services: ask first". Both scripts commit as the owner's full name and personal email, set in the yaml's `identity` and never read from the global git config. The repos are public, so the files stay anonymized: both scripts stop before writing when a word of the owner's identity (`forbidden_personal` in `.export/setup_export.yaml`) is left in what they would write. Before each push an anonymity check reads every commit GitHub does not have yet: a commit by anyone but that identity, or a personal word in its message or in a file it changes, blocks the push, and the commits wait locally until the cause is fixed. A push is never forced. The plugin repos get only the identity rules, not the setup ones, which would rename code, plus an MIT license. One more rule set renames a plugin on the way out: the vault plugin `obsidian-setup-tweaks` is published as `obsidian-vault-tweaks` ("Vault Tweaks"), and "setup" is a `forbidden_personal` word, so no published file names Claude.
+Code repos under `<repos>/` are the owner's to commit: Claude leaves its changes in the working tree and lists the changed files. There are two exceptions. The first is `<repos>/gdb-config`, the owner's gdb setup: the main session commits it itself after each finished change, never pushes it, and code agents still leave their changes there for the main session to check and commit. The second is the export repos, which the vault's export scripts fill, commit and push to GitHub themselves at `close-session` or on request; the vault `CLAUDE.md` lists them on its `.export/` line. That push is also the one exception to "external services: ask first". Both scripts commit as the owner's full name and personal email, set in the yaml's `identity` and never read from the global git config. The repos are public, so the files stay anonymized: both scripts stop before writing when a word of the owner's identity (`forbidden_personal` in `.export/setup_export.yaml`) is left in what they would write. Before each push an anonymity check reads every commit GitHub does not have yet: a commit by anyone but that identity, or a personal word in its message or in a file it changes, blocks the push, and the commits wait locally until the cause is fixed. A push is never forced. The plugin repos get only the identity rules, not the setup ones, which would rename code, plus an MIT license. One more rule set renames a plugin on the way out: the vault plugin `obsidian-setup-tweaks` is published as `obsidian-vault-tweaks` ("Vault Tweaks"), and "setup" is a `forbidden_personal` word, so no published file names Claude.
 
 Two habits come with this table. A fix outside the task is reported and run as its own command after the OK, never hidden inside a check run, because that reads as scope creep. And existing code stays as it is: bugs and old-style code noticed along the way are reported as flags, never fixed unless the owner asks.
 
@@ -64,6 +64,8 @@ Shell commands use literal paths by default: no shell variables, no `$(...)`, no
 Files read on 2026-12-15 (credits, ticket 156.2): `setup/docs/setup-credits.md`, the saved pages `.surse/web/concept-bezos-2015-letter-pdf.txt` (one-way and two-way doors) and `.surse/web/concept-nygard-adr.txt`.
 
 Files read on 2026-12-12 (prompt-audit fixes): `~/.claude/rules/shell-and-permissions.md` (What needs my OK).
+
+Files read on 2026-12-18 (gdb-config exception): `~/.claude/rules/shell-and-permissions.md` (Git), `setup/decisions/0057-gdb-config-committed-by-setup.md`.
 
 Files read on 2026-11-14: `.claude/rules/setup_changes.md` and the cohesion rule of `~/.claude/CLAUDE.md`.
 
