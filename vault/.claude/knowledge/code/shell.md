@@ -33,6 +33,7 @@ Adapted from an earlier public Claude setup, `rules/shell-style.md`.
 
 - **`set -e` is not error handling.** It is ignored inside a function called from an `if` condition and for every command of an `&&`/`||` list except the last (tested: `if f; then` lets `false` inside `f` pass). Check the status of the commands that matter explicitly.
 - Pipelines hide failures: without `set -o pipefail`, `false | true` succeeds (tested). With it, the status is the last command to exit non-zero.
+- **A command string for tmux goes through `/bin/sh -c`**, which is dash on Debian (`man tmux`, "shell-command arguments are sh(1) commands"). bash's `printf %q` can emit `$'...'` quoting (`$'a\nb'` for a newline, tested), and dash 0.5.12 reads `$'x'` as a literal `$x` (tested). Pass the command as separate arguments instead: `new-window`, `new-session`, `split-window`, `respawn-window` and `respawn-pane` then run it directly, without a shell (same man page section); or use `bash -c 'script' arg0 "$@"`.
 - `cd dir` without `|| exit`; `for f in $(ls)` (SC2045, use a glob); `read` without `-r` (SC2162, mangles backslashes).
 - `[ $a = $b ]` with unquoted operands; `==` inside `[ ]` in a `sh` script (dash: "unexpected operator", tested).
 - Exit codes not propagated: a script that prints an error but exits 0.
