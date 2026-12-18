@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 77
-last_edited: 2026-12-17
+revision: 78
+last_edited: 2026-12-18
 ---
 
 # How Claude works: one session
