@@ -109,7 +109,6 @@ DEVELOPMENT_TOPICS = {  # .claude/rules/development.md
     "product",
     "documentation",
     "containers",
-    "cpp",
     "coding",
     "licensing",
 }

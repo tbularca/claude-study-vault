@@ -13,7 +13,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 16.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 8,044 lines of code.
+- **Scripts:** 16 (.verificare 16), 8,043 lines of code.
 - **Checks:** 38 config checks (18 of them gates).
 - **Hooks:** 3.
 
@@ -84,7 +84,7 @@ A session after a handover starts with `pickup`. It ends in one of three ways: `
 A skill is a written procedure. Its description is listed in every session, and the whole file loads when a task calls for it. More: [setup-skills-and-agents](vault/setup/docs/setup-skills-and-agents.md).
 
 - [aar](vault/.claude/skills/aar/SKILL.md): After Action Review of a session - find where Claude struggled and propose fixes to the setup (checks, pointers, rules, tools), most severe first, each traced to a moment of the session.
-- [book-notes](vault/.claude/skills/book-notes/SKILL.md): Write or extend topic notes from a book or a long source outside the courses - cert/ (OCG), c_cpp/ (cpp_intro), psychology/, security/, misc/, health/, development/ (and networking/ when it works from a source document).
+- [book-notes](vault/.claude/skills/book-notes/SKILL.md): Write or extend topic notes from a book or a long source outside the courses - cert/ (OCG), c_cpp/ (C and C++ books), psychology/, security/, misc/, health/, development/ (and networking/ when it works from a source document).
 - [config-audit](vault/.claude/skills/config-audit/SKILL.md): Audit the Claude setup of this vault with config-reviewer agents - full (every setup file) or partial (files changed since their last full read); asks the owner the agent count first.
 - [drift-report](vault/.claude/skills/drift-report/SKILL.md): Compare the docs in projects/\<name>/ with the code in <repos>/\<name> and report only where they differ - files gone or added, line counts, names a file no longer defines, described behaviour the code changed.
 - [grill](vault/.claude/skills/grill/SKILL.md): Interview the owner in numbered rounds about a plan or design until nothing is left silently assumed - each question with a recommended answer and its door and blast radius, "yes" accepts.
@@ -215,7 +215,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 7 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 1 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.

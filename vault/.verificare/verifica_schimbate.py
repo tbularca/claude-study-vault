@@ -48,7 +48,7 @@ WIKILINK = re.compile(r"\[\[[^\]]*\]\]")
 MATH = re.compile(r"\$[^$\n]+\$|\d\s+[=+\-*/^×]\s+\d")
 
 # Folders whose notes never need a check file here.
-NO_CHECK_FOLDERS = ("c_cpp/", "setup/logs/")
+NO_CHECK_FOLDERS = ("setup/logs/",)
 
 
 def notes_to_check():

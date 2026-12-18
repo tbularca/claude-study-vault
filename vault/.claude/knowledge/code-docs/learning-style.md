@@ -23,11 +23,11 @@ Under the `Repo:` line the overview carries `Documented:` with the commit and th
 
 - Intro block: "In short" only, no "Why you need it".
 - **Walkthrough, code first**: top to bottom through the file, one `###` per block with its line range (`### address (lines 24-54)`), then a ```cpp block copied verbatim from the file (at most about 25 lines), then the explanation in short prose, bullets only for parallel items, a numbered list for a flow. The text names the code; `file:line` prefixes stay out of it (line numbers belong in the bugs table). Done when every block of the file sits right above its explanation. A quoted block with `main(` that cannot compile alone gets `<!-- fragment -->` right above it (`cpp_blocks.py`).
-- **Theory links**: each C++ concept, at its first mention in a note, links the `c_cpp/` heading that explains it (`[[templates#5. Class templates|class template]]`).
+- **Theory links**: each C++ concept, at its first mention in a note, links the `c_cpp/` heading that explains it (`[[cpp-intro-templates#5. Class templates|class template]]`).
 - Prose first, reference after: explain the idea, then the details. Tables only to compare several items on the same attributes (message catalogue, known bugs, file lists).
 - Known bugs: a table Bug / Trigger / Effect / Where, each row reproduced as `projects.md` (Writing) says.
 - Real output is cited by its run name in the overview's `## Test runs`.
-- C++ used here: the last section of every note before `## References`, mapping each language feature the code uses to its `c_cpp/` note (`[[templates]]`, `[[concurrency]]`, ...), and the note is also linked inline where the feature first matters. Only link notes that exist; heading links only to headings checked in the target note (no `:` in headings that get linked).
+- C++ used here: the last section of every note before `## References`, mapping each language feature the code uses to its `c_cpp/` note (`[[cpp-intro-templates]]`, `[[cpp-intro-concurrency]]`, ...), and the note is also linked inline where the feature first matters. Only link notes that exist; heading links only to headings checked in the target note (no `:` in headings that get linked).
 
 ## Practice
 

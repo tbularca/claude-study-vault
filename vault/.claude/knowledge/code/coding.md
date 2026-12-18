@@ -2,7 +2,7 @@
 
 Part of the `professional` code style (`conduct.md`, Code styles), read together with `~/.claude/rules/code.md` (header, comments say why, names, layout, plain code) and the language checklist, which adds that language's rules and its check commands. Where a project has its own conventions, they win (`conduct.md`, Context).
 
-Sources: Steve McConnell, *Code Complete*, 2nd ed. (vault notes `development/code-complete-*`), and the Google C++ Style Guide (`development/google-cpp-style-*`). Tags: `CC 12` = Code Complete chapter 12, `G` = Google guide. Cite the tag in a review finding.
+Sources: Steve McConnell, *Code Complete*, 2nd ed. (vault notes `development/code-complete-*`), and the Google C++ Style Guide (`c_cpp/google-cpp-style-*`). Tags: `CC 12` = Code Complete chapter 12, `G` = Google guide. Cite the tag in a review finding.
 
 ## Names
 
