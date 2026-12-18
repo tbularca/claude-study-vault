@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 44
-last_edited: 2026-12-15
+revision: 45
+last_edited: 2026-12-18
 ---
 
 # How Claude works: checks and gates
@@ -36,7 +36,7 @@ The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It r
 |---|---|
 | `run.py <check files>` | the note's calculations, recomputed by its check file |
 | `cpp_blocks.py <note>` | compiles the C/C++ programs in a note and compares their output with the note |
-| `export_check.py <note>` | the note renders in the PDF export without raw Markdown or KaTeX errors |
+| `export_check.py <note>` | the note renders in the PDF export without raw Markdown or KaTeX errors; `--selftest` proves that Markdown which once came out wrong converts, and that `md2pdf.py` catches a stranded lead-in, a label in the wrong language, a repeated figure number and a personal word in the printed PDF |
 | `termeni_en.py` | Programming and Computing: the English term after every Romanian technical term |
 | `net_check.py <design>` | a design's network spec, before configs are generated |
 | `research_check.py <note>` | an AI research note or a spec sheet: every quote is in its saved web page word for word; in a research note, every claim has a quote |

@@ -22,7 +22,7 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 - `note_check_selftest.py`: runs note_check on a fake vault with one planted defect per check; fails when a check misses its defect. A new note_check check gets its defect in its `DEFECTS`.
 - `termeni_en.py NOTE...`: English term in parentheses after every Romanian technical term, Programming and Computing only; term lists `.verificare/<course>/termeni_en.tsv` (+ `<note>.termeni_en.tsv`).
 - `fixlinks.py NOTE 'old heading' 'new heading'`: after renaming headings, rewrites every link to them; run `note_check.py --all` after.
-- `export_check.py [notes]`: regression check for `.export/md2pdf.py` (raw Markdown or KaTeX errors in the HTML); after every md2pdf change, and on math notes after colouring.
+- `export_check.py [notes]`: regression check for `.export/md2pdf.py` (raw Markdown or KaTeX errors in the HTML; `--selftest`: planted Markdown and printed-page defects); after every md2pdf change, and on math notes after colouring.
 - `glossary_check.py [--map]`: glossary form and rejected words (setup: gate in `config_check.py`; notes: uncounted warning in `note_check.py`); `--map` rewrites the list in `setup/glossaries/glossary_map.md`; `inchidere.sh` runs `--map` before the config gate.
 - `research_check.py NOTE...`: an AI research note or a spec sheet against its saved pages: every quote is in `.surse/web/<name>.txt` word for word; in research notes, every claim under Findings has a quote (`research.md`, `specs.md`). `note_check.py` enforces the rest (list: its docstring).
 
