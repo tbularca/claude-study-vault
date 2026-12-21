@@ -34,6 +34,7 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_hdr.py` | Certification protocol headers, laid out from the RFC: `grid()` 32-bit rows, `strip()` frames, `nest()` ASN.1 structures | `cert/img/` |
 | `gen2.py`, `gen3.py`, `gen4.py`, `gen5.py` | older math figures | |
 | `gen_algebra.py` | Algebra course figures | `Y1H1_algebra/img/`; a few in `Y1H1_calculus/img/` and `matematica_baza/img/` |
+| `gen_tikz.py` | 3D math figures, in TikZ (when: `math_format.md`) | `out` of each figure |
 | `gen_algebra2.py` | Algebra figures of the foundation notes | `matematica_baza/img/` |
 | `gen_programming.py`, `gen_programming_en.py`, `gen_stack_steps.py` | Programming and C/C++ figures | `Y1H1_programming/img/`, `c_cpp/img/` |
 | `gen_ethics.py` | Ethics figures | `Y1H1_ethics/img/` |
@@ -41,8 +42,8 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_computing.py` | Computing figures | `Y1H1_computing/img/` |
 | `gen_english.py` | English figures | `Y1H1_english/img/` |
 | `gen_<project>.py` | <project> project figures | `projects/<project>/img/` |
-| `gen_<learning-project>_ref.py` | <learning-project>-ref figures (learning docs of the old code); reuses `gen_<project>.py`'s UML, sequence and flowchart helpers | `projects/<learning-project>-ref/img/` |
-| `gen_<learning-project>.py` | <learning-project> figures (professional docs of the rewrite): class diagram, modules, wait cycle; the class diagram is data, `CLASS_MODEL`, also read by `gen_drawio.py --uml`; reuses `gen_<project>.py` and `gen_<learning-project>_ref.py` helpers | `projects/<learning-project>/img/` |
+| `gen_<learning-project>_ref.py` | <learning-project>-ref figures (learning docs of the old code) | `projects/<learning-project>-ref/img/` |
+| `gen_<learning-project>.py` | <learning-project> figures (professional docs of the rewrite): class diagram, modules, wait cycle; the class diagram is data, `CLASS_MODEL`, also read by `gen_drawio.py --uml` | `projects/<learning-project>/img/` |
 | `gen_networking.py` | networking notes | `networking/img/` |
 | `gen_misc.py` | new misc notes | `misc/img/` |
 | `gen_health.py` | health notes: Huberman "Protocols" figures | `health/img/` |

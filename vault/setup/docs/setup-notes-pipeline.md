@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 15
-last_edited: 2026-12-19
+revision: 16
+last_edited: 2026-12-21
 ---
 
 # How Claude works: from a source to a note
@@ -46,7 +46,7 @@ The frontmatter of a new note lists its direct parents in `derived_from`, and `d
 
 ## 5. Figures
 
-Figures are SVG, never ASCII art, drawn by Python scripts in `.figuri/` (one generator per course or folder, for example `gen_algebra.py`) into the `img/` folder next to the note. A curve is computed from the actual function, not sketched. Before a figure function is written, every label and arrow is tied to a place in a source, and the function's docstring names that source (`figures.md`, Source first). Only the new or changed figures are generated, and each is previewed as a PNG and looked at before it goes in the note; the preview judges only the layout. On a scan, a drawing that sits beside the text on the sheet floats beside the text in the note too. In math notes, a symbol that names an element of a figure takes that element's colour in the text, applied by `culori_figura.py`.
+Figures are SVG, never ASCII art, drawn by Python scripts in `.figuri/` (one generator per course or folder, for example `gen_algebra.py`) into the `img/` folder next to the note. A figure in space may be drawn with TikZ instead (`gen_tikz.py`), where real 3D coordinates or the view angle matter (`math_format.md`, 3D figures). A curve is computed from the actual function, not sketched. Before a figure function is written, every label and arrow is tied to a place in a source, and the function's docstring names that source (`figures.md`, Source first). Only the new or changed figures are generated, and each is previewed as a PNG and looked at before it goes in the note; the preview judges only the layout. On a scan, a drawing that sits beside the text on the sheet floats beside the text in the note too. In math notes, a symbol that names an element of a figure takes that element's colour in the text, applied by `culori_figura.py`.
 
 Who draws is decided like who writes (decision 0050). The builders never draw: each puts the embed line and caption in its note and lists its figures with the source place of every label, and the skill merges them into one **figure list** for the set. On a big set, or on the owner's word, one `figure-builder` run draws the whole list, so the design rules are loaded once; otherwise the main session draws. Whoever draws reads `.claude/knowledge/figure-design.md`, the design rules of Tufte, Wilke, Read, Google's illustration guidance and UML, and checks each preview against its checklist; the main session reads it only when it draws itself.
 
@@ -69,6 +69,8 @@ Files read on 2026-12-16 (scan homework): `.claude/rules/course_scan_transcripti
 Files read on 2026-12-09 (derivation keys): `.verificare/derivations.py` (docstring), `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`, `.claude/agents/note-builder.md`.
 
 Files read on 2026-12-09 (figure builder, ticket #120): `.claude/agents/figure-builder.md`, `.claude/knowledge/figure-design.md`, `.claude/skills/book-notes/SKILL.md` (Figures), `setup/decisions/0050-one-figure-builder-run-per-set.md`.
+
+Files read on 2026-12-21 (TikZ): `.claude/rules/math_format.md` (3D figures), `.figuri/gen_tikz.py`.
 
 Files read on 2026-12-06 (note builder): `.claude/rules/figures.md` (Source first), `.surse/web_txt.sh` (header), `.claude/agents/note-builder.md`, `.claude/skills/book-notes/SKILL.md` and `.claude/skills/summary/SKILL.md` (Who writes), `.claude/rules/course_scan_transcriptions.md`, `setup/decisions/0044-note-builder-writes-notes-for-the-skills.md`.
 

@@ -56,7 +56,7 @@ Examples: `Y1H1_computing/materiale_md/cap1_introducere_calculator.md` (course),
 
 ## `_rezolvat` files (every course)
 
-Examples: `Y1H1_programming/rezolvari/examen_model_rezolvat.md`, `Y1H1_calculus/rezolvari/cap3_serii_numere_reale_aplicatii_rezolvat.md`.
+Examples: `Y1H1_programming/subiecte_examen/programming_subiect_examen-1_rezolvat.md`, `Y1H1_calculus/rezolvari/cap3_serii_numere_reale_aplicatii_rezolvat.md`.
 
 - Title: Programming `# Programming 1 model de examen: rezolvat pas cu pas`; math `# Cap. <N> <source title>` (e.g. `# Cap. 3 Serii de numere reale, aplicatii`). Then a short paragraph: link to the PDF, what each answer contains, and how the answers were verified. Exam facts from the PDF (points, time, weight) when the source has them.
 - A map of the questions first, as a table: Programming `## Harta intrebarilor` (Nr. / Tema / Raspuns / Ce trebuie sa stii); math `## 1. Harta exercitiilor` (Ex. / Ce se cere / Tehnica / Pagina).

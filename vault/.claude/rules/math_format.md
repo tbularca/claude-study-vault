@@ -7,7 +7,7 @@ paths:
 
 # Math formatting: colours, callouts, figures beside text
 
-Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `materiale_md/` and `rezolvari/`) and `matematica_baza/`. A new math course gets added to `paths:`. Reference note: `Y1H1_algebra/cursuri_md/algebra_c5_2026-11-03.md`. This adds formatting only; the content rules of each folder (1:1 transcription, section layout, `_ex` files) stay as they are.
+Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `materiale_md/`, `rezolvari/`, `subiecte_examen/`) and `matematica_baza/`. A new math course gets added to `paths:`. Reference note: `Y1H1_algebra/cursuri_md/algebra_c5_2026-11-03.md`. This adds formatting only; the content rules of each folder (1:1 transcription, section layout, `_ex` files) stay as they are.
 
 ## Colours
 
@@ -42,6 +42,10 @@ When the owner asks for a detailed explanation of an Calculus exercise ("explica
 - A figure where it shows a step (e.g. how a substitution maps the bounds).
 
 Without such a request, solutions keep the default format (one section per exercise: what it tests, the steps, the answer). Algebra and `matematica_baza/` are not covered.
+
+## 3D figures: consider TikZ
+
+Before drawing any figure in space (solids, planes, lines, surfaces, volumes), weigh TikZ (`.figuri/gen_tikz.py`, `tikz-3dplot`) and use it only where it makes sense. It does when points have real 3D coordinates, the view angle matters or labels need LaTeX: one pair of angles replaces a projection computed by hand. It does not for plane figures, graphs of one variable or schematic sketches (`gen_svg.py`, `gen_algebra.py`). TikZ hides no lines: find the faces turned away from the viewer and dash their edges. Its labels are outlines, so `culori_figura.py` cannot read them: colour the text by hand. Existing figures are not redrawn for this.
 
 ## Figures beside text
 

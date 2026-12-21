@@ -135,7 +135,7 @@ Global rules in `~/.claude/rules/` load in every project; a vault folder rule lo
 - [figures.md](vault/.claude/rules/figures.md) (`.figuri/`, `**/img/`): every figure in the vault (`.figuri/` scripts and all `img/` folders). Covers how figures are made, not how the notes around them are written.
 - [glossary.md](vault/.claude/rules/glossary.md) (`setup/glossaries/`, `**/glos*.md`): the glossaries and their map, all in `setup/glossaries/`. Format adapted from mattpocock/skills (MIT), `GLOSSARY-FORMAT.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`.
 - [latex.md](vault/.claude/rules/latex.md) (`latex/`): `latex/` only.
-- [math_format.md](vault/.claude/rules/math_format.md) (`Y1H1_calculus/`, `Y1H1_algebra/`, `matematica_baza/`): the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `materiale_md/` and `rezolvari/`) and `matematica_baza/`. A new math course gets added to `paths:`. Reference note: `Y1H1_algebra/cursuri_md/algebra_c5_2026-11-03.md`. This adds formatting only; the content rules of each folder (1:1 transcription, section layout, `_ex` files) stay as they are.
+- [math_format.md](vault/.claude/rules/math_format.md) (`Y1H1_calculus/`, `Y1H1_algebra/`, `matematica_baza/`): the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `materiale_md/`, `rezolvari/`, `subiecte_examen/`) and `matematica_baza/`. A new math course gets added to `paths:`. Reference note: `Y1H1_algebra/cursuri_md/algebra_c5_2026-11-03.md`. This adds formatting only; the content rules of each folder (1:1 transcription, section layout, `_ex` files) stay as they are.
 - [mocs.md](vault/.claude/rules/mocs.md) (`[0-9][0-9][0-9]_*.md`, `**/[0-9][0-9][0-9]_*.md`): MOC files (`NNN_*.md`), `001_materii.md` and the `moc` property of notes. Not a format rule for the notes themselves.
 - [network_designs.md](vault/.claude/rules/network_designs.md) (`network_designs/`): `network_designs/` only. Does not apply to `cert/` notes.
 - [projects.md](vault/.claude/rules/projects.md) (`projects/`): `projects/` only (code documentation). Does not apply to `c_cpp/`, course or any other notes.
@@ -215,7 +215,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 1 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 0 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.
