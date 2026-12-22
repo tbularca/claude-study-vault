@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 50
+revision: 51
 last_edited: 2026-12-22
 ---
 
@@ -22,7 +22,7 @@ The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It r
 - a bibliography as the last `##` section where one is required (essays, presentation folders, research notes, spec sheets, project docs, Claude's how-it-works notes; never in an `.excalidraw.md` drawing), and none in a note that cites by links; inside it, every URL starts its own line;
 - AI research kept apart: the `ai-research` tag only in `research/`, the warning callout on every research note, no link into `research/` from any other note, no run of 12 words copied from a research note's own prose, and no citation of a page a research note ranks tier 3 or did not save;
 - exercise files the progress plugin can read: in an `exercitii/` or `exercises/` folder, every exercise starts with a `**N.**` line and no number repeats;
-- explanations that rest on the course: in an Calculus transcription, no web link and no saved web page inside a "Ce se intampla de fapt" callout; the "Unde apare in practica" callout may have them;
+- explanations that rest on the course: in an Calculus or Algebra transcription, no web link and no saved web page inside a "Ce se intampla de fapt" callout; the "Unde apare in practica" callout may have them;
 - punctuation left behind: no line of prose starts with a full stop, comma, semicolon or colon, as happens when a formula is moved to its own `$$` line and the full stop stays below it;
 - decision files in `setup/decisions/`: an NNNN-slug name, a `status`, the Door, Blast radius and Source lines, no bibliography;
 - spec sheets in `specs/`: a `<topic>-spec.md` name, the `spec` tag used nowhere else, a `status` of draft, accepted, built or dropped, and the sections that status requires, in order (a draft from Goal to Comparison plus Open questions and References; an accepted or built sheet also Decision, Design and Build plan);

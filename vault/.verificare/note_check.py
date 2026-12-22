@@ -28,7 +28,7 @@ What is checked, per note:
   `glossary` tag, no bibliography; a glossary also gets glossary_check.py's
   format check (frontmatter, sections, entries); a glossary.md or
   glosar.md elsewhere is reported as misplaced;
-- an Calculus transcription: no web source (URL or .surse/web/ page) in a
+- an Calculus or Algebra transcription: no web source (URL or .surse/web/ page) in a
   "Ce se intampla de fapt" callout, which rests on the course only
   (explanation_source_problems; decision 0060);
 - no line of prose starts with the punctuation that ends the line before
@@ -228,8 +228,9 @@ BIBLIOGRAPHY_OPTIONAL = re.compile(
 RESEARCH_FOLDER = "research/"
 RESEARCH_TAG = "ai-research"
 RESEARCH_CALLOUT = "> [!warning] AI research: leads, not facts"
-# The callout of the Calculus transcriptions that explains the course from
+# The callout of the math transcriptions that explains the course from
 # the course alone (course_pdf_transcriptions.md, Explanation blocks).
+EXPLANATION_FOLDERS = ("Y1H1_calculus/materiale_md/", "Y1H1_algebra/materiale_md/")
 EXPLANATION_HEADER = "> [!tip]- Ce se intampla de fapt"
 WEB_SOURCE = re.compile(r"https?://|\.surse/web/")
 # Punctuation alone at the start of a line, quote and list markers skipped
@@ -720,12 +721,12 @@ def exercise_problems(path: str, prose: list[str]) -> list[str]:
 
 
 def explanation_source_problems(path: str, lines: list[str]) -> list[str]:
-    """Web sources inside the explanation callouts of an Calculus transcription.
+    """Web sources inside the explanation callouts of a math transcription.
 
     Reads the raw lines: a saved page is named in inline code, which the
     prose lines no longer hold.
     """
-    if not path.startswith(derivations.APPLICATION_BLOCK_FOLDER):
+    if not path.startswith(EXPLANATION_FOLDERS):
         return []
     problems = []
     in_explanation = False
