@@ -30,18 +30,19 @@ Examples: `Y1H1_calculus/materiale_md/cap3_serii_numere_reale.md`, `Y1H1_algebra
 
 - Math in LaTeX; the source line lists `Note de baza:` (the `matematica_baza/` notes used).
 - Inside a section: explaining paragraphs, then the short math form (numbered method steps, a compact table of cases), then worked examples.
+- **Explanation blocks, Calculus only**: each `## N` ends with two collapsed callouts. `> [!tip]- Ce se intampla de fapt`: the intuition, with own computed examples ("Exemplu propriu"). `> [!abstract]- Unde apare in practica`, only where a source gives one: real applications, each linked to its page saved in `.surse/web/`. Analogies only from the course or those pages; calculations in the check file. Example: `cap6_3_derivate_partiale_diferentiabilitate.md`.
 - Math summary sections, in every transcription (not in `_rezolvat` files), as the **last two sections, after `## Pentru examen`**:
   - `## Tehnici (rezumat)`: a table with three columns. *Daca vezi* = the shape an exercise shows, *Faci* = the step to apply, *Unde* = the section that explains it, as plain `§N` (the headings carry a PDF page link, so they are not linked). Row from `matematica_baza/modul.md`: `$\lvert E \rvert < r$` | `$-r < E < r$ (un interval)` | `§4`.
   - `## Greseli frecvente`: a short list of the usual mistakes on this chapter, each followed by the correct version and a small counterexample (`modul.md`: "$|-x| = x$: corect este $|-x| = |x|$. Pentru $x = -3$, ...").
 - Check file `.verificare/<course>/<note>.py` for every calculation.
-- Subject map: a new chapter adds its definitions, criteria and formulas (short name, course reference or "" when it numbers nothing, page from the section heading) to `MATH_MAP` in `.figuri/gen_math_map.py`, as a new chapter entry `Cap. <N> <title>` (no lecture number, a split chapter: one entry per part, `Cap. <N> (<k>/<parts>) <title>`); then `python3 .figuri/gen_math_map.py <calculus|algebra>` and check the preview. No theorems.
+- Subject map: a new chapter adds its definitions, criteria and formulas to `MATH_MAP` in `.figuri/gen_math_map.py` (entry format in its docstring); then `python3 .figuri/gen_math_map.py <calculus|algebra>` and check the preview.
 
 ## Programming (`Y1H1_programming`)
 
 Example: `Y1H1_programming/materiale_md/cap2_sintaxa_si_semantica_cpp.md`.
 
 - The source's programs go in ```cpp blocks; every complete program (`int main`) is followed by a ```text block with its exact output, checked with `.verificare/cpp_blocks.py <note.md>`.
-- Technical terms: Romanian word with the English term in parentheses **every time**, inside explanatory parentheses too (**functii** (functions); "programul (traduci algoritmul (algorithm) ...)"). Same for Computing. Only these two courses. Apply it with `python3 .verificare/termeni_en.py <note>` after writing; the terms are in `.verificare/<course>/termeni_en.tsv` (a new term goes there first), a note-only list in `.verificare/<course>/<note>.termeni_en.tsv` (Programming C1: "instruction"; C2 and the exam model: "statement"). Then read the diff and fix words used in another sense: a note-list row with `-` as English drops that course term for the note (lab 9: `clasa` = airplane class). `--check` must report 0. Linux parallels in one line where they help (`return 0` = `echo $?`).
+- Technical terms: Romanian word with the English term in parentheses **every time**, inside explanatory parentheses too (**functii** (functions); "programul (traduci algoritmul (algorithm) ...)"). Same for Computing. Only these two courses. Apply it with `python3 .verificare/termeni_en.py <note>` after writing (course and per-note term lists: its docstring; a new term goes in the course list first), then read the diff and fix words used in another sense with a per-note `-` row (lab 9: `clasa` = airplane class). `--check` must report 0. Linux parallels in one line where they help (`return 0` = `echo $?`).
 - Links to `c_cpp/`: the English topic note on the same subject goes in the source line (`In english: [[<note>]]`), and a section whose topic a `c_cpp/` section covers starts with one line `In english: [[<note>#<heading>|<heading>]].` Only real matches, found by grepping the `c_cpp/` headings (example: `cap8_tablouri.md`).
 - `## Pentru examen` as a numbered list with "(sectiunea N)".
 

@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 16
-last_edited: 2026-12-21
+revision: 17
+last_edited: 2026-12-22
 ---
 
 # How Claude works: from a source to a note
@@ -36,7 +36,7 @@ Course notes are in Romanian without diacritics, with the English technical term
 
 ## 4. The note
 
-A transcription of a course PDF opens with two short blocks (a summary, and why the chapter matters), then has one numbered section per topic of the source with a link to its PDF pages, and ends with what to know for the exam; math chapters add a table of techniques and a list of common mistakes. A transcription of a scan is the opposite: exactly what is on the sheet, in the same order and words, with only a short list of key formulas on top. Errors in the source are corrected in the text, and a footnote shows what the source had. Requests the owner wrote on the sheet ("de ce?") get a short collapsed answer at that spot. Foundation notions get a one-line link to the matching `matematica_baza/` section.
+A transcription of a course PDF opens with two short blocks (a summary, and why the chapter matters), then has one numbered section per topic of the source with a link to its PDF pages, and ends with what to know for the exam; math chapters add a table of techniques and a list of common mistakes. In Calculus, every section also ends with two collapsed blocks: the intuition behind it, with small computed examples, and, where a saved web page gives one, a real application linked to that page. A transcription of a scan is the opposite: exactly what is on the sheet, in the same order and words, with only a short list of key formulas on top. Errors in the source are corrected in the text, and a footnote shows what the source had. Requests the owner wrote on the sheet ("de ce?") get a short collapsed answer at that spot. Foundation notions get a one-line link to the matching `matematica_baza/` section.
 
 A worked solution (`_rezolvat`) has one section per exercise: what it tests, the steps, the answer. In Programming, from lab 8 on, each section opens with the exercise statement copied word for word from the PDF, code included, without diacritics. In Calculus, when the owner asks for a detailed explanation of one exercise, Claude rewrites that section in a longer form, written into the note with a short summary in chat: a plan first (the target form and why the method leads there), then one step per operation, each explained before its formula and checked where it can be, and the final arithmetic line by line.
 
@@ -63,6 +63,8 @@ Every note is listed in its folder's MOC (map of content, `NNN_<folder>.md`) wit
 At the end of the day, `close-session` runs `inchidere.sh`, which checks every changed note again, bumps its revision number, and the session is committed to git. From then on the note's history is in the git log.
 
 ## References
+
+Files read on 2026-12-22 (explanation blocks): `.claude/rules/course_pdf_transcriptions.md` (Calculus and Algebra).
 
 Files read on 2026-12-16 (scan homework): `.claude/rules/course_scan_transcriptions.md` (Who writes).
 

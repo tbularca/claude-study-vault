@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 22
-last_edited: 2026-12-15
+revision: 23
+last_edited: 2026-12-22
 ---
 
 # How Claude works: skills and agents
@@ -72,7 +72,7 @@ The owner sets the depth of each run: quick (up to 5 saved pages), standard (up 
 
 ## Where a note comes from
 
-Every note a builder or a skill creates names its direct parents in the frontmatter key `derived_from`: the book, course PDF or scan it was written from, a saved web page, or another note. Text the owner pasted in chat has no file, so it is written as the marker `chat`, which counts as a root of his at tier 2. The builder writes that list by hand, in the form the docstring of `.verificare/derivations.py` sets, then runs `derivations.py --write` on the note. The script follows the parents back to the roots and adds four computed keys, which no agent writes by reasoning: `roots` (every root the note comes from), `rewrites` (1 plus the longest parent path), `root_tier` (the weakest tier among the roots) and `from_sot` (true only when every root is the owner's file). A **root** is any file Claude did not write: the owner's files, saved web pages, text extracted into `.surse/`. Its **tier** says how far it can be trusted. A saved page carries its tier on a `Tier: N` line (without one it counts as tier 3), course material is tier 1, the owner's other files tier 2, and every book has a row in `.surse/tiers.tsv`, which `book-notes` asks the owner for when he adds one. Only the owner's files are the **source of truth**, so a note built on a saved page has a root but `from_sot: false`. A change upstream never touches the note itself, so at every close `inchidere.sh` recomputes the keys of every derived note, and `note_check.py` fails a stored value that disagrees with the parents. `latex-builder` writes a `.tex` document, not a note, so it writes no keys.
+Every note a builder or a skill creates names its direct parents in the frontmatter key `derived_from`: the book, course PDF or scan it was written from, a saved web page, or another note. Text the owner pasted in chat has no file, so it is written as the marker `chat`, which counts as a root of his at tier 2. The builder writes that list by hand, in the form the docstring of `.verificare/derivations.py` sets, then runs `derivations.py --write` on the note. The script follows the parents back to the roots and adds four computed keys, which no agent writes by reasoning: `roots` (every root the note comes from), `rewrites` (1 plus the longest parent path), `root_tier` (the weakest tier among the roots) and `from_sot` (true only when every root is the owner's file). A **root** is any file Claude did not write: the owner's files, saved web pages, text extracted into `.surse/`. Its **tier** says how far it can be trusted. A saved page carries its tier on a `Tier: N` line (without one it counts as tier 3), course material is tier 1, the owner's other files tier 2, and every book has a row in `.surse/tiers.tsv`, which `book-notes` asks the owner for when he adds one. Only the owner's files are the **source of truth**, so a note built on a saved page has a root but `from_sot: false`. One exception, for one case only: the explanation blocks of the Calculus transcriptions link saved Wikipedia pages that are never parents, so those notes keep the tier of the course (decision 0059). A change upstream never touches the note itself, so at every close `inchidere.sh` recomputes the keys of every derived note, and `note_check.py` fails a stored value that disagrees with the parents. `latex-builder` writes a `.tex` document, not a note, so it writes no keys.
 
 ## Rules around agents
 
@@ -111,6 +111,8 @@ Files read on 2026-12-12 (audit fixes, ticket 144.4): `.claude/agents/figure-bui
 
 Files read on 2026-12-09 (figure builder, ticket #120): `.claude/agents/figure-builder.md`, `.claude/knowledge/figure-design.md`, `specs/figure-builder-spec.md` (Design), `.claude/skills/book-notes/SKILL.md` and `.claude/skills/summary/SKILL.md` (Figures).
 
+
+Files read on 2026-12-22 (Calculus exception): `.verificare/derivations.py` (docstring, Exception).
 
 Files read on 2026-12-09 (derivation keys, ticket #113): `specs/derivation-map-spec.md` (Design), `.verificare/derivations.py` (docstring), `.verificare/inchidere.sh`, `.verificare/note_check.py` (docstring), `setup/glossaries/setup.md` (Root, Source of truth, Tier), `setup/decisions/0047-a-root-is-not-a-source-of-truth.md`, `.claude/rules/surse.md` (`tiers.tsv`), `.claude/agents/note-builder.md`, `.claude/agents/essay-builder.md`, `.claude/agents/presentation-builder.md`, `.claude/agents/researcher.md`, `.claude/agents/latex-builder.md` (Files), `.claude/skills/summary/SKILL.md`, `.claude/skills/book-notes/SKILL.md`.
 
