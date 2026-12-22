@@ -28,6 +28,12 @@ What is checked, per note:
   `glossary` tag, no bibliography; a glossary also gets glossary_check.py's
   format check (frontmatter, sections, entries); a glossary.md or
   glosar.md elsewhere is reported as misplaced;
+- an Calculus transcription: no web source (URL or .surse/web/ page) in a
+  "Ce se intampla de fapt" callout, which rests on the course only
+  (explanation_source_problems; decision 0060);
+- no line of prose starts with the punctuation that ends the line before
+  it, as when a formula moved to its own $$ line leaves its full stop
+  behind (stray_punctuation_problems);
 - a decision file in setup/decisions/: an NNNN-slug name, a `status`, the
   `Door:`, `Blast radius:` and `Source:` lines, no bibliography
   (decision_problems);
@@ -45,7 +51,7 @@ What is checked, per note:
   a style file .claude/knowledge/code-docs/<value>-style.md that exists
   (docs_style_problems; the property is not yet required);
 - a note carrying `derived_from`: the computed keys it stores (roots,
-  rewrites, root_tier, from_sot) agree with what
+  root_depth, root_tier, root_sot) agree with what
   derivations.py computes from its parents, and its parents can be derived
   (no cycle, no unresolved link); a note with none of the computed keys
   passes until the backfill makes them required (derivation_problems);
@@ -222,6 +228,12 @@ BIBLIOGRAPHY_OPTIONAL = re.compile(
 RESEARCH_FOLDER = "research/"
 RESEARCH_TAG = "ai-research"
 RESEARCH_CALLOUT = "> [!warning] AI research: leads, not facts"
+# The callout of the Calculus transcriptions that explains the course from
+# the course alone (course_pdf_transcriptions.md, Explanation blocks).
+EXPLANATION_HEADER = "> [!tip]- Ce se intampla de fapt"
+WEB_SOURCE = re.compile(r"https?://|\.surse/web/")
+# Punctuation alone at the start of a line, quote and list markers skipped
+STRAY_PUNCTUATION = re.compile(r"[\s>]*(?:[-*]\s+)?[.,;:](?:\s|$)")
 # Copy check (specs/research-notes-spec.md, Q6): a note outside research/ may
 # not reuse the agent's own wording. Mirrors the shingle method of
 # config_lib.py (SHINGLE_WORDS, WORD_PATTERN, shingles()); not imported,
@@ -707,6 +719,44 @@ def exercise_problems(path: str, prose: list[str]) -> list[str]:
     return []
 
 
+def explanation_source_problems(path: str, lines: list[str]) -> list[str]:
+    """Web sources inside the explanation callouts of an Calculus transcription.
+
+    Reads the raw lines: a saved page is named in inline code, which the
+    prose lines no longer hold.
+    """
+    if not path.startswith(derivations.APPLICATION_BLOCK_FOLDER):
+        return []
+    problems = []
+    in_explanation = False
+    for line_number, line in enumerate(lines, 1):
+        if line.startswith("> [!"):
+            in_explanation = line.rstrip() == EXPLANATION_HEADER
+        elif not line.startswith(">"):
+            in_explanation = False
+        if in_explanation and WEB_SOURCE.search(line):
+            problems.append(f"L{line_number}: web source in an explanation callout")
+    return problems
+
+
+def stray_punctuation_problems(prose: list[str]) -> list[str]:
+    """Prose lines that start with a full stop, comma, semicolon or colon.
+
+    Lines inside a multi-line $$ formula are skipped: a comma may start one.
+    """
+    problems = []
+    in_formula = False
+    for line_number, line in enumerate(prose, 1):
+        if not in_formula and STRAY_PUNCTUATION.match(line):
+            problems.append(
+                f"L{line_number}: line starts with punctuation: {line.strip()[:SNIPPET_CHARS]}"
+            )
+        # An odd number of $$ opens or closes a formula
+        if line.count("$$") % 2:
+            in_formula = not in_formula
+    return problems
+
+
 def decision_problems(path: str, text: str) -> list[str]:
     """A decision file that breaks the layout of setup_docs.md.
 
@@ -1110,6 +1160,10 @@ def check(path: str) -> list[str]:
         problems.append(bibliography)
     problems += bibliography_url_problems(prose)
     problems += exercise_problems(path, prose)
+    problems += explanation_source_problems(path, lines)
+    # A drawing's text is data written by the plugin, not prose
+    if not path.endswith(EXCALIDRAW_SUFFIX):
+        problems += stray_punctuation_problems(prose)
     problems += decision_problems(path, text)
     problems += spec_problems(path, text)
     problems += docs_style_problems(path, text)

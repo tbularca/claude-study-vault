@@ -13,7 +13,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 16.
 - **Rules:** 23 (5 global, 18 vault folder rules).
-- **Scripts:** 16 (.verificare 16), 8,043 lines of code.
+- **Scripts:** 16 (.verificare 16), 8,103 lines of code.
 - **Checks:** 38 config checks (18 of them gates).
 - **Hooks:** 3.
 
@@ -67,7 +67,7 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 ### Derivation
 
 - **Root**: A file whose content Claude did not write, where a derivation chain starts: a file the owner gives (book, PDF, picture, DOCX, EPUB, his own notes), a saved web page, or text extracted into `.surse/`. Not the same as a source of truth.
-- **Source of truth (SoT)**: the owner's own files: what he gives Claude (books, course PDFs, scans, pictures) and the notes he writes himself. Every source of truth is a root; a root Claude saved, such as a web page, is not a source of truth. Abbreviated SoT in the derivation key `from_sot`, true when every root of a note is a source of truth.
+- **Source of truth (SoT)**: the owner's own files: what he gives Claude (books, course PDFs, scans, pictures) and the notes he writes himself. Every source of truth is a root; a root Claude saved, such as a web page, is not a source of truth. Abbreviated SoT in the derivation key `root_sot`, true when every root of a note is a source of truth.
 - **Tier**: The trust level of a root, 1 (primary) to 3 (blogs, forums, marketing), as the researcher defines it; the owner's files are never 3: course material is 1, the rest 2, official books listed at 1.
 
 ## Session flow skills
@@ -123,7 +123,7 @@ An agent is a separate Claude with its own instructions and tools, started for o
 
 Global rules in `~/.claude/rules/` load in every project; a vault folder rule loads when a file under its folder is read or edited, and applies only there. A global rule is listed with the bold names that open its bullets; a folder rule with its Scope line and the paths that load it. More: [setup-rules-and-permissions](vault/setup/docs/setup-rules-and-permissions.md).
 
-- [answer-style.md](global/rules/answer-style.md) (global): Answer style: Big tasks only · Decisions state door and blast radius · Work out loud, compactly · No LaTeX in chat · A lone "." is a keep-alive
+- [answer-style.md](global/rules/answer-style.md) (global): Answer style: No verdict on my ideas unless something is wrong · Big tasks only · Decisions state door and blast radius · Work out loud, compactly · No LaTeX in chat · A lone "." is a keep-alive
 - [code.md](global/rules/code.md) (global): Code: Language checklists · Header · Comments say why, not what · English only · Names carry meaning · Layout · Plain over clever · Compound assignment · and 2 more
 - [shell-and-permissions.md](global/rules/shell-and-permissions.md) (global): Permissions, shell and tools: Ask before · External services: ask first, every time · Subagents: ask first, every time · No need to ask · Fixes outside the task get asked first · Leave existing code as it is · Git · Literal paths · and 1 more
 - [verification.md](global/rules/verification.md) (global): Verification: Verify claims, not just names · Self-confirmation is not verification · Sources only in files, no exceptions · Not found means out · Check before reporting done · Calculations and programs are verified by running them · A subagent's report is a claim, not evidence · Every reviewer finding gets one verdict, shown to the owner with the report, before anything is edited · and 4 more

@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 49
+revision: 50
 last_edited: 2026-12-22
 ---
 
@@ -22,9 +22,11 @@ The `PostToolUse` hook runs `hook_note_check.sh` after every Edit or Write. It r
 - a bibliography as the last `##` section where one is required (essays, presentation folders, research notes, spec sheets, project docs, Claude's how-it-works notes; never in an `.excalidraw.md` drawing), and none in a note that cites by links; inside it, every URL starts its own line;
 - AI research kept apart: the `ai-research` tag only in `research/`, the warning callout on every research note, no link into `research/` from any other note, no run of 12 words copied from a research note's own prose, and no citation of a page a research note ranks tier 3 or did not save;
 - exercise files the progress plugin can read: in an `exercitii/` or `exercises/` folder, every exercise starts with a `**N.**` line and no number repeats;
+- explanations that rest on the course: in an Calculus transcription, no web link and no saved web page inside a "Ce se intampla de fapt" callout; the "Unde apare in practica" callout may have them;
+- punctuation left behind: no line of prose starts with a full stop, comma, semicolon or colon, as happens when a formula is moved to its own `$$` line and the full stop stays below it;
 - decision files in `setup/decisions/`: an NNNN-slug name, a `status`, the Door, Blast radius and Source lines, no bibliography;
 - spec sheets in `specs/`: a `<topic>-spec.md` name, the `spec` tag used nowhere else, a `status` of draft, accepted, built or dropped, and the sections that status requires, in order (a draft from Goal to Comparison plus Open questions and References; an accepted or built sheet also Decision, Design and Build plan);
-- derivation keys: a note carrying `derived_from` must store computed keys (`roots`, `rewrites`, `root_tier`, `from_sot`) that agree with what `derivations.py` computes from its parents, and its parents must resolve without a cycle; a note with none of the computed keys still passes until the backfill makes them required, and `derived_from: []` is a warning, never counted;
+- derivation keys: a note carrying `derived_from` must store computed keys (`roots`, `root_depth`, `root_tier`, `root_sot`) that agree with what `derivations.py` computes from its parents, and its parents must resolve without a cycle; a note with none of the computed keys still passes until the backfill makes them required, and `derived_from: []` is a warning, never counted;
 - professional project docs: a `docs_style` field in a `projects/` note's frontmatter must name a style that has its file in `.claude/knowledge/code-docs/` (`<value>-style.md`), so a new style is accepted as soon as its file exists;
 - glossaries in their agreed form: a file in `setup/glossaries/` (a `glossary.md` or `glosar.md` left anywhere else is reported), only the `glossary` tag, a `language:` and a `folders:` list naming existing folders, no `moc:`, a terms section, a source line under every term. A word rejected by a glossary that governs the note is printed as a warning and not counted, so a study note is never blocked by it.
 
@@ -64,6 +66,8 @@ Problems in step 1 under Config are reported to the owner instead of fixed, beca
 A check that silently stops working looks exactly like a check that finds nothing. `note_check.py`, the config checks, the export build checks and the push anonymity check therefore each have a self-test that plants a known defect for every check and expects it to be caught. A new check is only accepted together with its planted defect, so the safety net cannot quietly develop holes.
 
 ## References
+
+Files read on 2026-12-22 (Calculus explanations): `.verificare/note_check.py` (docstring, `explanation_source_problems`, `stray_punctuation_problems`), `.verificare/note_check_selftest.py` (`DEFECTS`).
 
 Files read on 2026-12-12 (new checks, ticket 152.3): `.verificare/config_lib.py` (`check_selftests_in_proof`, `check_memory_status`, `check_decision_drift`, `check_emphasis_words`, `stale_names`, `frontmatter`).
 

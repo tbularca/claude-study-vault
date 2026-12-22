@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 17
+revision: 18
 last_edited: 2026-12-22
 ---
 
@@ -36,13 +36,13 @@ Course notes are in Romanian without diacritics, with the English technical term
 
 ## 4. The note
 
-A transcription of a course PDF opens with two short blocks (a summary, and why the chapter matters), then has one numbered section per topic of the source with a link to its PDF pages, and ends with what to know for the exam; math chapters add a table of techniques and a list of common mistakes. In Calculus, every section also ends with two collapsed blocks: the intuition behind it, with small computed examples, and, where a saved web page gives one, a real application linked to that page. A transcription of a scan is the opposite: exactly what is on the sheet, in the same order and words, with only a short list of key formulas on top. Errors in the source are corrected in the text, and a footnote shows what the source had. Requests the owner wrote on the sheet ("de ce?") get a short collapsed answer at that spot. Foundation notions get a one-line link to the matching `matematica_baza/` section.
+A transcription of a course PDF opens with two short blocks (a summary, and why the chapter matters), then has one numbered section per topic of the source with a link to its PDF pages, and ends with what to know for the exam; math chapters add a table of techniques and a list of common mistakes. In Calculus, every section also ends with two collapsed blocks: the intuition behind it, written only from the course and small computed examples, and, where a saved web page gives one, a real application, analogy or bit of history linked to that page. A transcription of a scan is the opposite: exactly what is on the sheet, in the same order and words, with only a short list of key formulas on top. Errors in the source are corrected in the text, and a footnote shows what the source had. Requests the owner wrote on the sheet ("de ce?") get a short collapsed answer at that spot. Foundation notions get a one-line link to the matching `matematica_baza/` section.
 
 A worked solution (`_rezolvat`) has one section per exercise: what it tests, the steps, the answer. In Programming, from lab 8 on, each section opens with the exercise statement copied word for word from the PDF, code included, without diacritics. In Calculus, when the owner asks for a detailed explanation of one exercise, Claude rewrites that section in a longer form, written into the note with a short summary in chat: a plan first (the target form and why the method leads there), then one step per operation, each explained before its formula and checked where it can be, and the final arithmetic line by line.
 
 A note names its sources by links: the source line under the intro links the course PDF or the book, and any other source is linked at the spot where it is used. A bibliography in APA 7 (`## Bibliografie` or `## References`) is kept only for essays, the files of a presentation folder (the presentation, its reading list and reading summaries; the slides themselves carry none), research notes, spec sheets, project docs, Claude's own docs and LaTeX documents. In both kinds, an idea taken from a source is cited once, where it first appears.
 
-The frontmatter of a new note lists its direct parents in `derived_from`, and `derivations.py --write` adds the keys computed from them (`roots`, `rewrites`, `root_tier`, `from_sot`); [[setup-skills-and-agents]] explains them.
+The frontmatter of a new note lists its direct parents in `derived_from`, and `derivations.py --write` adds the keys computed from them (`roots`, `root_depth`, `root_tier`, `root_sot`); [[setup-skills-and-agents]] explains them.
 
 ## 5. Figures
 

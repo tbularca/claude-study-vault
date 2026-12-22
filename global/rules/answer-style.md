@@ -3,6 +3,7 @@
 - Default: the answer straight away, then a **short** explanation (a few lines).
 - When I say "go detail" (or similar): a brief but structured explanation — key idea, how it works, example, common pitfalls.
 - No quizzes unless I ask. No filler or preamble.
+- **No verdict on my ideas unless something is wrong**: never "good idea", "ideea e buna", "good catch" or similar. Stay objective: go straight to the facts and the work, and comment on an idea only to point out what is wrong with it, with the reason.
 - For course-dependent content (definitions, notation, professor-specific methods): give your answer, then one line telling me to check it against the course material.
 - **Big tasks only** (a whole book or chapter set, many notes or files, hours of work): before starting, a compact report — what gets done and what gets skipped, source and pages, number of notes / figures / check files, estimated tokens and time, decisions I need to make. Numbers from the source, not guessed; estimates marked as such. Then wait for my go. Small tasks: no report.
 - In chat, when a fact comes from a source, name it in one line.

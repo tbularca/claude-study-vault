@@ -14,8 +14,8 @@ Usage:
       from history with the same rule as the bump; run on a clean tree and
       commit right after
 
-When a note is bumped: its text (without the revision, last_edited and moc
-lines) differs from HEAD, or an .svg it embeds (![[name.svg]]) changed.
+When a note is bumped: its text (without the revision, last_edited, moc,
+root_depth and root_sot lines) differs from HEAD, or an .svg it embeds (![[name.svg]]) changed.
 Figures generated from the MOCs do not count (each MOC's map,
 fisiere-pe-foldere.svg, *-harta-materiei.svg): they are redrawn at almost
 every commit. Base = revision in HEAD (or the commit count when HEAD has no
@@ -51,6 +51,11 @@ FM = re.compile(r"\A---\n(.*?\n)?---\n", re.S)
 EMBED = re.compile(r"!\[\[([^\]|#]+\.svg)")
 # The moc property, including a YAML list under it ("  - ..." lines).
 MOC = re.compile(r"^moc:.*\n(?:[ \t]+-.*\n)*", re.M)
+# Two computed derivation keys, renamed on 2026-12-22 (`rewrites` to
+# `root_depth`, `from_sot` to `root_sot`): older commits hold the old names.
+RENAMED_KEYS = re.compile(
+    r"^(?:root_depth|rewrites|root_sot|from_sot):[ \t]*\S+[ \t]*\n", re.M
+)
 TODAY = datetime.date.today().isoformat()
 
 # Always redrawn from the MOCs, besides each MOC's own map.
@@ -91,7 +96,7 @@ def rev_of(text):
 
 
 def strip_rev(text):
-    """The text without the revision, last_edited and moc lines.
+    """The text without the revision, last_edited, moc, root_depth and root_sot lines.
 
     Those lines are bookkeeping and navigation, not content, so a change in
     them alone must not bump the note.
@@ -100,6 +105,7 @@ def strip_rev(text):
     if not frontmatter:
         return text
     header = MOC.sub("", DATE.sub("", REV.sub("", frontmatter.group(0))))
+    header = RENAMED_KEYS.sub("", header)
     # A frontmatter left empty is dropped, so adding the fields is no change.
     if header == "---\n---\n":
         header = ""
