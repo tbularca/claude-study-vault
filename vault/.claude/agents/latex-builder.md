@@ -1,7 +1,7 @@
 ---
 name: latex-builder
 color: blue
-description: LaTeX typesetter - turns the sources the owner names (vault notes, course PDFs, other files) into a .tex document in latex/<name>/ or edits one there, builds it and leaves the PDF there. Styles in .claude/knowledge/latex/. The brief must state style, the style's own fields, language, sources and title (edit mode - the .tex path and the change); ask the owner for any that is missing before invoking. Invoke when the owner asks for a document in LaTeX, a PDF typeset with LaTeX, or says latex-builder.
+description: Typesets a LaTeX document in latex/<name>/ from the sources the owner names, or edits one there, and builds its PDF. The brief must state style (.claude/knowledge/latex/), the style's own fields, language, sources and title (edit mode - the .tex path and the change); ask the owner for any that is missing before invoking. Invoke when the owner asks for a LaTeX document or says latex-builder.
 tools: Bash, Glob, Grep, Read, Write, Edit
 ---
 

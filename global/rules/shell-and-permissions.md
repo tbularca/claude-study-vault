@@ -12,8 +12,9 @@
 
 ## Shell commands
 
-- **Literal paths** (absolute, or relative to the working directory) are the default: no shell variables, `$(...)` or `cd dir;` prefixes. Staying inside the working and extra directories is a rule, not a setting: `blockReadsOutsideWorkingDirectories` and `blockWritesOutsideWorkingDirectories` stay `false`. Lifting either block takes effect only after a restart; turning one on applies at once. Never propose a hook that blocks shell variables: one broke skills.
-- No heredocs for files and no inline Python (`python - <<EOF`): they prompt where simple commands don't.
+- **Literal paths** (absolute, or relative to the working directory) in every command that deletes, moves, overwrites or commits, so its target can be read before it runs: no shell variables, `$(...)` or `cd dir;` prefixes there. Read-only commands and scratchpad work may use them. Staying inside the working and extra directories is a rule, not a setting: `blockReadsOutsideWorkingDirectories` and `blockWritesOutsideWorkingDirectories` stay `false`. Lifting either block takes effect only after a restart; turning one on applies at once. Never propose a hook that blocks shell variables: one broke skills.
+- Heredocs and inline Python are for scratchpad scripts. A project file is created with Write and changed as Choosing the tool says.
+- **Outside bypass mode** the full ban is back: literal paths in every command, no heredocs, no inline Python (`python - <<EOF`), scratchpad included: there they prompt. `~/.claude/shell_rule_hook.py` blocks the last two.
 - Independent read-only commands go in parallel in the same turn, not chained with `;`/`&&`.
 - **Allow rules in `settings.json`:** never put `*` before the subcommand (`Bash(git -C * log)`). `*` matches spaces, so it also matches injected global options like `-c core.pager=<cmd>` that run arbitrary commands without a prompt. `*` only after the subcommand, with the literal path: `Bash(git -C <repos>/<name> log *)`.
 
@@ -25,8 +26,8 @@ The Claude in Chrome extension acts in my real Chrome with my sign-ins. Read pag
 
 Cost is the priority.
 
-1. **New file:** Write. Costs the same as a heredoc and doesn't prompt.
+1. **New file:** Write. Costs the same as a heredoc, and the edit hooks see it.
 2. **Small edit in a file already in context:** Edit.
-3. **Edit in a large file not yet read:** find the line with `grep -n`, read only that range, then Edit. If Edit refuses after a partial read, a single `sed -i` on the exact line is fine: reading the whole file costs more than the prompt.
+3. **Edit in a large file not yet read:** find the line with `grep -n`, read only that range, then Edit. If Edit refuses after a partial read, a single `sed -i` on the exact line is fine: reading the whole file costs more.
 4. **Same change in many files, or a bulk replacement:** one script, an existing one if it fits. Never read N files just to Edit them.
 5. **Reading:** `grep -n`, line ranges, extracted text instead of PDFs, `head`/`tail` to cap output. Don't re-read a file after editing it.

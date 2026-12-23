@@ -22,7 +22,7 @@ Search by what the old rule **required**, not only by its name: the headings, ma
 
 - Config: both `CLAUDE.md` files, `~/.claude/rules/`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/knowledge/`, `.claude/memory/`, and the spinner tips of `.claude/settings.json`, which restate rules in one line.
 - Scripts: `.verificare/`, `.figuri/`, `.surse/`, `.export/`, `.backup/` (constants, messages, docstrings, selftests).
-- Claude's docs: `setup/*.md` (the change log is history and stays as written) and `setup/decisions/`: a decision the change replaces gets `status: superseded by NNNN`, nothing else.
+- Claude's docs: `setup/docs/*.md`, `setup/glossaries/*.md` (the change log is history and stays as written; `setup/README.md` is generated) and `setup/decisions/`: a decision the change replaces gets `status: superseded by NNNN`, nothing else.
 
 Then search for rules that claim the same **slot** as the new rule without using its words: the last section of a note, its first line, a file name, a tag, a frontmatter key. A folder rule saying "every note ends with X" conflicts with a new last section and names nothing the old rule named. Search the folder rules for the slot's own words ("ends with", "last section", "first line", "named").
 
@@ -44,7 +44,7 @@ Tell the owner: the new wording, its door and blast radius (`~/.claude/rules/ans
 
 ## 5. Gates
 
-Run the commands under Proof in `.claude/rules/setup_changes.md`, plus this one, since a rule change can break notes; each must report 0 problems:
+Run the commands under Proof in `.claude/rules/setup_changes.md`, except `setup_changes.py --check` (it needs the entry of step 6), plus this one, since a rule change can break notes; each must report 0 problems:
 
 ```
 python3 .verificare/note_check.py --all

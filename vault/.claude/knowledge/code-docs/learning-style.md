@@ -1,6 +1,6 @@
 # Style: learning
 
-Shared by `code-docs-builder` and `code-docs-reviewer`, read when the brief or the overview's `docs_style` names `learning`. Learning docs teach the project code and the C++ behind it, to a reader who opens the code to learn from it. The reference implementation is `projects/<learning-project>-ref/`: when unsure, copy its structure. <project> keeps its older subsystem notes with a `## File reference` until its next full rewrite. What every kind of project doc shares (place, names, scope, figures, verification, the backticks and real-output rules) is in `.claude/rules/projects.md`.
+Shared by `code-docs-builder` and `code-docs-reviewer`, read when the brief or the overview's `docs_style` names `learning`. Learning docs teach the project code and the C++ behind it, to a reader who opens the code to learn from it. The model is `projects/<learning-project>-ref/`; until its next update it lacks the parts dated 2026-12-05 below (Documented line, Reading path, Practice, changelog, glossary), and for those this file decides. <project> keeps its older subsystem notes with a `## File reference` until its next full rewrite. What every kind of project doc shares (place, names, scope, figures, verification, the backticks and real-output rules) is in `.claude/rules/projects.md`.
 
 ## The notes, in reading order
 

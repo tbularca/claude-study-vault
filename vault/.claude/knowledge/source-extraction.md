@@ -10,7 +10,7 @@ Scratch files go in the session scratchpad (a subfolder per task), never inside 
 
 | Format | How |
 |--------|-----|
-| PDF, EPUB or DOCX in a vault `materiale/` folder | Read `.surse/<same path>.txt` (PDF pages split by form feed; EPUB chapters start with `== <title>`, cite by chapter). If it is missing or older than the source: `bash .surse/extrage_txt.sh`. |
+| PDF, EPUB or DOCX in a vault `materiale/` folder | Read `.surse/<same path>.txt` (PDF pages split by form feed; EPUB chapters start with `== <title>`, cite by chapter). If it is missing or older than the source: `bash .surse/extrage_txt.sh`. A read-only reviewer runs `pdftotext` into the scratchpad instead, as for other PDFs. |
 | Other PDF | `pdftotext -layout <file> <tmp>/out.txt`; page N = text after the (N-1)th form feed. |
 | Scanned PDF (no text layer) | `pdftoppm -png -r 120 -f N -l N <file> <tmp>/p`, then Read the PNG. Only the pages you need. |
 | Other EPUB | `python3 -I .surse/epub_txt.py <file> > <tmp>/out.txt` (chapters in spine order; exits 2 on DRM). |

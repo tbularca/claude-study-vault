@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 16
-last_edited: 2026-12-18
+revision: 17
+last_edited: 2026-12-23
 ---
 
 # How Claude works: rules and permissions
@@ -15,7 +15,7 @@ Every new rule passes one test before it is written: does it hold in any project
 
 The config is kept lean by giving each kind of detail one home. Always-loaded files hold only what applies in every session. Detail about one folder goes in that folder's rule. How a script works goes in its docstring, and a rule names the script in one line. A skill's or agent's procedure stays in its own file, and `CLAUDE.md` says only when to use it. When a script, skill, agent or folder is added, renamed or changed, every config line that describes it is fixed in the same task.
 
-A change to the setup is done when it fits the whole system, not when it works. The principle is in `~/.claude/CLAUDE.md`; the vault's own list is `.claude/rules/setup_changes.md`, which loads when a skill, agent, script or setting is read or edited. It asks three things. Does the new piece fit: a name like its family, an existing mechanism reused before a new one is added, and always-loaded text only for what every session needs? Is it registered where its kind is listed: the folder's rule file, the tables of [[setup-skills-and-agents]], the vault map, the file lists of the change log gate, the export's list of files? And is it covered: a planted defect for a new check, an allow rule or a deliberate lack of one, the `rule-change` skill for a replaced rule? The proof is four commands that must report 0 problems, and an audit that raises nothing new on the changed files.
+A change to the setup is done when it fits the whole system, not when it works. The principle is in `~/.claude/CLAUDE.md`; the vault's own list is `.claude/rules/setup_changes.md`, which loads when a skill, agent, script or setting is read or edited (of the knowledge files, only `config/` loads it; the others are read during note and code work). It asks three things. Does the new piece fit: a name like its family, an existing mechanism reused before a new one is added, and always-loaded text only for what every session needs? Is it registered where its kind is listed: the folder's rule file, the tables of [[setup-skills-and-agents]], the vault map, the file lists of the change log gate, the export's list of files? And is it covered: a planted defect for a new check, an allow rule, or an `ask` rule for a script that must ask the owner every time, the `rule-change` skill for a replaced rule? The proof is a list of commands that must each report 0 problems, and an audit that raises nothing new on the changed files.
 
 Rules also grow from mistakes. When Claude makes the same mistake twice, or the owner repeats a correction from an earlier session, Claude proposes the exact wording of a rule that would have prevented it, in the file where it belongs. A one-off slip does not become a rule.
 
@@ -57,9 +57,11 @@ Some of those decisions are kept after they are made. A decision that would surp
 
 ## Shell habits
 
-Shell commands use literal paths by default: no shell variables, no `$(...)`, no `cd dir;` prefixes. Since 2026-11-20 `blockReadsOutsideWorkingDirectories` is `false`: the read block could not resolve such commands and asked the owner for confirmation even in bypass mode, even for a path inside the vault, so reading only from the working and extra directories is a rule Claude follows. `blockWritesOutsideWorkingDirectories` is `false` too: when it was `true`, it also refused every edit to a settings file, so no settings change could be made. Lifting either block takes effect only after a restart; turning one on applies at once. New files are written with the Write tool, not heredocs, and independent read-only commands run in parallel. The tool is chosen by token cost first: a targeted `grep -n` and a line range instead of reading a whole file.
+A shell command that deletes, moves, overwrites or commits uses literal paths: no shell variables, no `$(...)`, no `cd dir;` prefixes. Until 2026-12-23 this held for every command, to avoid permission prompts; bypass mode shows none, so read-only commands and scratchpad work are free of it there; in any other mode the full ban applies again (decision 0064). There the hook `~/.claude/shell_rule_hook.py` stops heredocs and inline Python before they run and tells Claude what to use instead; shell variables stay a written rule, since a hook on them broke skills (decision 0010). Since 2026-11-20 `blockReadsOutsideWorkingDirectories` is `false`: the read block could not resolve such commands and asked the owner for confirmation even in bypass mode, even for a path inside the vault, so reading only from the working and extra directories is a rule Claude follows. `blockWritesOutsideWorkingDirectories` is `false` too: when it was `true`, it also refused every edit to a settings file, so no settings change could be made. Lifting either block takes effect only after a restart; turning one on applies at once. The owner's default mode is `bypassPermissions`, where allow rules have no effect and a command with no rule runs without a prompt; an `ask` rule still prompts. So the three commands that must ask him every time (`config_check.py --set-budget`, `rename_file.py --apply`, `gen_drawio.py`) have `ask` rules in `.claude/settings.json`. New project files are written with the Write tool, not heredocs, so the note check hook sees them, and independent read-only commands run in parallel. The tool is chosen by token cost first: a targeted `grep -n` and a line range instead of reading a whole file.
 
 ## References
+
+Files read on 2026-12-23 (audit fixes, ticket 164.9): `.claude/settings.json`, `~/.claude/settings.json`, `.claude/rules/setup_changes.md`, and the Claude Code pages on permission modes and permissions (code.claude.com/docs/en/permission-modes, code.claude.com/docs/en/permissions).
 
 Files read on 2026-12-15 (credits, ticket 156.2): `setup/docs/setup-credits.md`, the saved pages `.surse/web/concept-bezos-2015-letter-pdf.txt` (one-way and two-way doors) and `.surse/web/concept-nygard-adr.txt`.
 

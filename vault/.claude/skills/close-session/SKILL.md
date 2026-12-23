@@ -23,7 +23,8 @@ Exception: if notes were committed mid-session without a close (e.g. a commit th
 ## 3. Fix only what it prints
 
 - Vault map lines (folders only), MOC lines, failing notes (or the check, if the note is right), missing check files for notes with calculations. Rerun the failing part only.
-- Lines under `## 1. Config` are reported to the owner and written under Open / next. They are fixed only on his OK: config edits are not pre-approved. The exception is a `setup_changes.py` line naming a file of this session: write its change log entry (step 1, pre-approved) and rerun that check.
+- Lines under `## 1. Config` are reported to the owner and written under Open / next. They are fixed only on his OK: config edits are not pre-approved. The exception is a `setup_changes.py` line naming a file of this session: write its change log entry (step 1, pre-approved) and rerun that check. A `setup_export.py` line also stops step 6, so ask the owner about its fix now, before the log entry is written.
+- Any other line (backup age, pruned tickets, figure drift, derivations) is reported to the owner; one that needs work goes under Open / next.
 
 ## 4. Merge the pending logs
 
@@ -39,6 +40,7 @@ Other sessions half-closed with the `pending-log` skill leave entries in `setup/
 2. Append this session's entry to today's log, one file per day, in the format below. Recount N after the merge: the number `inchidere.sh` printed is out of date if pending entries went into today's log.
 3. Include the verification result: files checked, N/N passed, fixes made.
 4. Read the log back to confirm it landed, and that `setup/logs/pending/` holds only `.gitkeep`.
+5. Delete `.claude/resume.md` if it exists (pre-approved): this is the last open session, so the handover's work is in the log. If it names open work the log does not, add that under Open / next first.
 
 ## 6. Export, commit and push the export repos
 

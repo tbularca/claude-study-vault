@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # AAR (what the setup should learn from a session)
 
-Adapted from mattpocock/skills (MIT), `skills/engineering/retro/SKILL.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`. Name from the U.S. Army's After Action Review: compare the intended outcome with the actual one, then keep what worked and change what did not, without assigning blame (https://en.wikipedia.org/wiki/After-action_review, `.surse/web/concept-aar-wikipedia.txt`). Called `retro` until 2026-12-15.
+Adapted from mattpocock/skills (MIT), `skills/engineering/retro/SKILL.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`.
 
 An AAR changes the environment Claude works in, not the work the session produced: it asks what in the setup let a struggle happen, and proposes the check, pointer or rule that prevents it next time. It only proposes; nothing changes until the owner picks a proposal. It is never a step of `close-session`. Arguments: $ARGUMENTS (an older session to review, if the owner names one)
 
@@ -26,7 +26,7 @@ Look for these, each only where the session gives a reason:
 - **Automated checks:** a mistake a check could have caught. First read whether one exists but is not wired (`inchidere.sh`, the PostToolUse hook, the self-tests): then wiring it is the finding. A mechanical rule (a pattern, a name, a placement) gets a check, never only a sentence: a `@check` in `config_lib.py` or a check in `note_check.py`, each with its planted defect.
 - **Rules:** a judgement call the session got wrong, or that the owner corrected, goes in the rule file where its kind belongs (`~/.claude/CLAUDE.md`, "Before writing a new rule"). A correction the owner repeated from an earlier session is always a proposal (`~/.claude/rules/verification.md`, "Turn repeated corrections into rules"). An existing rule that misled gets a rewrite or a removal.
 - **Always-loaded text:** steering in `CLAUDE.md`, the global rules or `MEMORY.md` that belongs in a path-scoped rule, a skill or a docstring. Look at it when the size budget is close (`config_audit.py --sizes`).
-- **Tool economy:** a call that cost far more than it returned: a whole file read for one line, a check run on the whole vault for one note, a prompt that a literal path would have avoided (`~/.claude/rules/shell-and-permissions.md`, token cost first).
+- **Tool economy:** a call that cost far more than it returned: a whole file read for one line, a check run on the whole vault for one note (`~/.claude/rules/shell-and-permissions.md`, token cost first).
 - **No-ops:** a line in a steering file that changed nothing in the session where it applied.
 - **Information access:** information Claude needed and could not reach (a folder outside the working directories, a site that refuses automated reads, a log no file keeps).
 

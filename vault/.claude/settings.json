@@ -1,5 +1,10 @@
 {
   "permissions": {
+    "ask": [
+      "Bash(*python* *config_check.py --set-budget *)",
+      "Bash(*python* *rename_file.py --apply *)",
+      "Bash(*python* *gen_drawio.py *)"
+    ],
     "allow": [
       "Bash(bash .verificare/moc_check.sh)",
       "Bash(python3 .surse/pagina.py *)",
@@ -15,6 +20,7 @@
       "Bash(python3 .verificare/glossary_check.py --map)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/glossary_check.py)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/note_check.py *)",
+      "Bash(python3 .verificare/backup_age.py)",
       "Bash(python3 .verificare/schimbate.py)",
       "Bash(python3 .verificare/schimbate.py *)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/schimbate.py)",
@@ -82,6 +88,7 @@
       "Bash(~/.local/share/vault-verify/bin/python .verificare/config_audit.py)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/config_audit.py *)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/config_selftest.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/audit_findings.py *)",
       "Bash(~/.local/share/vault-verify/bin/python .export/setup_export.py --check)",
       "Bash(python3 .verificare/setup_changes.py)",
       "Bash(python3 .verificare/setup_changes.py *)",

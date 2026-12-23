@@ -45,6 +45,6 @@ scanf("%s", name);          // BAD: no bound, overflows on 20+ chars
 scanf("%19s", name);        // GOOD: width = size - 1
 
 p = realloc(p, n);          // BAD: on failure p is lost (leak)
-tmp = realloc(p, n);        // GOOD
-if (tmp == NULL) { /* handle, p still valid */ } else p = tmp;
+resized = realloc(p, n);    // GOOD
+if (resized == NULL) { /* handle, p still valid */ } else p = resized;
 ```

@@ -1,6 +1,6 @@
 # Figure design: what makes a figure good
 
-Shared by `figure-builder`: the agent draws a set's figure list in one run. The main session reads it only when it draws the figures itself (`figures.md`, Who draws a set; decision 0050). How a figure is stored, named, generated and previewed is set by `.claude/rules/figures.md`, including Source first (every label tied to a source place). This file judges only the design. It applies to new and changed figures; existing ones are not redrawn for it.
+Shared by `figure-builder`, which draws a set's figure list in runs of at most 15 (decision 0053). The main session reads it only when it draws the figures itself (`figures.md`, Who draws a set). How a figure is stored, named, generated and previewed is set by `.claude/rules/figures.md`, including Source first (every label tied to a source place). This file judges only the design. It applies to new and changed figures; existing ones are not redrawn for it.
 
 Source tags, each with its printed page or section: [Tu] Tufte, "The Visual Display of Quantitative Information", 2nd ed.; [Wi] Wilke, "Fundamentals of Data Visualization"; [Re] Read, "Communication Patterns" (all three in `misc/materiale/`, summarized in the `misc/tufte-*`, `misc/wilke-*` and `misc/read-*` notes); [GT] Google Technical Writing Two, Illustrations (`.surse/web/tw2-illustrations.txt`); [GS] Google developer style guide, Images (`.surse/web/google-style-images.txt`); [UML] OMG UML 2.5.1 (`.surse/web/uml-2-5-1.txt`), by clause.
 

@@ -42,7 +42,7 @@ When the owner asks for a detailed explanation of an Calculus exercise ("explica
 - Values computed earlier name where they come from; the final arithmetic is split into numbered lines.
 - A figure where it shows a step (e.g. how a substitution maps the bounds).
 
-Without such a request, solutions keep the default format (one section per exercise: what it tests, the steps, the answer). Algebra and `matematica_baza/` are not covered.
+Without such a request, solutions keep the format of their transcription rule. Algebra and `matematica_baza/` are not covered.
 
 ## 3D figures: consider TikZ
 

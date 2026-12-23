@@ -2,15 +2,16 @@
 paths:
   - "Y*H*_*/materiale_md/**"
   - "Y*H*_*/rezolvari/**"
+  - "Y*H*_*/subiecte_examen/**"
 ---
 
 # Transcriptions and solutions of course PDFs (`Y*H*_*/materiale_md/`, `Y*H*_*/rezolvari/`)
 
-Scope: `materiale_md/` and `rezolvari/` in the course folders only: the md version of a source from `materiale/` (lecture, lab guide) in `materiale_md/`, and solved exercise sheets / exam models / tests / homework in `rezolvari/` (`cursuri.md`, Layout). Not for handwritten scans (`cursuri_md/`, rule `course_scan_transcriptions.md`), nor for the solved homework scans in `rezolvari/` (`<subj>_t<N>_..._rezolvat.md`: `course_scan_transcriptions.md`, Solved homework), not for `matematica_baza/` notes. Procedure: the `summary` skill. Each course keeps the format its existing transcriptions already use: the common part below, plus its own section. When unsure, open the course's existing transcription named in its section and copy its shape.
+Scope: `materiale_md/`, `rezolvari/`, `subiecte_examen/` in the course folders only: the md version of a source from `materiale/` (lecture, lab guide), and solutions: exercise sheets / tests / homework in `rezolvari/`, exam papers in `subiecte_examen/` (`cursuri.md`, Layout). Not for handwritten scans (`cursuri_md/`, rule `course_scan_transcriptions.md`), nor for the solved homework scans in `rezolvari/` (`<subj>_t<N>_..._rezolvat.md`: `course_scan_transcriptions.md`, Solved homework), not for `matematica_baza/` notes. Procedure: the `summary` skill. Each course keeps the format its existing transcriptions already use: the common part below, plus its own section. When unsure, open the course's existing transcription named in its section and copy its shape.
 
 ## Name and tags
 
-- Name: as in `cursuri.md` (Layout): same name as the source; solved exercise sheets, exam models and tests `<source>_rezolvat.md`, in `rezolvari/`.
+- Name: as in `cursuri.md` (Layout): same name as the source; solutions `<source>_rezolvat.md`.
 - Tags: the course tag(s) from `cursuri.md` (Per course); a solution adds `rezolvat`. Transcriptions get no type tag.
 
 ## Common format (every course)

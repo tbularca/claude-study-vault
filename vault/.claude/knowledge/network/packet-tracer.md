@@ -14,7 +14,7 @@ Packet Tracer version: not recorded yet (Help > About).
 | 3650-24PS | l3switch | G1/0/1 - G1/0/24, G1/1/1 - G1/1/4 | unverified; may need a power supply added in the Physical tab |
 | PC, Server | host, server | Fa0 (FastEthernet0) | unverified |
 
-## Commands the generator emits
+## Generated commands whose Packet Tracer support is in doubt
 
 | Command (net_config.py) | Source | Status in PT |
 |---|---|---|
@@ -30,6 +30,8 @@ Packet Tracer version: not recorded yet (Help > About).
 | `switchport trunk encapsulation dot1q` (only with `trunk_encap: true`) | [[trunk-config-dtp]] | unverified which PT switches need it |
 | `switchport nonegotiate` on 2960 and 3650 trunks | [[trunk-config-dtp]] | unverified |
 | `spanning-tree mode rapid-pvst` on the 2960 | [[stp-modes-config]] | unverified |
+| `spanning-tree guard root` on distribution ports | [[root-loop-guard]] | unverified |
+| `no ip dhcp snooping information option` on the 2960 | [[dhcp-snooping]] | unverified |
 | `encapsulation dot1q <vlan> native` on ISR4331 subinterfaces | [[inter-vlan-routing]] | unverified |
 | `ip nat inside source list 1 interface ... overload` | [[nat-config]] | unverified |
 

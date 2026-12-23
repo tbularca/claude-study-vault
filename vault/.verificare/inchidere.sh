@@ -45,6 +45,10 @@ python3 .verificare/plugin_shared_check.py | grep -v "^0 problem(s) in "
 $VERIFY_PYTHON .verificare/push_check_selftest.py | grep -v " 0 problems$"
 # The ticket queue rules (subtickets, auto-close, prune by group) must hold.
 $VERIFY_PYTHON .verificare/tickets_selftest.py | grep -v " 0 problems$"
+# The findings files of config audits must be read and applied exactly.
+$VERIFY_PYTHON .verificare/audit_findings_selftest.py | grep -v " 0 problems$"
+# The hook of the shell rule (~/.claude) must block and let through as designed.
+$VERIFY_PYTHON .verificare/shell_rule_hook_selftest.py | grep -v " 0 problems$"
 
 # Backups run only by hand: warn when a destination falls behind.
 echo "## 1. Backup"

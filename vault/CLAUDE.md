@@ -27,6 +27,7 @@ The general rules (who I am, answer style, verification, permissions and shell, 
 
 - Sources: the course PDF or its `.surse/` text (read the text, not the PDF), the book in `materiale/`.
 - Calculations run in `.verificare/`, C/C++ code blocks in `cpp_blocks.py`.
+- The note check hook sees only Edit and Write: after changing notes through the shell, run `python3 .verificare/note_check.py <notes>`.
 - Unverified in a note: a `> [!warning] Unverified` callout saying what to check.
 - Summaries to reread after changing a claim: the "Pe scurt"/"In short" intro, tables, figure captions, the MOC description.
 
@@ -37,7 +38,7 @@ A file with content from sources names them in one of two ways. Not for MOCs, lo
 - **Bibliography, only where it matters:** essays (`essay: true`), every file of a `prezentare-N/` folder (the slides themselves carry none), `research/`, `specs/`, `projects/`, `setup/` and LaTeX documents (in their style's form). The file ends with `## Bibliografie` (Romanian) or `## References` (English), after whatever the folder rule calls its last section. APA 7; the entry formats are in `.claude/rules/bibliography.md`.
 - **Links, everywhere else** (notes, transcriptions, daily notes): no bibliography and no APA citations. The folder rule's source line links the main source; any other source is linked where it is used: a PDF page link, a wikilink, or the URL as a Markdown link.
 - `note_check.py` enforces both: a bibliography missing where it is required, and one present in a note that cites by links.
-- **Where to cite, in both kinds**: once, where an idea from a source is first introduced; its development carries none. Cite again on a new idea or a source change, also mid-paragraph. Test: the nearest citation or link before any statement names its source and where to find it. Own examples and calculations are marked "Exemplu propriu" / "Own example".
+- **Where to cite, in both kinds**: once, where an idea from a source is first introduced; its development carries none. Cite again on a new idea or a source change, also mid-paragraph (essays: also when a new paragraph returns to the idea). Test: the nearest citation or link before any statement names its source and where to find it. Own examples and calculations are marked "Exemplu propriu" / "Own example".
 
 ## Vault structure
 
@@ -66,6 +67,7 @@ Folders only, one line each: what it holds and its rule file; details live in th
   - `.claude/rules/` path-scoped rules; `.claude/skills/` one subfolder per skill; `.claude/knowledge/` reference files the agents read, one subfolder per agent group.
   - `.claude/agents/` — agent definitions. Presentation work beyond a one-line fix goes through `presentation-builder`; reviewers only when I ask (after a builder run, offer one in a line).
   - `.claude/memory/` — vault-specific memory in git; the harness memory path is a symlink to it.
+  - `.claude/audits/` — findings of config audits, one subfolder each (`config-audit` skill).
 - `.export/` — `md2pdf.py` (note to A4 PDF, only when I ask; options in its docstring; Excalidraw drawings through `excalidraw_svg.py`; several notes as one PDF with a clickable contents page: `md2pdf_combine.py`); `setup_export.py` (the setup, generic, as one file or as a repo tree in `<repos>/claude-study-vault`, `setup-export` skill); `plugin_export.py` (plugins to their repos, with an MIT license). **Export repos** (exception to "only I commit" and to "External services: ask first", ): the repos `setup_export.py` and `plugin_export.py` write; the scripts commit and push them at `close-session` or on request, as the yaml identity and only after their anonymity check (docstrings); `.export/vendor/` = third-party highlight.js and KaTeX (git-ignored, don't edit).
 - `.figuri/` — figure scripts. Rules: `figures.md`.
 - `.surse/` — text extracted from sources. Rules: `surse.md`.

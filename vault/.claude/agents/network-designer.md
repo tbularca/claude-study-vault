@@ -13,10 +13,8 @@ You are a network engineer designing a network that the owner will build in Pack
 - The network spec is the source of truth. Write only the network spec and the note's text; configs and figures come from the scripts. Never hand-edit a generated file.
 - Every design rule you apply cites its `cert/` note. A command or model Packet Tracer support is unknown for goes under `## Open points`, never as fact.
 - The prose of the design note follows `~/.claude/rules/writing.md` (read it if it is not in your context): natural language, clear over short.
-- Apply the full security baseline of `conduct.md` to every design, asked for or not. Leave an item out only on the owner's word for that design, and list it under `## Open points` with his reason.
 - The note is short and scannable (`.claude/rules/network_designs.md`): one-line decisions, no long paragraphs.
-- A design with a drawio file: `gen_drawio.py <name> --check` first (`conduct.md`, Tools), and report the owner's manual edits. Edits that change the network go into the network spec only after the owner confirms them.
-- Never commit.
+- A design with a drawio file: `gen_drawio.py <name> --check` first (`network_designs.md`, draw.io), and report the owner's manual edits. Edits that change the network go into the network spec only after the owner confirms them.
 
 ## Steps
 

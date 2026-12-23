@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 87
-last_edited: 2026-12-22
+revision: 88
+last_edited: 2026-12-23
 ---
 
 # How Claude works: one session
@@ -18,7 +18,7 @@ Before the owner types anything, the always-loaded files enter the context and t
 
 Then comes the start routine of the vault `CLAUDE.md` (skipped for a standalone question). Claude reads the last `## Session` entry of the latest log in `setup/logs/`, any half-closed entries waiting in `setup/logs/pending/`, the latest daily note and `.claude/resume.md` if it is newer than the latest log. That is enough to know where the work stopped.
 
-After a `wrapup` and `/clear`, the `pickup` skill replaces this routine. It reads the handover in `.claude/resume.md`, checks that it is still current (did a session close after it? do the files on disk match the state it describes?), loads exactly the files the handover says to read, and then stops. Nothing starts until the owner says go. If the handover is missing or malformed, `pickup` says so and refuses to rebuild one from memory: a guessed handover is worse than none.
+After a `wrapup` and `/clear`, the `pickup` skill replaces this routine (`close-session` deletes the handover once its work is logged). It reads the handover in `.claude/resume.md`, checks that it is still current (did a session close after it? do the files on disk match the state it describes?), loads exactly the files the handover says to read, and then stops. Nothing starts until the owner says go. If the handover is missing or malformed, `pickup` says so and refuses to rebuild one from memory: a guessed handover is worse than none.
 
 ## While working
 

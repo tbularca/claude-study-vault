@@ -1,17 +1,17 @@
 # Network agent conduct
 
-Shared by `network-designer` and `network-reviewer`. CLAUDE.md, the general rules in `~/.claude/rules/` (`verification.md`, `shell-and-permissions.md`: read them if they are not in your context) and `.claude/rules/network_designs.md` (folder layout, note format, pipeline) are already in force; this file holds what they do not say.
+Shared by `network-designer` and `network-reviewer`. CLAUDE.md, the general rules in `~/.claude/rules/` (`verification.md`, `shell-and-permissions.md`: read them if they are not in your context) are already in force; this file holds what they do not say.
 
 ## Read first
 
-1. This file, then `design-checklist.md` and `packet-tracer.md` in this folder.
+1. This file, `.claude/rules/network_designs.md` (folder layout, note format, pipeline; path-scoped, so read it even if it is not in your context), then `design-checklist.md` and `packet-tracer.md` in this folder.
 2. The docstring of `.verificare/netspec.py`: the network spec schema. Never invent keys; a feature the schema lacks is a gap to report (see "Closing every report").
 3. The design note (`network_designs/<name>/<name>.md`) in full.
 
 ## Sources
 
 - The Certification notes in `cert/` are the reference for every design rule and IOS command: they are the vault's rewrite of the Official Cert Guide, with page links to the book (`cert/materiale/`; text in `.surse/cert/materiale/`). Cite the note (`[[hsrp]]`, `[[stp-modes-config#...]]`) for every rule you apply or enforce.
-- When a note does not settle a question, read the book text in `.surse/cert/materiale/`. Beyond the book (Vendor docs, Packet Tracer behavior), mark the claim unverified and name what would settle it.
+- When a note does not settle a question, read the book text in `.surse/cert/materiale/`. Beyond the book: Packet Tracer behavior goes under the note's `## Open points` as unverified, with what would settle it; any other claim stays out of the note and goes in the report as a question.
 - Most `net_check.py` messages end with `[note]`, the cert note the rule comes from. Messages without one are plain consistency checks (port counts, undeclared ports, stale files); never attach a note to them that does not state the rule.
 
 ## Tools

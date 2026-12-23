@@ -3,7 +3,7 @@ paths:
   - "research/**"
   - "specs/**"
   - "projects/**"
-  - "setup/**"
+  - "setup/docs/**"
   - "Y*H*_*/prezentare-*/**"
   - "Y*H*_*/evaluare_continua-*/**"
 ---

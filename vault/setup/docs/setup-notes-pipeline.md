@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 19
-last_edited: 2026-12-22
+revision: 20
+last_edited: 2026-12-23
 ---
 
 # How Claude works: from a source to a note
@@ -48,7 +48,7 @@ The frontmatter of a new note lists its direct parents in `derived_from`, and `d
 
 Figures are SVG, never ASCII art, drawn by Python scripts in `.figuri/` (one generator per course or folder, for example `gen_algebra.py`) into the `img/` folder next to the note. A figure in space may be drawn with TikZ instead (`gen_tikz.py`), where real 3D coordinates or the view angle matter (`math_format.md`, 3D figures). A curve is computed from the actual function, not sketched. Before a figure function is written, every label and arrow is tied to a place in a source, and the function's docstring names that source (`figures.md`, Source first). Only the new or changed figures are generated, and each is previewed as a PNG and looked at before it goes in the note; the preview judges only the layout. On a scan, a drawing that sits beside the text on the sheet floats beside the text in the note too. In math notes, a symbol that names an element of a figure takes that element's colour in the text, applied by `culori_figura.py`; symbols that belong together are all coloured or all black, and subscripts stay black (`math_format.md`).
 
-Who draws is decided like who writes (decision 0050). The builders never draw: each puts the embed line and caption in its note and lists its figures with the source place of every label, and the skill merges them into one **figure list** for the set. On a big set, or on the owner's word, one `figure-builder` run draws the whole list, so the design rules are loaded once; otherwise the main session draws. Whoever draws reads `.claude/knowledge/figure-design.md`, the design rules of Tufte, Wilke, Read, Google's illustration guidance and UML, and checks each preview against its checklist; the main session reads it only when it draws itself.
+Who draws is decided like who writes (decisions 0050, 0053). The builders never draw: each puts the embed line and caption in its note and lists its figures with the source place of every label, and the skill merges them into one **figure list** for the set. On a big set, or on the owner's word, `figure-builder` draws the whole list, in runs of at most 15 figures under one OK, so the design rules are loaded once per run; otherwise the main session draws. Whoever draws reads `.claude/knowledge/figure-design.md`, the design rules of Tufte, Wilke, Read, Google's illustration guidance and UML, and checks each preview against its checklist; the main session reads it only when it draws itself.
 
 ## 6. The check file
 

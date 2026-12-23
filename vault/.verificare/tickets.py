@@ -20,6 +20,7 @@ Usage (run with the vault venv, it has PyYAML):
     tickets.py reopen 5            # back to open, owner and reason cleared
     tickets.py set 5 priority low  # change one field: title, priority,
                                  # deadline (YYYY-MM-DD or none), ref, notes
+    tickets.py set 5 notes "..."   # replaces the old notes: repeat what holds
     tickets.py list --all          # include done and cancelled tickets
     tickets.py prune --days 14     # delete tickets closed more than 14 days ago,
                                    # after archiving each as one line
@@ -190,7 +191,8 @@ def validate_ticket(ticket):
     """Check one ticket's fields; dates are normalised to date objects."""
     where = f"ticket {ticket.get('id', '?')}"
     for field in ("id", "title", "priority", "status"):
-        if field not in ticket:
+        # An empty value is dropped on save, so the next load would fail.
+        if ticket.get(field) is None:
             raise QueueError(f"{where}: missing '{field}'")
     if ticket["priority"] not in PRIORITIES:
         raise QueueError(f"{where}: priority must be one of {PRIORITIES}")
@@ -403,6 +405,15 @@ def sort_key(ticket):
     return (PRIORITIES.index(ticket["priority"]), deadline, id_parts(ticket["id"]))
 
 
+def is_stale_claim(ticket):
+    """True for a claim older than STALE_CLAIM_DAYS. Claims made before the
+    'claimed' field existed have no date and never count."""
+    claimed_on = ticket.get("claimed")
+    if ticket["status"] != "claimed" or not claimed_on:
+        return False
+    return (today() - claimed_on).days > STALE_CLAIM_DAYS
+
+
 def is_closed(ticket):
     return ticket["status"] in CLOSED_STATUSES
 
@@ -475,12 +486,16 @@ def format_ticket(ticket, use_color=False, children=(), indent=""):
     blocked_children = sum(1 for t in children if t["status"] == "blocked")
     if blocked_children:
         details.append(f"{blocked_children} blocked")
+    # The welcome screen hides subtickets, so their stale claims show here.
+    stale_children = sum(1 for t in children if is_stale_claim(t))
+    if stale_children:
+        details.append(f"{stale_children} stale claim(s)")
     if ticket["status"] == "claimed":
         claim = f"claimed by {ticket.get('owner') or '?'}"
-        claimed_on = ticket.get("claimed")
-        # Claims made before the 'claimed' field existed have no date.
-        if claimed_on and (today() - claimed_on).days > STALE_CLAIM_DAYS:
-            claim += f" since {claimed_on}, stale? (reopen if that session ended)"
+        if is_stale_claim(ticket):
+            claim += (
+                f" since {ticket['claimed']}, stale? (reopen if that session ended)"
+            )
         details.append(claim)
     elif ticket["status"] == "blocked":
         reason = ticket.get("blocked_reason") or "no reason given"
@@ -742,7 +757,7 @@ def cmd_add(args):
         if duplicate:
             raise QueueError(
                 f"looks like #{duplicate['id']} '{duplicate['title']}'; "
-                "update that ticket (set ... notes) or use --force"
+                "update that ticket (set ... notes replaces the old notes) or use --force"
             )
         if parent:
             # Priority and deadline come from the parent unless given (grill Q9).

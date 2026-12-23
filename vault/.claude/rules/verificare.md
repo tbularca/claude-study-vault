@@ -41,7 +41,8 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 
 - `cuvinte_slide.py <prezentare.md>`: spoken words per slide vs the time; used by the presentation agents.
 - `latex_build.py <folder>` and `latex_figs.py <dest> <note.md>...`: used by `latex-builder` (`latex.md`).
-- `config_audit.py [--sizes]`: one section per check of `config_lib.py` for the `config-reviewer` agent: load cost, candidates (never a verdict), then the gate checks; `--plan`, `--record`, `--changed-count`: the audit plan and its coverage record (docstring).
+- `config_audit.py [--sizes]`: one section per check of `config_lib.py` for the `config-reviewer` agent: load cost, candidates (never a verdict), then the gate checks; `--plan`, `--record`, `--record-from`, `--changed-count`: the audit plan and its coverage record.
+- `audit_findings.py check|list|apply PATH...`: the findings files of a config audit; run by `config-reviewer` (`check`) and the `config-audit` skill.
 - `config_lib.py`: the config checks and the discovery of config files, shared by the three `config_*` scripts. A new config check goes here as one `@check` function, with its planted defect in `config_selftest.py` (how: its docstring).
 - `tickets.py`: the ticket queue in `.claude/tickets.yaml` and its read-only views in `setup/tickets/` (docstring); hooks `welcome` (SessionStart) and `sync` (UserPromptSubmit); `show` feeds the `ticket-list` skill; `inchidere.sh` runs `prune` and `tickets_selftest.py`.
 - `netspec.py` (network spec schema, docstring), `net_check.py <design>`, `net_config.py <design>`: the network design pipeline (`network_designs.md`).
@@ -49,4 +50,4 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 - `rename_file.py OLD NEW... [--apply]`: renames through the Obsidian CLI, then fixes what Obsidian cannot and lists plain-text mentions for review; dry run by default.
 - `project_drift.py [name...]`: the docs in `projects/<name>/` against their repo (file tables, repo paths named in the notes, repo changes after a note's last edit); every line is a candidate. Run by the `drift-report` skill, never at session close.
 
-All scripts print only problems plus a total. Python: `~/.local/share/vault-verify/bin/python` (sympy + pyyaml venv; setup: `run.py` docstring).
+Check scripts print only problems plus a total. Python: `~/.local/share/vault-verify/bin/python` (sympy + pyyaml venv; setup: `run.py` docstring).

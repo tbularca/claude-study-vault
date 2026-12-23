@@ -1,6 +1,9 @@
 ---
 paths:
-  - "setup/**"
+  - "setup/docs/**"
+  - "setup/changelog/**"
+  - "setup/decisions/**"
+  - "setup/README.md"
 ---
 
 # Claude's own docs (`setup/`)

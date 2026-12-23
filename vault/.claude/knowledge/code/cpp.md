@@ -26,7 +26,7 @@ Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (
 | **I/F** interfaces, functions | I.11 never transfer ownership by raw pointer; F.2 one operation per function; F.15/F.16 pass by the right mechanism; F.18 sink by value; F.21 struct/tuple over output params |
 | **C** classes | C.20 Rule of Zero; C.21 define or `=delete` all five; C.35 virtual destructor in a polymorphic base; C.46 `explicit` single-argument constructors; C.67 polymorphic class suppresses copy |
 | **ES** expressions | ES.20 always initialize; ES.47 `nullptr`; ES.49 named casts only, no C-style casts |
-| **E** errors | E.1 one error strategy (exceptions, codes or `std::expected`) used consistently; E.12 `noexcept` only when it cannot throw |
+| **E** errors | E.1 one error strategy (exceptions, codes or `std::expected` (C++23)) used consistently; E.12 `noexcept` only when it cannot throw |
 | **Con/CP/SF** | Con.4 `constexpr` constants; CP.2 no data races; CP.20 RAII locks; CP.42 wait with a predicate; SF.7 no `using namespace` in headers |
 
 ## Style rules (professional)
@@ -107,7 +107,7 @@ Build-file rules and CMake traps are in `cmake.md`. Use the project's standard (
 ## Suggestions
 
 - Parameter passing (F.15-F.18): small trivially-copyable by value; read-only non-trivial by `const&`; read-only string as `std::string_view`; sink by value then `std::move`; ownership transfer as `std::unique_ptr<T>` by value; non-owning nullable `T*`, non-null `T&`.
-- `[[nodiscard]]` where ignoring the result is a bug; `enum class` over plain `enum`; `std::optional`/`std::variant`/`std::expected` over sentinels and output params.
+- `[[nodiscard]]` where ignoring the result is a bug; `enum class` over plain `enum`; `std::optional`/`std::variant`/`std::expected` (C++23) over sentinels and output params.
 - Copies in hot paths: `reserve()` a known size, `emplace_back` for in-place construction. Returning a `std::string` by value is fine (Per.1).
 - `const` correctness, include hygiene, no leftover `std::cout` debugging.
 - Pre-increment wherever the result is unused: `++i` and `++it` as a loop step or as a statement. `it++` copies the old iterator only to throw the copy away.

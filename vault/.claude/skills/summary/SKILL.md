@@ -26,7 +26,7 @@ Read only what this session itself uses; a builder reads its own rules and sourc
 | lecture, lab guide, book chapter | `<source>.md` (same name as the source) | course tag(s) only |
 | exercise sheet, exam model, test | `<source>_rezolvat.md` | course tag(s) + `rezolvat` |
 
-A transcription goes in the course `materiale_md/`, a `_rezolvat` solution in its `rezolvari/` (naming and folders: `cursuri.md`, Layout). Exception: Ethics book chapters are summaries in `prezentare-N/`, named and formatted as in `cursuri.md` (Y1H1_ethics). `Y1H1_english/`: solve tests or exercises only when the owner asks.
+A transcription goes in the course `materiale_md/`, a `_rezolvat` solution in its `rezolvari/`, an exam paper's in `subiecte_examen/` (naming and folders: `cursuri.md`, Layout). Exception: Ethics book chapters are summaries in `prezentare-N/`, named and formatted as in `cursuri.md` (Y1H1_ethics). `Y1H1_english/`: solve tests or exercises only when the owner asks.
 
 State the file name, the folder and the planned figures in one line and continue. Wait for the owner's OK only for a chapter set or a whole book (the big-task report of `answer-style.md`).
 
@@ -45,8 +45,8 @@ Add a figure wherever it makes a concept clearer, in the generator `figures.md` 
 
 ## 5. Verify
 
-1. For every calculation or program, write the check file `.verificare/<course>/<note>.py`. A `_rezolvat` file whose answers come from the professor's key must have every answer checked by running it.
-2. Run `.verificare/verifica_schimbate.py`. Fix the note, or the check if the note is right, until it reports 0 problems.
+1. For every calculation, write the check file `.verificare/<course>/<note>.py`; a C/C++ program gets its ```text output block instead, checked by `cpp_blocks.py`. A `_rezolvat` file whose answers come from the professor's key must have every answer checked by running it.
+2. Run `python3 .verificare/verifica_schimbate.py`. Fix the note, or the check if the note is right, until it reports 0 problems.
 3. Reread the "Pe scurt" block and the figure captions against the final text.
 4. A note written here gets a writing pass: every sentence of its prose against `.claude/knowledge/note-writing.md`, with the criteria of its language. A builder already made this pass on its own file.
 

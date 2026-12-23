@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 1
-last_edited: 2026-12-15
+revision: 2
+last_edited: 2026-12-23
 ---
 
 # How Claude works: credits for borrowed work
@@ -29,7 +29,7 @@ The table names each idea's original author, which the repos above do not always
 | One-way and two-way doors | Jeff Bezos, 2015 letter to Amazon shareholders: consequential, irreversible decisions are one-way doors, to be made slowly; most decisions are two-way doors, which "you can reopen" | the door label of every decision put to the owner (`~/.claude/rules/answer-style.md`), via Pocock's `pr` skill; [[setup-rules-and-permissions]] |
 | Ubiquitous language | Eric Evans, *Domain-Driven Design*, quoted in Pocock's `skills` README: conversations and code "derived from the same domain model" | the glossaries, one agreed word per concept (`.claude/rules/glossary.md`), via Pocock's `domain-modeling` skill; [[setup-skills-and-agents]] |
 | Architecture decision records | Michael Nygard, "Documenting Architecture Decisions" (2011): a short text file per decision, with its context, status and consequences | the decision files in `setup/decisions/`, via Pocock's `ADR-FORMAT.md`; [[setup-rules-and-permissions]] |
-| Shotgun Surgery and Divergent Change | Martin Fowler, *Refactoring*, ch. 3, the code smells Pocock's `code-review` skill takes as its baseline | the Overlap and Many jobs checks of `config-reviewer`; [[setup-skills-and-agents]] |
+| Shotgun Surgery and Divergent Change | Martin Fowler, *Refactoring*, ch. 3, the code smells Pocock's `code-review` skill takes as its baseline | the Overlap and Many jobs finding types of `config-reviewer`; [[setup-skills-and-agents]] |
 | After Action Review | the U.S. Army: compare the intended outcome with the actual one, keep what worked, change what did not, without blame | the name of the `aar` skill; [[setup-skills-and-agents]] |
 | SAY AGAIN | radio procedure words: "I have not understood your message, please say again" | the name of the `say-again` skill; [[setup-skills-and-agents]] |
 

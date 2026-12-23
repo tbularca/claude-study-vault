@@ -18,10 +18,10 @@ Arguments: $ARGUMENTS
 The session file is ground truth; by now the context may already be compacted. Do not read the file itself (megabytes). Take four small extracts:
 
 ```
-ls -lt ~/.claude/projects/<vault-slug>/*.jsonl | head -1
+ls -lt ~/.claude/projects/<vault-slug>/*.jsonl | head -3
 ```
 
-The newest file is this session (its mtime is seconds old). In the commands below, `"$F"` stands for that literal path: paste it in, never set a variable (`~/.claude/rules/shell-and-permissions.md`: literal paths are the default).
+The newest file is usually this session. With other sessions open it can be theirs: check that the last prompts of the first extract are this conversation's, otherwise take the next newest file. In the commands below, `"$F"` stands for that path: paste it in, since a variable does not last from one command to the next.
 
 What the owner asked, in order:
 

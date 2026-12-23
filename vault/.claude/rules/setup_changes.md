@@ -2,7 +2,7 @@
 paths:
   - ".claude/skills/**"
   - ".claude/agents/**"
-  - ".claude/knowledge/**"
+  - ".claude/knowledge/config/**"
   - ".claude/settings.json"
   - ".claude/budget.tsv"
   - ".verificare/*.py"
@@ -13,7 +13,7 @@ paths:
 
 # Changes to the setup
 
-Scope: every file that steers Claude in this vault: `.claude/` (rules, skills, agents, knowledge, `settings.json`, `budget.tsv`), the scripts in `.verificare/` and `.export/`, the setup map generators in `.figuri/`, both `CLAUDE.md` files and `~/.claude/rules/`. Not for notes. Rule files are not in `paths:` because they are read during note work; a rule is changed through the `rule-change` skill, which ends with this list.
+Scope: every file that steers Claude in this vault: `.claude/` (rules, skills, agents, knowledge, `settings.json`, `budget.tsv`), the scripts in `.verificare/` and `.export/`, the setup map generators in `.figuri/`, both `CLAUDE.md` files and `~/.claude/rules/`. Not for notes. Rule files and the other knowledge files are not in `paths:` because they are read during note and code work; a rule is changed through the `rule-change` skill, which ends with this list, and before a knowledge file is edited, this list is read.
 
 A change to the setup is done when it fits the whole system, not when it works. Before reporting it done, walk the three lists and run the proof.
 
@@ -38,7 +38,7 @@ One line where its kind is listed:
 ## Covered
 
 - A new check gets its planted defect in `config_selftest.py`, `note_check_selftest.py`, for a build check of `setup_export.py` in `setup_export_selftest.py`, or, for the push anonymity check, `push_check_selftest.py`; a new rule of `tickets.py` gets its case in `tickets_selftest.py`.
-- A script that may run without a prompt gets its allow rule in `.claude/settings.json`; one that must ask the owner every time gets none, and its docstring says so.
+- A script that may run without a prompt gets its allow rule in `.claude/settings.json`; one that must ask the owner every time gets an `ask` rule there, and its docstring says so (the owner runs in bypass mode, where a missing allow rule prompts nobody and an `ask` rule still does).
 - A replaced or reversed rule goes through the `rule-change` skill, so the old version is gone everywhere.
 
 ## Proof
@@ -53,6 +53,8 @@ python3 .verificare/setup_changes.py --check
 ~/.local/share/vault-verify/bin/python .verificare/push_check_selftest.py
 ~/.local/share/vault-verify/bin/python .verificare/setup_export_selftest.py
 ~/.local/share/vault-verify/bin/python .verificare/tickets_selftest.py
+~/.local/share/vault-verify/bin/python .verificare/audit_findings_selftest.py
+~/.local/share/vault-verify/bin/python .verificare/shell_rule_hook_selftest.py
 python3 .verificare/note_check_selftest.py
 python3 .verificare/plugin_shared_check.py
 ```

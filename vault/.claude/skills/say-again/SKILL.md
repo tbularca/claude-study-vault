@@ -5,7 +5,7 @@ description: Re-pitch the last reply that did not land - a little context first,
 
 # Say again (re-pitch the last reply)
 
-Adapted from mattpocock/skills (MIT), `skills/productivity/wait-what/SKILL.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`. Its name is the radio procedure word SAY AGAIN, "I have not understood your message, please say again" (https://en.wikipedia.org/wiki/Procedure_word, `.surse/web/concept-procedure-word-wikipedia.txt`). Called `wait-what` until 2026-12-15.
+Adapted from mattpocock/skills (MIT), `skills/productivity/wait-what/SKILL.md`; license in `.claude/knowledge/config/mattpocock-skills-license.md`.
 
 The last reply did not land. Say it again, better, not longer. Arguments: $ARGUMENTS (the part that was unclear, if the owner named one; otherwise the whole last reply)
 

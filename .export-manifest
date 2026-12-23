@@ -8,6 +8,7 @@ global/rules/shell-and-permissions.md
 global/rules/verification.md
 global/rules/writing.md
 global/settings.json
+global/shell_rule_hook.py
 global/statusline.sh
 global/themes/setup.json
 vault/.claude/agents/code-developer.md
@@ -84,6 +85,7 @@ vault/.claude/skills/summary/SKILL.md
 vault/.claude/skills/ticket-list/SKILL.md
 vault/.claude/skills/wrapup/SKILL.md
 vault/.gitignore
+vault/.verificare/audit_findings.py
 vault/.verificare/config_audit.py
 vault/.verificare/config_check.py
 vault/.verificare/config_lib.py

@@ -42,7 +42,7 @@ Add a figure wherever a mechanism, flow or curve can be drawn, in the folder's g
 
 ## 5. Verify
 
-1. Run `.verificare/verifica_schimbate.py`. Fix the note, or the check if the note is right, until it reports 0 problems. A changed note with nothing to compute goes in `.verificare/fara_calcule.txt`.
+1. Run `python3 .verificare/verifica_schimbate.py`. Fix the note, or the check if the note is right, until it reports 0 problems. A changed note with nothing to compute goes in `.verificare/fara_calcule.txt`.
 2. Every book error, contested or unverified claim found gets a line in the book's doubts memory naming the note (new book: create `<author>-book-doubts.md` and its line in `source-doubts-index.md`).
 3. Reread each note's `In short`, tables and figure captions against the final text.
 5. A note written here gets a writing pass: every sentence of its prose against `.claude/knowledge/note-writing.md`, with the criteria of its language. A builder already made this pass on its own file.

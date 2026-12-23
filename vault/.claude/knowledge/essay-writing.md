@@ -10,12 +10,6 @@ Distilled from the four guides summarized in `misc/`. Source tags: [P] Peterson 
 2. Between guides, Peterson has a slight advantage, then Harvard.
 3. Payne and FAMP fill what those two leave open. FAMP sets the norm for Romanian essays where Peterson and Harvard are silent.
 
-## Asked at every essay start [T]
-
-- **Language:** Romanian or English. No default, never inferred from the sources.
-- **Vocabulary:** (a) student, formal, (b) student, natural, or (c) full formal. See Vocabulary.
-- If the assignment does not give them: topic or question, word limit, citation style.
-
 ## Standing rules [T]
 
 - **Student level, in options a and b.** the owner must be able to have written it: no word or construction he would not use himself. Option c lifts this limit, not the duty to defend the text: the explanations gloss every word above student level.

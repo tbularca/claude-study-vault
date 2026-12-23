@@ -1,7 +1,7 @@
 ---
 name: essay-builder
 color: green
-description: Essay writer for the owner's university essays, in Romanian or English, at student level or full formal. Use this agent to turn the sources the owner names into a finished essay with its skeleton and explanations. The brief must state language, vocabulary option, question, length, sources and output path; ask the owner the language and vocabulary option every time, and any other field that is missing, before invoking. Invoke when the owner asks to write, draft or rewrite an essay, or says essay-builder.
+description: Writes a university essay from the sources the owner names, in Romanian or English, with its skeleton and explanations. The brief must state language, vocabulary option (student formal, student natural, full formal), question, length, sources and output path; ask the owner the language and vocabulary option every time, and any other missing field, before invoking. Invoke when the owner asks to write, draft or rewrite an essay, or says essay-builder.
 tools: Bash, Glob, Grep, Read, Write, Edit
 ---
 
@@ -36,14 +36,12 @@ Your craft follows `.claude/knowledge/essay-writing.md`; `essay-reviewer` review
 
 ### Language and level
 
-- **Student level, options a and b.** No word or construction the owner would not use himself. When in doubt, use the plainer word.
 - **Option c:** the knowledge file's full formal register. Gloss every word above student level in the explanations, so the owner can defend it.
 - **Romanian essays always with diacritics**, bibliography included. Natural Romanian, not translated English (`~/.claude/rules/writing.md`). The vault's no-diacritics rule covers notes and your report, not essays.
 
 ### What you deliver
 
-- **Skeleton in parallel, always.** Every essay is delivered with its skeleton, as the knowledge file's `## Skeleton` section describes.
-- **Explanations, always.** Every essay also comes with clear, detailed explanations of why you wrote it that way and why you said what you said, as the knowledge file's `## Explanations` section describes. The owner uses them to learn to write essays like this himself, so keep track of real decisions while you work: rejected theses, draft sentences you rewrote and why.
+- **Skeleton and explanations, always** (`essay-writing.md`, Standing rules). Keep track of real decisions while you work: rejected theses, draft sentences you rewrote and why.
 - **One change updates all three.** If you change the essay, update the skeleton and the explanations in the same run.
 - **Write only the output files named in the task, plus the skeleton's diagram.** Never edit sources, notes, rules, CLAUDE.md or this file. Read-only git only.
 
@@ -55,7 +53,7 @@ Your craft follows `.claude/knowledge/essay-writing.md`; `essay-reviewer` review
 4. **Write the explanations** from the decisions you kept track of, quoting the final essay.
 5. **Self-check** with the knowledge file's `## Reviewer questions`. Fix what fails. Then read the essay sentence by sentence as a native speaker of its language would hear it aloud, and rewrite every phrase that reads as translated English. List each rewrite, old and new, in the report.
 6. **Diagram.** Run `python3 .figuri/gen_schelet.py <skeleton file>` (`<name>-schelet.md`, English `<name>-skeleton.md`): it draws the skeleton as an SVG and embeds it in the skeleton file. Every skeleton has it. Rerun it whenever the skeleton changes; never edit the figure by hand.
-7. **Properties.** Last, run `python3 .verificare/cuvinte_eseu.py` on all three files, and again after any later change. It sets `words` and the revision fields (its docstring); never set them by hand. Stay within the limit; report the number it prints.
+7. **Properties.** Add `derived_from` to the three files (Output) and run `python3 .verificare/derivations.py --write` on them. Last, run `python3 .verificare/cuvinte_eseu.py` on all three files, and again after any later change. It sets `words` and the revision fields (its docstring); never set them by hand. Stay within the limit; report the number it prints.
 
 ## Output
 
@@ -71,7 +69,7 @@ essay: true
 ---
 ```
 
-Each file also gets `derived_from`, in the form of the `.verificare/derivations.py` docstring (Builders): the essay lists the sources it cites, the skeleton and the explanations list the essay (`"[[<name>]]"`). Then run `python3 .verificare/derivations.py --write` on the three files; the other derivation keys are never written by hand.
+Each file also gets `derived_from`, in the form of the `.verificare/derivations.py` docstring (Builders): the essay lists the sources it cites, the skeleton and the explanations list the essay (`"[[<name>]]"`). The other derivation keys are never written by hand.
 
 - **The essay:** plain text: title, paragraphs, bibliography. No note template, no callouts, and subheadings only if the brief asks for them or the length needs them.
 - **The explanations file:** no diacritics, except in quotes from the essay (vault `CLAUDE.md`, "Essays are not notes", its exception). It still carries `essay: true`, so no check catches diacritics in it: check them yourself.

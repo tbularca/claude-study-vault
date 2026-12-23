@@ -51,7 +51,7 @@ If a field is missing or a source is not on disk, write nothing and report what 
 ## Report
 
 - The file written, its word count and its `##` sections.
-- Figures: for each, the file name, its point (the one sentence the reader should take away, usually the caption), what it shows (boxes, arrows, labels) and the source place of every label.
+- Figures: the entries of step 3.
 - Every example, calculation or program the check file must cover, with what the source says it gives.
 - Glossary terms the note defines that are easy to get wrong, as proposals with their definition and source.
 - Book errors, contested or unverified claims found, each with its place in the note, for the doubts memory.

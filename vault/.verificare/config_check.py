@@ -8,15 +8,16 @@ text and the size cap of each folder rule, rule `paths:` patterns that match
 nothing, settings files (invalid JSON, allow rules with `*` before the end,
 hook commands and folders that do not exist), the memory link, and the
 frontmatter of skills, agents, rules and memories, the setup glossary and
-the glossary map (glossary_check.py). A new GATE check in
+the glossary map (glossary_check.py), scripts that must ask the owner but have
+no `ask` rule, superseded decisions cited alone, spec sheet statuses. A new GATE check in
 config_lib.py runs here with no change to this file.
 
 This script is also the only way to change the budget of the always-loaded
 text. The budget is the last line of .claude/budget.tsv;
 --set-budget appends a line with today's date, the new size and the reason,
 so every change says who decided and why. It refuses a size below the text
-already in use. Run it only on the owner's word: it has no allow rule on
-purpose, so Claude Code asks him each time.
+already in use. Run it only on the owner's word: an `ask` rule in
+.claude/settings.json makes Claude Code ask the owner each time.
 
 Usage:
   ~/.local/share/vault-verify/bin/python .verificare/config_check.py

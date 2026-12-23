@@ -41,4 +41,4 @@ Source tags: [T] set by the owner in `~/.claude/rules/writing.md` (or the vault 
 
 ## How a finding is written
 
-Quote the sentence, name the criterion it breaks (its heading and line here), and give a rewrite that keeps exactly the sentence's facts: the rewrite changes how it reads, never what it says. A sentence that breaks a criterion only by taste is not a finding.
+Quote the sentence, name the criterion it breaks (its heading and line here), and give a rewrite that keeps exactly the sentence's facts: the rewrite changes how it reads, never what it says. This limit is the reviewer's, who has not read the source: whoever writes the note also adds the step or meaning a hard sentence lacks, from the source (`writing.md`, Clear over short). A sentence that breaks a criterion only by taste is not a finding.

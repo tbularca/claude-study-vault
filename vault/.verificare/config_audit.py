@@ -18,9 +18,10 @@ and the description of every skill and agent (read as part of its file).
 Packed into parts: the path-scoped .claude/rules/*.md, every file of
 .claude/skills/*/ and ~/.claude/skills/*/ except ~/.claude/skills/synced/,
 .claude/agents/*.md, .claude/knowledge/**, .claude/memory/*.md,
-settings*.json in .claude/ and ~/.claude/, .verificare/tickets.py and
-.claude/tickets.yaml, setup/glossaries/setup.md and glossary_map.md, and
-setup/decisions/*.md.
+settings*.json in .claude/ and ~/.claude/, .verificare/tickets.py,
+setup/glossaries/setup.md and glossary_map.md, and setup/decisions/*.md. The
+decisions and the book errata (.claude/memory/*-doubts.md) are history: a
+full audit reads them too only when they changed (decision 0063).
 
 Usage:
     ~/.local/share/vault-verify/bin/python .verificare/config_audit.py
@@ -28,7 +29,8 @@ Usage:
         (also prints every file with its size and load group)
     ~/.local/share/vault-verify/bin/python .verificare/config_audit.py --plan full
         (the always-loaded baseline, the size to pack, the proposed agent
-        count, then `## Part K: ~T tokens, F files` and one path per line)
+        count, the expected cost, what a partial audit would read, then
+        `## Part K: ~T tokens, F files` and one path per line)
     ... --plan partial [--agents N]
         (only files changed since their last full read, or never read;
         prints `nothing to audit` when there are none; ends with
@@ -39,31 +41,36 @@ Usage:
     ... --record PATH...
         (records each file as read in full today; refuses the whole call
         when one path is outside the scope)
+    ... --record-from FINDINGS...
+        (the same for every path under READ IN FULL in the given findings
+        files or folders, plus the always-loaded files, which every part
+        reads; format: audit_findings.py)
     ... --changed-count
         (`N setup files changed since their last full read`; the Audit row
         of the close-session report)
 
-Packing: whole files in scope order, each part filled up to
-READING_BUDGET_TOKENS of config_lib (tokens = bytes/4, an estimate); a file
-over the budget gets a part of its own. Proposed agents = packed tokens /
-budget, rounded up.
+Packing: whole files in scope order, as many parts as filling each up to
+READING_BUDGET_TOKENS of config_lib takes (tokens = bytes/4, an estimate),
+then evened out; a file over the budget gets a part of its own.
 
 Reads: the config files, ~/.claude/CLAUDE.md, ~/.claude/rules/,
 ~/.claude/skills/ (except the claude.ai `synced` folder), the settings files,
 the vault tree to resolve paths, and .claude/audit_coverage.yaml. Never
 touches /mnt (the NFS share is a hard mount).
-Writes: nothing, except --record, which rewrites .claude/audit_coverage.yaml
+Writes: nothing, except --record and --record-from, which rewrite
+.claude/audit_coverage.yaml
 (path -> content hash from `git hash-object` and date of its last full
 read; no other script writes it). Runs `tickets.py show`, which only reads.
 Exit: 0 for the checks and the plan, because they are an aid for the agent,
-not a gate (config_check.py is the gate at session close); 1 when --record
-refuses a path, --agents N cannot be filled, or the record is broken.
+not a gate (config_check.py is the gate at session close); 1 when a record
+option refuses a path or a findings file, --agents N cannot be filled, or the record is broken.
 Needs: Python 3.8+, PyYAML (the vault-verify venv), git.
 """
 
 import argparse
 import sys
 
+import audit_findings
 import config_lib
 
 
@@ -90,14 +97,34 @@ def print_checks(show_sizes):
     )
 
 
+def read_in_full(context, texts):
+    """(paths read, problems) of the given findings files: every path under
+    READ IN FULL, plus the always-loaded files."""
+    paths = audit_findings.given_files(texts)
+    problems = [f"no findings file: {path}" for path in paths if not path.is_file()]
+    if problems or not paths:
+        return [], problems or ["no findings file given"]
+    files = [audit_findings.parse_file(path) for path in paths]
+    problems = [problem for item in files for problem in item.problems]
+    always, _ = config_lib.audit_scope(context)
+    read = [context.shown(path) for path in always]
+    for item in files:
+        read += item.blocks.get("READ IN FULL", [])
+    return read, problems
+
+
 def run_coverage_mode(args):
-    """--plan, --record or --changed-count; returns the exit code."""
+    """--plan, a record option or --changed-count; returns the exit code."""
     context = config_lib.Context.real()
     try:
         if args.plan:
             lines = config_lib.plan_lines(context, args.plan, args.agents)
-        elif args.record:
-            lines = config_lib.record_coverage(context, args.record)
+        elif args.record or args.record_from:
+            paths, lines = args.record, []
+            if args.record_from:
+                paths, lines = read_in_full(context, args.record_from)
+            if not lines:
+                lines = config_lib.record_coverage(context, paths)
             for line in lines:
                 print(line)
             print(f"config_audit: {len(lines)} problems")
@@ -128,6 +155,12 @@ def main():
         "--record", nargs="+", metavar="PATH", help="record files as read in full"
     )
     modes.add_argument(
+        "--record-from",
+        nargs="+",
+        metavar="FINDINGS",
+        help="record what the findings files list as read in full",
+    )
+    modes.add_argument(
         "--changed-count",
         action="store_true",
         help="count files changed since their last full read",
@@ -139,7 +172,7 @@ def main():
     if args.agents is not None and not args.plan:
         parser.error("--agents needs --plan")
 
-    if args.plan or args.record or args.changed_count:
+    if args.plan or args.record or args.record_from or args.changed_count:
         return run_coverage_mode(args)
     print_checks(args.sizes)
     return 0

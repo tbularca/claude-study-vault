@@ -38,10 +38,10 @@ Needs: Python 3.8+, PyYAML (the vault-verify venv), git (content hashes of
 the audit plan).
 """
 
+import ast
 import datetime
 import itertools
 import json
-import math
 import os
 import re
 import shlex
@@ -121,6 +121,10 @@ ALWAYS_LOADED_LABEL = "always-loaded text"
 # Path-scoped rules load one folder at a time, so a pool makes no sense for
 # them; each gets its own cap. A rule near it is split, not the cap raised.
 FOLDER_RULE_BUDGET = 8_000
+
+# The handover file: git-ignored, written by `wrapup`, deleted by
+# `close-session`; its absence is normal and it is never exported
+TRANSIENT_FILES = {".claude/resume.md"}
 
 # Top-level dot-folders of the vault that hold no vault scripts
 NOT_SCRIPT_FOLDERS = {".git", ".obsidian", ".claude"}
@@ -915,6 +919,8 @@ def path_candidate(token):
         return None
     if token in EXAMPLE_NAMES:
         return None  # a generic name used as an example, not a real file
+    if token in TRANSIENT_FILES:
+        return None  # comes and goes between sessions: its absence is normal
     if "/" not in token and token.startswith((".", "-")):
         return None  # a bare extension or name ending: `.tex`, `-schelet.md`
     if token.startswith("/") and token.count("/") < 2:
@@ -1389,7 +1395,7 @@ def missing_vault_claude_paths(context, text):
     """Backticked paths starting with .claude/ that do not exist under the
     vault root. Resolved against the vault only, never ~/, so a path that
     exists only in ~/.claude is reported too. Placeholders are skipped by
-    path_candidate (`<name>`, `*`, `YYYY`, a lone N)."""
+    path_candidate (`<name>`, `*`, `YYYY`, a lone N), and so are the TRANSIENT_FILES."""
     missing = set()
     for token in BACKTICK_PATTERN.findall(text):
         candidate = path_candidate(token)
@@ -1780,8 +1786,6 @@ def check_glossary(context, report):
 # The setup export config, and the vault folders whose Markdown files are setup
 EXPORT_CONFIG = Path(".export") / "setup_export.yaml"
 EXPORT_SCANNED_FOLDERS = (".claude", "setup")
-# The handover file: git-ignored and rewritten every session, never exported
-EXPORT_TRANSIENT_FILES = {".claude/resume.md"}
 
 
 def export_discovered(context, patterns):
@@ -1814,7 +1818,7 @@ def check_export_discovery(context, report):
             relative = path.relative_to(context.vault)
             if set(relative.parts) & SKIPPED_DIRS:
                 continue
-            if str(relative) in EXPORT_TRANSIENT_FILES or path in discovered:
+            if str(relative) in TRANSIENT_FILES or path in discovered:
                 continue
             report.add(
                 f"{relative}: no `discover` pattern of {EXPORT_CONFIG} matches it"
@@ -1945,7 +1949,6 @@ ENTRY_HEADING = "## "  # one per change; one file per day (setup_docs.md)
 # is ordinary traffic; above them the list stays short enough to read.
 CO_CHANGE_MIN_ENTRIES = 4
 CO_CHANGE_MIN_SHARE = 0.25  # together / entries naming either file
-MANY_JOBS_MIN_ENTRIES = 6
 # Files that list other files (setup_changes.md, "Registered"): they change
 # with whatever they register, by design. Value = path prefixes registered;
 # an empty tuple registers everything.
@@ -2013,26 +2016,6 @@ def check_co_change(context, report):
                 f"{first} <-> {second}: together in {count} of {either}"
                 f" entries ({share:.0%})"
             )
-
-
-@check("many_jobs", "Files changed for many reasons (change log)", REPORT)
-def check_many_jobs(context, report):
-    """A file named in many change log entries may do several jobs (Fowler's
-    Divergent Change, as in mattpocock/skills `code-review`); the entry titles
-    let the reviewer judge whether the reasons are related. Registries and
-    self-tests change with what they cover, so they are skipped."""
-    titles = defaultdict(list)
-    for title, files in changelog_entries(context):
-        for name in files:
-            titles[name].append(title or "(no title)")
-    ranked = sorted(titles.items(), key=lambda item: (-len(item[1]), item[0]))
-    for name, reasons in ranked:
-        if len(reasons) < MANY_JOBS_MIN_ENTRIES:
-            break
-        if name in REGISTRY_FILES or is_self_test(name):
-            continue
-        report.add(f"{name}: changed in {len(reasons)} change log entries")
-        report.note("    " + "; ".join(reasons))
 
 
 # ---- Report: loops between config files ----
@@ -2328,7 +2311,9 @@ SCRIPT_COMMAND = re.compile(
     r"(?: -I)? (\.(?:verificare|export|figuri|surse|backup)/[\w/.-]+\.py)[^`\n]*"
 )
 # Words in a script's docstring that say it must ask the owner every time
-ASKS_EVERY_TIME = re.compile(r"\bask(?:s)? (?:the owner|first|every time)\b", re.I)
+ASKS_EVERY_TIME = re.compile(
+    r"\b(?:asks?\s+(?:the owner|him|first|every\s+time)|prompts\s+every\s+time)\b", re.I
+)
 
 
 def allow_patterns(context):
@@ -2370,7 +2355,7 @@ def check_allow_rule_coverage(context, report):
                 seen.add(command)
                 if any(pattern.match(command) for pattern in patterns):
                     continue
-                if ASKS_EVERY_TIME.search(read_text(script)[:3000]):
+                if ASKS_EVERY_TIME.search(module_docstring(script)):
                     continue
                 report.add(f"{context.shown(path)}:{number}: {command}")
 
@@ -2452,6 +2437,8 @@ STATUS_WORDS = re.compile(r"\b(?:paused|open|pending|resume)\b", re.IGNORECASE)
 TICKET_MENTION = re.compile(r"#(\d+(?:\.\d+)*)")
 # "Next to" = within this many characters on either side of the #N
 STATUS_WORD_WINDOW = 40
+# "build in 152.3", "build in #152": a bare whole number may count steps
+BUILD_IN_TICKET = re.compile(r"\bbuild in (#\d+(?:\.\d+)*|\d+\.\d+)")
 CHECKBOX = re.compile(r"^\s*[-*] \[([ xX])\]", re.MULTILINE)
 RAW_DESCRIPTION = re.compile(r"^description:(.*)$", re.MULTILINE)
 
@@ -2485,7 +2472,8 @@ def check_memory_status(context, report):
     """(a) A memory's description or MEMORY.md line says paused, open,
     pending or resume next to a #N that is done or cancelled; (b) every
     checkbox of a memory is ticked while every ticket whose ref names it is
-    closed. A memory no ticket refs is left to (a) (ticket 152, Q6)."""
+    closed; (c) it says "build in N" of a closed ticket (ticket 165, Q5).
+    A memory no ticket refs is left to (a) and (c) (ticket 152, Q6)."""
     tickets = load_tickets(context)
     statuses = {str(ticket.get("id")): ticket.get("status") for ticket in tickets}
     statuses_by_ref = defaultdict(list)
@@ -2493,6 +2481,7 @@ def check_memory_status(context, report):
         ref = str(ticket.get("ref") or "").split("#")[0]
         if ref:
             statuses_by_ref[context.vault / ref].append(ticket.get("status"))
+    closed = closed_ticket_ids(context)
     index_text = (
         read_text(context.memory_index) if context.memory_index.exists() else ""
     )
@@ -2512,6 +2501,10 @@ def check_memory_status(context, report):
                 report.add(
                     f"{name}: MEMORY.md line calls #{ticket_id} open, it is closed"
                 )
+        for mention in BUILD_IN_TICKET.findall(read_text(path)):
+            ticket_id = mention.lstrip("#")
+            if ticket_id in closed:
+                report.add(f"{name}: says build in {ticket_id}, it is closed")
         boxes = CHECKBOX.findall(read_text(path))
         ref_statuses = statuses_by_ref.get(path, [])
         all_ticked = boxes and all(box in "xX" for box in boxes)
@@ -2526,70 +2519,6 @@ def check_memory_status(context, report):
 # "decision 0044", "decisions 0050, 0053", "decision `setup/decisions/0045-...`"
 DECISION_CITATION = re.compile(r"\bdecisions?\b[^.;\n]{0,40}")
 FOUR_DIGITS = re.compile(r"\b\d{4}\b")
-
-
-def accepted_decisions(context):
-    """Number -> date of every decision file with `status: accepted`."""
-    accepted = {}
-    for path in sorted((context.vault / DECISIONS_FOLDER).glob("*.md")):
-        match = DECISION_NUMBER.match(path.name)
-        fields = frontmatter(path)
-        if not match or str(fields.get("status", "")) != "accepted":
-            continue
-        try:
-            accepted[match.group(1)] = datetime.date.fromisoformat(
-                str(fields.get("date", ""))[:10]
-            )
-        except ValueError:
-            continue  # no date: nothing to compare the change log with
-    return accepted
-
-
-def dated_changelog_entries(context):
-    """(date, title, files, full text) of every change log entry; the date
-    is the log file's name (one file per day, setup_docs.md)."""
-    entries = []
-    folder = context.vault / CHANGELOG_FOLDER
-    for log in sorted(folder.glob("*.md")) if folder.is_dir() else []:
-        try:
-            day = datetime.date.fromisoformat(log.stem)
-        except ValueError:
-            continue
-        for block in read_text(log).split("\n" + ENTRY_HEADING)[1:]:
-            lines = block.splitlines()
-            title = lines[0].strip() if lines else ""  # a log ending in "## "
-            files = set()
-            for line in lines:
-                if line.startswith("**Files:**"):
-                    files = set(BACKTICK_PATTERN.findall(line))
-            entries.append((day, title, files, block))
-    return entries
-
-
-@check("decision_drift", "Files changed after a decision they cite, without it", REPORT)
-def check_decision_drift(context, report):
-    """An accepted decision cited by a setup file ("decision NNNN") that a
-    later change log entry changed without naming the decision: the change
-    may have drifted from it (ticket 152, Q7)."""
-    accepted = accepted_decisions(context)
-    citing = defaultdict(set)  # decision number -> shown paths citing it
-    for path, text in steering_texts(context).items():
-        for citation in DECISION_CITATION.findall(text):
-            for number in FOUR_DIGITS.findall(citation):
-                if number in accepted:
-                    citing[number].add(context.shown(path))
-    entries = dated_changelog_entries(context)
-    for number in sorted(citing):
-        for shown in sorted(citing[number]):
-            for day, title, files, text in entries:
-                if day <= accepted[number] or shown not in files:
-                    continue
-                if re.search(rf"\b{number}\b", text):
-                    continue
-                report.add(
-                    f"decision {number} <-> {shown}: changed {day}"
-                    f' ("{title}") without naming it'
-                )
 
 
 EMPHASIS_WORDS = re.compile(r"\b(?:IMPORTANT|CRITICAL|MUST|NEVER)\b")
@@ -2623,6 +2552,176 @@ def check_emphasis_words(context, report):
             report.add(f'{context.shown(path)}: "{word}" on line {", ".join(numbers)}')
 
 
+# ---- Checks from audit #164 (ticket 165) ----
+
+BYPASS_MODE = "bypassPermissions"
+
+
+def module_docstring(path):
+    """The docstring of a Python script, "" when it has none or is not Python."""
+    if path.suffix != ".py":
+        return ""
+    try:
+        return ast.get_docstring(ast.parse(read_text(path))) or ""
+    except SyntaxError:
+        return ""
+
+
+@check("ask_rule_coverage", "Gate: scripts that must ask, without an `ask` rule", GATE)
+def check_ask_rule_coverage(context, report):
+    """In bypass mode a missing allow rule prompts nobody, only an `ask` rule
+    does. So when a settings file sets that mode, every script whose docstring
+    says it asks the owner needs an `ask` rule naming it (ticket 165, Q1)."""
+    bypass = False
+    ask_rules = []
+    for path in settings_files(context):
+        permissions = (load_settings(path) or {}).get("permissions") or {}
+        bypass = bypass or permissions.get("defaultMode") == BYPASS_MODE
+        ask_rules += [str(rule) for rule in permissions.get("ask", [])]
+    if not bypass:
+        return
+    for script in vault_scripts(context).values():
+        if not ASKS_EVERY_TIME.search(module_docstring(script)):
+            continue
+        if not any(script.name in rule for rule in ask_rules):
+            report.add(
+                f"{context.shown(script)}: says it asks the owner, but no `ask` rule"
+                f" names it and the mode is {BYPASS_MODE}"
+            )
+
+
+HOW_IT_WORKS_FOLDER = "setup/docs"
+REFERENCES_HEADING = "\n## References"
+
+
+def superseded_decisions(context):
+    """Number -> successor of every decision with `status: superseded by NNNN`."""
+    successors = {}
+    for path in sorted((context.vault / DECISIONS_FOLDER).glob("*.md")):
+        number = DECISION_NUMBER.match(path.name)
+        status = SUPERSEDED_BY.match(str(frontmatter(path).get("status", "")))
+        if number and status:
+            successors[number.group(1)] = status.group(1)
+    return successors
+
+
+@check("superseded_citation", "Gate: superseded decisions cited alone", GATE)
+def check_superseded_citation(context, report):
+    """A rule, skill, agent, knowledge file, script or Claude doc that cites a
+    superseded decision without its successor in the same citation still
+    describes the old choice. Memories and the References of a doc are
+    history and left out (ticket 165, Q2)."""
+    successors = superseded_decisions(context)
+    paths = list(steering_texts(context)) + list(vault_scripts(context).values())
+    paths += sorted((context.vault / HOW_IT_WORKS_FOLDER).glob("*.md"))
+    for path in paths:
+        text = read_text(path).split(REFERENCES_HEADING, 1)[0]
+        for line_number, line in enumerate(text.splitlines(), start=1):
+            for citation in DECISION_CITATION.findall(line):
+                numbers = FOUR_DIGITS.findall(citation)
+                for number in numbers:
+                    successor = successors.get(number)
+                    if successor and successor not in numbers:
+                        report.add(
+                            f"{context.shown(path)}:{line_number}: decision {number}"
+                            f" is superseded by {successor}, cite that"
+                        )
+
+
+SPECS_FOLDER = "specs"
+TICKET_ARCHIVE_FOLDER = "setup/tickets/archive"
+ARCHIVED_TICKET = re.compile(r"^- Ticket (\d+(?:\.\d+)*) ", re.MULTILINE)
+# `specs/x-spec.md` (built); a status followed by a date is history
+SPEC_WITH_STATUS = re.compile(
+    r"specs/([\w.-]+\.md)`? \((draft|accepted|built|dropped)\b(?! \d{4})"
+)
+
+
+def closed_ticket_ids(context):
+    """Ids of every closed ticket, in the queue or in the monthly archive
+    (`tickets.py prune` moves old ones there; only closed tickets go in)."""
+    closed = {
+        str(ticket.get("id"))
+        for ticket in load_tickets(context)
+        if ticket.get("status") in CLOSED_STATUSES
+    }
+    for archive in (context.vault / TICKET_ARCHIVE_FOLDER).glob("*.md"):
+        closed.update(ARCHIVED_TICKET.findall(read_text(archive)))
+    return closed
+
+
+@check("spec_status", "Gate: spec sheet status against tickets and memories", GATE)
+def check_spec_status(context, report):
+    """(a) A spec sheet still `accepted` although its build ticket is closed;
+    (b) a memory that gives a spec sheet another status than its frontmatter
+    does (ticket 165, Q3)."""
+    closed = closed_ticket_ids(context)
+    statuses = {}
+    for path in sorted((context.vault / SPECS_FOLDER).glob("*.md")):
+        fields = frontmatter(path)
+        status = str(fields.get("status", ""))
+        statuses[path.name] = status
+        ticket = str(fields.get("ticket", ""))
+        if status == "accepted" and ticket in closed:
+            report.add(
+                f"{context.shown(path)}: accepted, but ticket #{ticket} is closed:"
+                " set built or dropped"
+            )
+    for path in sorted(context.memory_dir.glob("*.md")):
+        for name, said in SPEC_WITH_STATUS.findall(read_text(path)):
+            if name in statuses and statuses[name] != said:
+                report.add(
+                    f"{context.shown(path)}: calls {name} {said}, it is {statuses[name]}"
+                )
+
+
+# "Run `.verificare/x.py`": a full path only, short names are shorthand
+BARE_SCRIPT_RUN = re.compile(
+    r"\b[Rr]un `(\.(?:verificare|export|figuri|surse|backup)/[\w/.-]+\.(?:py|sh))\b"
+)
+
+
+@check("bare_script_run", "Commands that cannot run as written", REPORT)
+def check_bare_script_run(context, report):
+    """A step that runs a script by its path, with no interpreter, while the
+    file is not executable (ticket 165, Q4)."""
+    for path, text in steering_texts(context).items():
+        for number, line in enumerate(text.splitlines(), start=1):
+            for name in BARE_SCRIPT_RUN.findall(line):
+                script = context.vault / name
+                if script.is_file() and not os.access(script, os.X_OK):
+                    report.add(
+                        f"{context.shown(path)}:{number}: {name} is not executable,"
+                        " name its interpreter"
+                    )
+
+
+MOC_GLOB = "[0-9][0-9][0-9]_*.md"
+MOC_NAME = re.compile(r"`(\d{3}_\w+\.md)`")
+QUOTED_HEADING = re.compile(r"`(#{2,3} [^`]+)`")
+# A heading written as a pattern: `## Evaluare continua N`, `### <group>`
+HEADING_PLACEHOLDER = re.compile(r"\bN\b|[<>*]|\.\.\.")
+
+
+@check("moc_headings", "MOC headings a folder rule names that do not exist", REPORT)
+def check_moc_headings(context, report):
+    """A `##` or `###` heading a rule names on a line about one MOC, which
+    that MOC does not have (ticket 165, Q6)."""
+    mocs = {path.name: path for path in context.vault.glob(MOC_GLOB)}
+    mocs.update({path.name: path for path in context.vault.glob(f"*/{MOC_GLOB}")})
+    for path in vault_rule_files(context):
+        for number, line in enumerate(read_text(path).splitlines(), start=1):
+            named = {name for name in MOC_NAME.findall(line) if name in mocs}
+            if len(named) != 1:
+                continue
+            moc = named.pop()
+            moc_lines = {text.strip() for text in read_text(mocs[moc]).splitlines()}
+            for heading in QUOTED_HEADING.findall(line):
+                if HEADING_PLACEHOLDER.search(heading) or heading in moc_lines:
+                    continue
+                report.add(f"{context.shown(path)}:{number}: {moc} has no {heading}")
+
+
 # ---- Audit plan: the scope of a config audit, its parts, the coverage record ----
 #
 # Used by config_audit.py --plan, --record and --changed-count; not a check.
@@ -2631,6 +2730,12 @@ def check_emphasis_words(context, report):
 # In-scope text one config-reviewer agent reads in full (decision 0037)
 READING_BUDGET_TOKENS = 30_000
 NOTHING_TO_AUDIT = "nothing to audit"
+ERRATA_SUFFIX = "-doubts"  # memories with the errors of one source book
+# What one config-reviewer run used in all, its rereads of its own context
+# included, as Claude Code reported it. Update both after an audit whose
+# average is more than 20% away (config-audit skill, step 7).
+MEASURED_TOKENS_PER_AGENT = 205_000
+MEASURED_ON = "2026-12-23"
 NAMED_IN_HEADING = "## Named in unchanged files"
 # A file name counts as named only when no name character touches it, so
 # `notes.md` is not found inside `old_notes.md` or `notes.md5`.
@@ -2656,8 +2761,10 @@ def audit_scope(context):
     read as part of their files. The files to pack come in this order:
     path-scoped vault rules, skill folders (vault, then personal), agents,
     knowledge, memories (MEMORY.md is always loaded), settings files, the
-    ticket script and queue, the setup glossary and its map, decisions.
-    Only files that exist are returned."""
+    ticket script, the setup glossary and its map, decisions. The queue
+    itself (tickets.yaml) is left out: the `tickets` check reads it, and an
+    audit's own tickets would shift the parts. Only files that exist are
+    returned."""
     always = []
     scoped_rules = []
     for path, group, kind in collect_config_files(context):
@@ -2679,11 +2786,20 @@ def audit_scope(context):
             if p != context.memory_index
         ]
         + settings_files(context)
-        + [context.tickets_script, context.tickets_file]
+        + [context.tickets_script]
         + [glossaries / "setup.md", glossaries / "glossary_map.md"]
         + sorted((context.vault / "setup" / "decisions").glob("*.md"))
     )
     return always, [path for path in to_pack if path.exists()]
+
+
+def is_record(context, path):
+    """A decision or a book errata memory: written once, then history. An
+    audit reads it only when it changed since its last full read, also in a
+    full audit (decision 0063)."""
+    if path.parent == context.vault / DECISIONS_FOLDER:
+        return True
+    return path.parent == context.memory_dir and path.stem.endswith(ERRATA_SUFFIX)
 
 
 def file_bytes(paths):
@@ -2708,6 +2824,18 @@ def pack_by_budget(paths):
     if current:
         parts.append(current)
     return parts
+
+
+def proposed_parts(paths):
+    """The parts the plan proposes: as many as filling each to the reading
+    budget takes, then evened out so the last one is no leftover. A file
+    over the budget keeps its own part, so nothing is evened out then."""
+    filled = pack_by_budget(paths)
+    if len(filled) < 2 or any(
+        path.stat().st_size > READING_BUDGET_TOKENS * BYTES_PER_TOKEN for path in paths
+    ):
+        return filled or [[]]
+    return split_evenly(paths, len(filled))
 
 
 def split_evenly(paths, count):
@@ -2815,7 +2943,7 @@ def record_coverage(context, texts, today=None):
     """Record the given files as read in full today. Returns the problem
     lines; on any problem nothing is written, so a typo in one path cannot
     leave a half-recorded audit. Entries of files that no longer exist are
-    dropped; every other entry is kept."""
+    dropped, as are entries that left the scope; every other one is kept."""
     always, to_pack = audit_scope(context)
     in_scope = set(always + to_pack)
     paths = [given_path(context, text) for text in texts]
@@ -2830,7 +2958,7 @@ def record_coverage(context, texts, today=None):
     record = {
         shown: entry
         for shown, entry in load_coverage(context).items()
-        if given_path(context, shown).exists()
+        if given_path(context, shown) in in_scope
     }
     date = (today or datetime.date.today()).isoformat()
     for path, blob in content_hashes(paths).items():
@@ -2878,19 +3006,23 @@ def plan_lines(context, mode, agents=None):
     count the files cannot fill."""
     always, in_scope_to_pack = audit_scope(context)
     in_scope = always + in_scope_to_pack
-    to_pack = in_scope_to_pack
-    changed = set()
+    changed = set(changed_files(context, in_scope, load_coverage(context)))
+    changed_to_pack = [path for path in in_scope_to_pack if path in changed]
     if mode == "partial":
-        changed = set(changed_files(context, in_scope, load_coverage(context)))
         if not changed:
             return [NOTHING_TO_AUDIT]
-        to_pack = [path for path in in_scope_to_pack if path in changed]
+        to_pack = changed_to_pack
+    else:
+        to_pack = [
+            path
+            for path in in_scope_to_pack
+            if path in changed or not is_record(context, path)
+        ]
 
     always_bytes = sum(part.size for part in always_loaded_parts(context))
     packed_bytes = file_bytes(to_pack)
-    proposed = max(1, math.ceil(tokens(packed_bytes) / READING_BUDGET_TOKENS))
     if agents is None:
-        parts = pack_by_budget(to_pack) or [[]]
+        parts = proposed_parts(to_pack)
     elif not 1 <= agents <= max(1, len(to_pack)):
         raise ValueError(f"--agents {agents}: {len(to_pack)} files to pack")
     else:
@@ -2905,13 +3037,22 @@ def plan_lines(context, mode, agents=None):
         f"To pack ({mode} audit): {len(to_pack)} files, {packed_bytes:,} B,"
         f" ~{tokens(packed_bytes):,} tokens (tokens = bytes/{BYTES_PER_TOKEN},"
         " an estimate)",
-        f"Proposed agents: {proposed}"
-        f" (one per {READING_BUDGET_TOKENS:,} tokens, rounded up)",
+        f"{'Proposed' if agents is None else 'Chosen'} agents: {len(parts)}"
+        f" (at most ~{READING_BUDGET_TOKENS:,} tokens each when proposed)",
+        f"Expected cost: ~{len(parts) * MEASURED_TOKENS_PER_AGENT:,} tokens"
+        f" ({MEASURED_TOKENS_PER_AGENT:,} per agent, measured {MEASURED_ON})",
     ]
-    if len(parts) != proposed:
-        lines.append(f"Parts below: {len(parts)}")
+    if mode == "full":
+        left_out = len(in_scope_to_pack) - len(to_pack)
+        lines.append(f"Left out: {left_out} unchanged decisions and book errata")
+        partial_count = len(proposed_parts(changed_to_pack))
+        lines.append(
+            f"A partial audit would read: {len(changed_to_pack)} files,"
+            f" ~{tokens(file_bytes(changed_to_pack)):,} tokens,"
+            f" {partial_count} agents"
+        )
     changed_always = [path for path in always if path in changed]
-    if changed_always:
+    if mode == "partial" and changed_always:
         lines.append("## Changed always-loaded files")
         lines += [context.shown(path) for path in changed_always]
     for number, part in enumerate(parts, start=1):

@@ -39,6 +39,8 @@ In this vault commits happen at `close-session`, which also writes the log, or w
 
 Read the latest daily note if it is newer than `T`: the owner may have written something after the handover.
 
+Read any entry in `setup/logs/pending/` newer than `T`: another session half-closed, and its `Files:` line explains changes the handover does not mention.
+
 ## 3. Load it as if the owner had pasted it
 
 The text is in the owner's voice. Treat it as the owner's first message of the session.

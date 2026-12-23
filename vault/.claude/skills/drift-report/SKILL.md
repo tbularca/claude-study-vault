@@ -1,6 +1,6 @@
 ---
 name: drift-report
-description: Compare the docs in projects/<name>/ with the code in <repos>/<name> and report only where they differ - files gone or added, line counts, names a file no longer defines, described behaviour the code changed. Use when the owner says drift, drift report, asks whether the project docs still match the code, or says he changed a documented repo. Reports only; fixing the docs is a separate task.
+description: Compare the docs in projects/<name>/ with the code in <repos>/<name> and report only where they differ. Use when the owner says drift, asks whether the project docs still match the code, or says he changed a documented repo.
 ---
 
 # Drift report (project docs against their repo)

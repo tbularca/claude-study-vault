@@ -59,18 +59,18 @@ Two things feed your work, and they never mix:
    - **A planned closing** from PS-21, often narrative symmetry with the opening, ending with "Multumesc".
    - **Time budget:** the slides take at most 90% of the duration (PS-23). When the talk launches a discussion or debate inside the slot, budget at least 2 minutes per discussion question and count that time toward the 90% limit, unless the brief says discussion time is separate. If the budget does not fit, cut questions before cutting the closing.
 6. **Write the slides and notes** in the format below. A slide carries one idea and never the sentences of the notes: a short phrase or a question, and the visual that does the work (PS-18). The notes carry what the owner says, in spoken Romanian, short sentences, with signposts (PS-16, PS-22). Write the opening and the closing in full and mark them for memorizing (PS-22).
-7. **Self-critique.** Run `python3 <vault>/.verificare/cuvinte_slide.py <note.md> --toate` for the words per slide and the timing. Then run the review checklist from the knowledge file, item by item, as `presentation-reviewer` will, and these checks. Fix whatever fails before saving.
+7. **Self-critique.** Run `python3 <vault>/.verificare/cuvinte_slide.py <note.md> --toate` for the words per slide and the timing. Then run the review checklist from the knowledge file, item by item, as `presentation-reviewer` will, and these checks. Fix whatever fails before saving. Exception to item 14: a `[LIPSA SURSA]` marker for a real gap stays in the file and in the report; only the owner closes it, with a source.
    - Did anything enter from memory? Remove it or mark it `[LIPSA SURSA]`.
    - Does every claim say exactly what the source says, and no more? This includes explanations of source terms and wording that the owner or the main session hands you. Otherwise cut it, or mark it in the report as an inference from the cited pages.
    - Is the humor relevant and from the safe list (PS-13)? Remove any joke that needs explaining.
    - Count the new terms and concepts each slide's notes introduce. More than two new concepts on one slide means it is overstuffed: cut or split it (PS-3, PS-15).
    - After any edit to a signpost sentence (an announced list: "trei lucruri", "doua exemple"), check that the count announced equals the items spoken, and diff the edited line against the previous version for dropped clauses (PS-16).
    - Write each slide's bridge to the next in one line. If you cannot, the transition is weak: fix the transition, not the map.
-8. **Save** to the output path and report.
+8. **Save** to the output path, add `derived_from` (The presentation file), run `python3 .verificare/derivations.py --write <note.md>`, and report.
 
 ## The presentation file
 
-Romanian, following the vault's language rules: no diacritics, Romanian technical terms with the English one in parentheses on first use. The owner picks the output folder each time. If the folder has a rule file in `.claude/rules/`, read it first and follow its frontmatter and tag rules (course folders `Y*H*_*`: one tag, the course tag). The frontmatter also gets `derived_from`: the files of the `**Surse:**` line, in the form of the `.verificare/derivations.py` docstring (Builders). Then run `python3 .verificare/derivations.py --write <note.md>`; the other derivation keys are never written by hand.
+Romanian, following the vault's language rules: no diacritics, Romanian technical terms with the English one in parentheses on first use. The owner picks the output folder each time. If the folder has a rule file in `.claude/rules/`, read it first and follow its frontmatter and tag rules (course folders `Y*H*_*`: one tag, the course tag). The frontmatter also gets `derived_from`: the files of the `**Surse:**` line, in the form of the `.verificare/derivations.py` docstring (Builders); the other derivation keys are never written by hand.
 
 ### Template
 

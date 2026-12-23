@@ -16,7 +16,7 @@ The queue is `.claude/tickets.yaml`, written only through `.verificare/tickets.p
    - `cancel --with-children` only when the owner confirms. A parent whose subtickets were all cancelled stays open: ask the owner whether to cancel it.
    - Work left over after `done` becomes a new ticket, never a note on the closed one.
    - When `done` closes the last open ticket of a spec sheet's Build plan, set that spec sheet's `status: built`; with subtickets, that is when `done` prints "Done #N: all subtickets closed" for the spec sheet's ticket.
-   - If `add` refuses a duplicate, extend the ticket it names (`set ID notes ...`) and tell the owner; `--force` only when he confirms the two are different.
+   - If `add` refuses a duplicate, extend the ticket it names (`set ID notes` replaces the old notes, so pass the old text plus the new) and tell the owner; `--force` only when he confirms the two are different.
    - If the request is ambiguous (which ticket, which priority), ask before writing.
 2. **Always then:** run `show` and paste its output to the owner verbatim in a code block, with nothing added inside it. `show` prints the welcome-screen layout: overdue tickets, then the top 10, then "+ N more", with each parent's open subtickets indented under it (the welcome hook shows the parents only).
 3. After the block, one line at most: what changed, or a ticket that needs the owner (blocked on his go, overdue). Nothing else.

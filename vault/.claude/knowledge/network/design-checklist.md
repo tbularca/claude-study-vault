@@ -38,11 +38,11 @@ Used by `network-designer` (while building) and `network-reviewer` (item by item
 - Auto: unique OSPF router IDs, set explicitly; OSPF interfaces exist and have addresses; host-only segments passive [[ospf-router-id]], [[ospf-passive-default]].
 - Manual: single-area OSPF (area 0) unless the network is large [[ospf-areas-lsas]].
 - Auto: static next hops are in a connected subnet; every routing device has a route to every host subnet (connected, OSPF, static or a default) [[ipv4-static-routes]].
-- Auto: the Internet edge router has a static default and advertises it with `default_originate` [[ospf-passive-default#2. OSPF default routes]].
+- Auto: `default_originate` only with a static default route. Manual: the Internet edge router has that default and advertises it [[ospf-passive-default#2. OSPF default routes]].
 
 ## Services
 
-- Auto: every DHCP segment has a pool for its subnet; a remote server is reached by `helper` on every gateway of the segment; pools exclude the static addresses [[dhcp]], [[dhcp-relay]].
+- Auto: every DHCP segment has a pool for its subnet; a remote server is reached by `helper` on at least one gateway of the segment; pools exclude the static addresses. Manual: with HSRP, every gateway of the segment has `helper` [[dhcp]], [[dhcp-relay]].
 - Auto: PAT has `nat: inside`/`outside` interfaces and an outside interface [[nat-config]], [[nat-pat]].
 - Manual: the PAT inside ACL matches only the internal ranges [[nat-pat]].
 
