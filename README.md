@@ -31,7 +31,6 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 - **Ticket**: One of Claude's own tasks (setup, scripts, folders, plugins, vault upkeep; never faculty work) waiting in `.claude/tickets.yaml`, changed only through `tickets.py`: deferred work, or one part of a big task split before work starts (then a subticket).
 - **Parent ticket**: A ticket split into subtickets, which from then on holds them and does no work of its own; a ticket that is not split stays an ordinary ticket. "Ticket" alone also works beside "subticket".
 - **Subticket**: One part of a split ticket, numbered under its parent ticket as parent.index (123.1, 123.2, ...), its only id; also called a child ticket.
-- **Claude in Chrome extension**: The browser extension through which Claude acts in the owner's real Chrome, with his sign-ins; asked before every use. "Plugin" in this vault means an Obsidian plugin.
 
 ### Rules and decisions
 
