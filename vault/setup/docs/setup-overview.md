@@ -1,13 +1,13 @@
 ---
 tags:
   - setup
-revision: 6
-last_edited: 2026-12-12
+revision: 7
+last_edited: 2026-12-23
 ---
 
 # How Claude works: overview
 
-Claude is set up here as the owner's assistant for studies and code. Everything that makes it behave this way is plain text and scripts in two local git repositories: the global config in `~/.claude` and the vault's own config. This note explains how the two fit together and what reaches Claude's context, and when. The other five notes go deeper:
+Claude is set up here as the owner's assistant for studies and code. Everything that makes it behave this way is plain text and scripts in two local git repositories: the global config in `~/.claude` and the vault's own config. How it answers is set in `answer-style.md` and `verification.md` in `~/.claude/rules/`: no praise, errors said first, and a plain "not sure" with places to search instead of a guess. This note explains how the two fit together and what reaches Claude's context, and when. The other five notes go deeper:
 
 - [[setup-session-lifecycle]]: how a session starts, runs and ends.
 - [[setup-rules-and-permissions]]: how rules are organized, and what Claude may do without asking.
@@ -51,6 +51,8 @@ Memory is what Claude keeps between sessions about the owner and the work: who h
 The ticket queue, `.claude/tickets.yaml`, holds only Claude's own tasks: setup, scripts, folders, plugins and vault upkeep. Faculty work never goes in: assignments and deadlines, which the owner tracks himself, and the notes, transcriptions and solutions written for a course. Two kinds of work go in: deferred work, and the parts of a big task (one that needs the big-task report), each a subticket of one parent ticket (123.1, 123.2, ...) that can be finished and checked on its own, listed in the report before work starts; a small task gets no ticket. The parent closes itself with its last subticket. The session-start screen shows a parent alone with its progress ("2/6 done"); the `ticket-list` skill shows its subtickets under it. It is changed only through `.verificare/tickets.py`, which locks the file and refuses duplicates. Deferred work becomes a ticket, with its detail in a memory the ticket names, never a loose note. A hook shows the queue at every session start and reports changes on the next prompt. Every change rewrites two read-only notes in `setup/tickets/`: `ticket-details.md` holds every open ticket in full, and `ticket-history.md` the done and cancelled tickets. The queue is followed in chat only; the Kanban board and its ribbon button were removed on 2026-12-11.
 
 ## References
+
+Files read on 2026-12-23 (how Claude answers): `~/.claude/rules/answer-style.md`, `~/.claude/rules/verification.md`, `~/.claude/rules/setup.md`.
 
 Files read on 2026-12-12 (subtickets, ticket 150): the vault `CLAUDE.md` (Session logs), `.verificare/tickets.py` (docstring), `.claude/skills/ticket-list/SKILL.md`.
 

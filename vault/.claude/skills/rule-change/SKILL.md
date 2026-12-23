@@ -40,7 +40,8 @@ Tell the owner: the new wording, its door and blast radius (`~/.claude/rules/ans
 2. The enforcing script and its selftest: a changed check gets its planted defect changed in the same step (`note_check_selftest.py`, `config_selftest.py`).
 3. The files that restate it.
 4. Skills and agents whose steps follow it.
-5. Existing notes, only if the owner asked: one script, a dry run first, and a proof that nothing else changed (`~/.claude/rules/code.md`, "Proof of no change"). One-off scripts live in the scratchpad.
+5. A format change: the folder's reference note, updated in the same task, or a new one named in the rule file. New notes copy its structure.
+6. Other existing notes, only if the owner asked: one script, a dry run first, and a proof that nothing else changed (`~/.claude/rules/code.md`, "Proof of no change"). One-off scripts live in the scratchpad.
 
 ## 5. Gates
 

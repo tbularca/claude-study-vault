@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 25
+revision: 26
 last_edited: 2026-12-23
 ---
 
@@ -21,7 +21,7 @@ A **skill** is a packaged procedure: a `SKILL.md` file with the steps for one ki
 | `close-session` | close, end the session | runs every check, writes the log, commits and pushes the export repos, commits the vault and `~/.claude`, reports a repo table and a vault table |
 | `ticket-list` | tickets, the queue | shows or changes the ticket queue |
 | `backup` | backup, did the backup run | status of the local and NFS backups, or a run now |
-| `rule-change` | change, replace or remove an existing rule | finds every file and script that restates or enforces the rule, updates them in order, runs the gates, writes the change log |
+| `rule-change` | change, replace or remove an existing rule | finds every file and script that restates or enforces the rule, updates them in order (after a format change, the folder's reference note too), runs the gates, writes the change log |
 | `setup-export` | export the setup, the system file | builds the generic setup for another vault through `setup_export.py`, cleaned of everything personal, as one Markdown file or as a folder tree in `<repos>/claude-study-vault` (its README is the vault's `setup/README.md` built for the tree, its guide `GUIDE.md`), which `--commit` pushes to GitHub after the anonymity check; reads the draft before writing it |
 | `drift-report` | drift, do the project docs still match the code | runs `project_drift.py` on `projects/<name>/` against its repo, then reads only the files that changed; reports the differences and edits nothing |
 | `config-audit` | audit the config, full audit, partial audit | measures the setup with `config_audit.py --plan`, asks the owner how many `config-reviewer` agents, gives each a part to read in full, judges the findings files they write, applies the fixes the owner picks by script and records which files were read; a partial audit reads only files changed since their last full read |

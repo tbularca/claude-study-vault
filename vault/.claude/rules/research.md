@@ -52,7 +52,7 @@ Scope: `research/` only. Every research run writes two notes from the web pages 
 
 - Frontmatter: as the lead map (`ai-research` tag, `question:`, `researched:`, `depth:`), plus `lead_map: "[[<name>]]"`; the lead map links back to it under `## Question`.
 - Right under the title, the same callout first line; its second line says it was written by `note-builder` from the pages the `researcher` saved.
-- Sections, in this order: `**In short:**` (three to six sentences); one `##` per sub-question of the lead map, ordered for learning (short theory, an example, more theory on the example), with figures where they help; `## Open questions` (the lead map's Not confirmed, as questions); `## References`, last, in the lead map's format, listing only the pages the note cites.
+- Sections (as in `llm-agent-config-practices-explained.md`), in this order: `**In short:**` (three to six sentences); one `##` per sub-question of the lead map, ordered for learning (short theory, an example, more theory on the example), with figures where they help; `## Open questions` (the lead map's Not confirmed, as questions); `## References`, last, in the lead map's format, listing only the pages the note cites.
 - Citations: APA in-text, as in the lead map, without quote lines.
 - Writing: the criteria of `.claude/knowledge/note-writing.md`, like any note.
 

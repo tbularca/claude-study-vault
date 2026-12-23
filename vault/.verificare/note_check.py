@@ -487,17 +487,12 @@ def moc_map() -> dict[str, list[str]]:
 
 # --- Tags per folder ---------------------------------------------------------
 
-# Course subfolders that hold readings outside any presentation or assessment,
-# each paper beside its rezumat_ summary (cursuri.md; the
-# Ethics professor's own articles).
-READING_FOLDERS = {"stroe-fanel-pubs"}
-
 
 def course_note_type(path: str) -> str | None:
     """For a course note: "rezolvat", "rezumat", or None for the rest.
 
-    _rezolvat files are solutions; rezumat_* files in prezentare-N/,
-    evaluare_continua-N/ or a reading folder (READING_FOLDERS) are summaries.
+    _rezolvat files are solutions; rezumat_* files in prezentare-N/ or
+    evaluare_continua-N/ are summaries.
     Transcriptions in materiale_md/ carry no type tag.
     """
     parts = path.split("/")
@@ -507,8 +502,7 @@ def course_note_type(path: str) -> str | None:
     in_assignment_folder = re.fullmatch(
         r"(prezentare|evaluare_continua)-\d+", subfolder
     )
-    in_summary_folder = in_assignment_folder or subfolder in READING_FOLDERS
-    if in_summary_folder and parts[-1].startswith("rezumat_"):
+    if in_assignment_folder and parts[-1].startswith("rezumat_"):
         return "rezumat"
     return None
 

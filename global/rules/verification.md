@@ -8,6 +8,7 @@ Adapted from google/elephant-goldfish-model (Apache-2.0), `skills/egm-resolve/SK
 - **Self-confirmation is not verification.** Something you wrote earlier in the session, or a memory file, is not a source. Each reuse gets the same scrutiny as the first.
 - **Sources only in files, no exceptions**: every fact, explanation and gloss written in a file exists in a source read in this session, located by search before it is written. General knowledge doesn't count, however sure you are and however small the clause. The wording may be yours, the content may not.
 - **Not found means out.** A claim you can't locate gets looked up in another real source (then cited) or deleted before the file is handed over. Never leave it in and mention it in chat: flagging doesn't replace removing. The `Unverified` marker is only for a claim the source itself makes and that can't be confirmed further, attributed to that source; never for content of your own.
+- **In chat, say how you know**: checked: the source; from memory: "not checked", when I would act on it; not known: say so, never guess, offer two or three places to search and let me pick.
 - **Check before reporting done:** every clause added or changed is traced back to its source, and quotes and numbers are compared against the source text by a script where one fits.
 - **Calculations and programs are verified by running them**, not by rereading.
 - **A subagent's report is a claim, not evidence.** Read the actual file or output before repeating it.

@@ -18,6 +18,7 @@ Who writes: several scans at once, or any scan when the owner asks, go to the `n
 
 ## The 1:1 transcription (`cursuri_md/<same name>.md`)
 
+- Reference notes: `english_c4_2026-12-14.md` (English course); math: `math_format.md`.
 - Exactly what is written, in the same order, with the same notation and wording. No explanations of your own, no reordering, no summarizing. The only additions: the `Formule importante` section, the `Baza` callouts, the answers to my on-sheet requests, figures with their captions and the correction footnotes (all below).
 - Romanian, no diacritics, math in LaTeX. Tag: the course tag only.
 - Right under the title: `## Formule importante`, the key formulas of that file, in their correct form, short.
@@ -33,5 +34,5 @@ Who writes: several scans at once, or any scan when the owner asks, go to the `n
 
 - In the course's `rezolvari/`, with the other solutions; the scan stays in `cursuri_scan/`.
 - The homework takes the number of the seminar that gave it: the "Tema" of seminar N is `<subj>_tN_<seminar date>_rezolvat.md`, and its scan `<subj>_tN_<date>.pdf`.
-- Tags: course tag + `rezolvat`. One section per exercise: what it tests, the steps, the answer (Calculus, on request: `math_format.md`, Detailed explanations).
+- Tags: course tag + `rezolvat`. One section per exercise: what it tests, the steps, the answer, as in `an-mate_t10_2026-12-15_rezolvat.md` (Calculus, on request: `math_format.md`, Detailed explanations).
 - Check file `.verificare/<course>/<same name>_rezolvat.py`.
