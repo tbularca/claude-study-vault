@@ -44,6 +44,9 @@ Run it on real input and the edge cases (empty file, missing file, no match). Va
 - Claude Code transcripts: counting every record. `api-request-blob` records repeat tool calls, so count only `assistant` and `user` records; a message typed while Claude works is an `attachment` of type `queued_command`, not a `user` record.
 - A check that finds secrets prints them by another route: context snippets, file names and URLs in its other messages are masked too, and its self-test searches the whole output for the planted value.
 - A pattern that finds secrets, tested only with the value at the end of a line. Test it inside backticks, quotes, an HTML tag and a URL query as well.
+- A safety check tested only while its commands work. Make each git command it runs fail in turn: every failure must be reported as a problem.
+- A check before a push that resolves `HEAD` twice, once to scan and once to push: a commit made in between goes out unscanned. Push the scanned hash.
+- A test value that another branch of the changed pattern also matches. Undo each changed part alone: the self-test must fail every time.
 
 ```python
 subprocess.run(f"grep {pattern} {path}", shell=True)   # BAD: injection
