@@ -2,12 +2,12 @@
 paths:
   - "Y1H1_calculus/**"
   - "Y1H1_algebra/**"
-  - "matematica_baza/**"
+  - "foundation_math/**"
 ---
 
 # Math formatting: colours, callouts, figures beside text
 
-Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `materiale_md/`, `rezolvari/`, `subiecte_examen/`) and `matematica_baza/`. A new math course gets added to `paths:`. Reference note: `Y1H1_algebra/cursuri_md/algebra_c5_2026-11-03.md`. This adds formatting only; the content rules of each folder (1:1 transcription, section layout, `_ex` files) stay as they are.
+Scope: the math course folders (`cursuri_md/`, `materiale_md/`, `rezolvari/`, `subiecte_examen/`) and the foundation math folder. A new math course gets added to `paths:`. This adds formatting only; the content rules of each folder (1:1 transcription, section layout, `_ex` files) stay as they are.
 
 ## Colours
 
@@ -18,7 +18,7 @@ Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `mate
   - **Roles to tell apart** with no drawing: old vs new frame (C5), before vs after, what a substitution replaces (`integrale.md`); at most three colours, one meaning each in the whole note, stated in one sentence before the first coloured example (not in `cursuri_md/` transcriptions, which add no text of their own). In a substitution, blue = the old expression and its replacement (x and φ(t), x² and u), orange = dx with its factor and its replacement (2x dx and du); bounds and results stay black.
   - **Applying the colour rule to a note or folder = both passes**: the script pass for figures, then a manual pass for roles. The script cannot see roles: search the notes (`vechi`, `nou`, `inainte`, `dupa`, `substitut`, `schimbare`, primed symbols) and colour only where the two roles would otherwise be easy to confuse. List in the reply the places found and those left uncoloured, with the reason.
   - Anything else gets no colour.
-- Palette of the figures (`figures.md`, `gen_svg.py`, `gen_cert.py`): blue `#3b82f6`, orange `#f97316`, green `#22a06b`, purple `#8b5cf6`, red `#e5484d`.
+- Palette of the figures (`figures.md`, `gen_svg.py`, `gen_network_notes.py`): blue `#3b82f6`, orange `#f97316`, green `#22a06b`, purple `#8b5cf6`, red `#e5484d`.
 - Syntax: `\textcolor{#3b82f6}{x}` inside the math. Not `\color`: in Obsidian's MathJax it is a switch that colours everything after it.
 - As the argument of `^`, `_` or a command (`\sqrt`, `\dfrac1`, `\bar`), the coloured symbol goes in braces: `e^{\textcolor{...}{u}}`, never `e^\textcolor{...}{u}` (KaTeX in md2pdf prints the raw source). `culori_text.py` adds the braces itself; after colouring, `export_check.py <notes>` reports KaTeX errors.
 - Never in headings or footnotes (footnotes show the course's wrong version).
@@ -31,7 +31,7 @@ Scope: the math folders, `Y1H1_calculus/`, `Y1H1_algebra/` (`cursuri_md/`, `mate
 - `example` and `important` render in a subtle gray (`obsidian-interface-tweaks` toggle "Subtle callouts", `md2pdf` `CALLOUT`). `Baza` stays `> [!note]`, answers to on-sheet requests stay `> [!question]-`.
 - An example heading (`### Ex. 1`, `### Exercitiul 3`) becomes the callout title; a bold label (`**Exemplul 3.6:**`) too. A callout ends where the prose of the theory resumes. Inline mentions in a paragraph ("Exemplul 2.6 generalizeaza...") stay prose.
 - Seminar notes (`_s`) are only exercises: no example callouts there; exercises are separated by a `---` rule instead. `Obs.` and `(!)` callouts stay.
-- `_ex` files, `_rezolvat` solutions (one section per exercise; Calculus on request: Detailed explanations below) and `matematica_baza/` notes (examples woven into paragraphs) keep their own format; only the colour rule applies there.
+- `_ex` files, `_rezolvat` solutions (one section per exercise; Calculus on request: Detailed explanations below) and `foundation_math/` notes (examples woven into paragraphs) keep their own format; only the colour rule applies there.
 
 ## Detailed explanations (Calculus)
 
@@ -42,7 +42,7 @@ When the owner asks for a detailed explanation of an Calculus exercise ("explica
 - Values computed earlier name where they come from; the final arithmetic is split into numbered lines.
 - A figure where it shows a step (e.g. how a substitution maps the bounds).
 
-Without such a request, solutions keep the format of their transcription rule. Algebra and `matematica_baza/` are not covered.
+Without such a request, solutions keep the format of their transcription rule. Algebra and `foundation_math/` are not covered.
 
 ## 3D figures: consider TikZ
 

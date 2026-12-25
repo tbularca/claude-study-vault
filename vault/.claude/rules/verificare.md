@@ -12,8 +12,8 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 - One check file per note mirroring the folder: `.verificare/<folder>/<note>.py`. It covers a note if named like it (`<topic>.py` also covers `<topic>_ex`) or if one of its `#` comments names the note (`# notite: <name>`). Helpers in `lib.py` (`eq`, `true`, `solset`, `first_n`, base conversion).
 - **No tautological checks**: a check compares independent values: the note's written result against a computation, or two methods. An expected value recomputed the way the checked one is computed (`eq(f(x), f(x))`) passes by construction.
 - Notes judged to have nothing to compute go in `fara_calcule.txt`; remove a note from it if it gains calculations.
-- `run.py [files...]` runs check files. Run it and `cpp_blocks.py` on the edited files only; `run.py` with no arguments and `c_cpp/cod_notite.py` only when the owner asks. `snapshot_checks.py snapshot|compare` records and compares their results, to prove a script rewrite changed nothing.
-- `cpp_blocks.py <note.md>...`: compiles and runs a note's C/C++ programs against the ```text block (directives: docstring); `c_cpp/cod_notite.py` = all C/C++ notes.
+- `run.py [files...]` runs check files. Run it and `cpp_blocks.py` on the edited files only; `run.py` with no arguments and `code_notes/cod_notite.py` only when the owner asks. `snapshot_checks.py snapshot|compare` records and compares their results, to prove a script rewrite changed nothing.
+- `cpp_blocks.py <note.md>...`: compiles and runs a note's C/C++ programs against the ```text block (directives: docstring); `code_notes/cod_notite.py` = all C/C++ notes.
 
 ## Note checks
 

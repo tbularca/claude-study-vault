@@ -23,7 +23,7 @@ reports where a rejected word is still used:
   there is only a warning (note_check.py prints it, uncounted).
 
 Never searched: the owner's material (materiale/, cursuri_scan/, daily_notes/,
-cert/cheat_sheets/), essays (`essay: true`), the glossaries themselves, the
+network_notes/cheat_sheets/), essays (`essay: true`), the glossaries themselves, the
 change log and decision files (past entries are never rewritten), memories
 and logs (history).
 In the searched text, code (fenced and inline), blockquote lines and "quoted
@@ -80,7 +80,7 @@ ROMANIAN_WORDS = {
 
 # the owner's own material: read, never checked (vault CLAUDE.md, Vault structure).
 MATERIAL_PARTS = ("materiale", "cursuri_scan")
-MATERIAL_PREFIXES = ("daily_notes/", "cert/cheat_sheets/")
+MATERIAL_PREFIXES = ("daily_notes/", "network_notes/cheat_sheets/")
 # Setup docs in setup/ that keep history or quote the owner (ticket views), so old words stay.
 HISTORY_PREFIXES = (
     "setup/changelog/",

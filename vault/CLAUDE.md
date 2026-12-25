@@ -56,7 +56,7 @@ Folders only, one line each: what it holds and its rule file; details live in th
 - `img/` — the main MOC's map and files donut (`mocs.md`).
 - `materii/` — the subjects file `001_materii.md`, the study plan, and the subject sheets, one PDF per discipline in one subfolder per semester (`Y<year>H<semester>/`; mine). Rules: `mocs.md`.
 - `daily_notes/` — my daily notes, MOC 140. Rules: `mocs.md`.
-- Course folders `Y<year>H<semester>_<subject>/`: `Y1H1_calculus/` (MOC 020), `Y1H1_algebra/` (030), `Y1H1_programming/` (040), `Y1H1_ethics/` (070), `Y1H1_computing/` (080), `Y1H1_english/` (090), `Y1H1_cad/` (AutoCAD, 100). Layout, subfolders, per-course facts: `cursuri.md`; transcriptions: `course_pdf_transcriptions.md` (`summary` skill) and `course_scan_transcriptions.md`.
+- Course folders `Y<year>H<semester>_<subject>/`: `Y1H1_calculus/` (MOC 020), `Y1H1_algebra/` (030), `Y1H1_programming/` (040), `Y1H1_ethics/` (070), `Y1H1_computing/` (080), `Y1H1_english/` (090), `Y1H1_cad/` (CAD, 100). Layout, subfolders, per-course facts: `cursuri.md`; transcriptions: `course_pdf_transcriptions.md` (`summary` skill) and `course_scan_transcriptions.md`.
 - `projects/` — docs of my code projects, one subfolder each (code in `<repos>/<name>`). Rules: `projects.md`.
 - `network_designs/` — Packet Tracer designs, one subfolder each. Rules: `network_designs.md`.
 - `research/` — web research by the `researcher` agent: leads, never sources. Rules: `research.md`.

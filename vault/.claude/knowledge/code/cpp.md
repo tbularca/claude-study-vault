@@ -4,7 +4,7 @@
 
 C++ Core Guidelines (https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines), cppreference.com, the C++ standard. Cite the rule ID in every finding (`R.11`, `F.15`, `C.21`). Everything in `c.md` under Critical (undefined behaviour, overflows, format strings) applies to C++ too.
 
-The Style rules section adds, for the `professional` style, rules from the Google C++ Style Guide (tag `G`, vault notes `c_cpp/google-cpp-style-*`) and Scott Meyers, *Effective Modern C++* (tag `EMC 21` = Item 21, notes `c_cpp/modern-cpp-*`). The generic rules for every language are in `coding.md`. Where the Core Guidelines and Google differ, the Core Guidelines win: exceptions are allowed (E.1, one strategy per program), and an in-out parameter is a non-const reference (F.17).
+The Style rules section adds, for the `professional` style, rules from the Google C++ Style Guide (tag `G`, vault notes `code_notes/google-cpp-style-*`) and Scott Meyers, *Effective Modern C++* (tag `EMC 21` = Item 21, notes `code_notes/modern-cpp-*`). The generic rules for every language are in `coding.md`. Where the Core Guidelines and Google differ, the Core Guidelines win: exceptions are allowed (E.1, one strategy per program), and an in-out parameter is a non-const reference (F.17).
 
 ## Check
 

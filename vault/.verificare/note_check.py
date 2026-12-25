@@ -76,74 +76,15 @@ import glossary_check  # noqa: E402
 
 # --- Rules -----------------------------------------------------------------
 
-# Area tags allowed in cert/ and networking/ (list also in .claude/rules/cert.md).
-CERT_AREAS = {
-    "addressing",
-    "routing",
-    "vendor",
-    "switching",
-    "tcpip",
-    "physical",
-    "wireless",
-    "security",
-    "qos",
-    "services",
-    "architecture",
-    "automation",
-}
-MISC_TOPICS = {
-    "ai-tools",
-    "audio",
-    "writing",
-    "visualization",
-    "communication",
-}  # .claude/rules/misc.md
-HEALTH_TOPICS = {  # .claude/rules/health.md
-    "overview",
-    "light",
-    "sleep",
-    "exercise",
-    "stress",
-    "nutrition",
-    "mind",
-}
-DEVELOPMENT_TOPICS = {  # .claude/rules/development.md
-    "linux",
-    "git",
-    "backend",
-    "frontend",
-    "product",
-    "documentation",
-    "containers",
-    "coding",
-    "licensing",
-}
-PSYCHOLOGY_TOPICS = {  # .claude/rules/psychology.md
-    "behavior",
-    "influence",
-    "intelligence",
-    "leadership",
-    "money",
-    "personality",
-}
-SECURITY_AREAS = {
-    "pentesting",
-    "privacy",
-    "defense",
-    "crypto",
-}  # .claude/rules/security.md
+# Topic tags allowed in a topic folder (example names; list also in its rule file).
+TOPIC_TAGS = {"topic-a", "topic-b"}
 
 # Folders whose note names must be kebab-case.
 KEBAB_FOLDERS = (
-    "cert",
-    "matematica_baza",
-    "c_cpp",
-    "misc",
-    "health",
-    "development",
-    "psychology",
-    "security",
-    "networking",
+    "network_notes",
+    "foundation_math",
+    "code_notes",
+    "topic_notes",
     "projects",
     "network_designs",
     "research",
@@ -533,34 +474,13 @@ def check_tags(path: str, tags: list[str] | None) -> str | None:
         return None if path == SUBJECTS_FILE else "fara frontmatter"
 
     tag_set = set(tags)
-    if folder == "cert":
-        areas = tag_set - {"cert"}
-        ok = "cert" in tag_set and areas and areas <= CERT_AREAS
-    elif folder == "matematica_baza":
-        ok = tag_set in ({"calculus", "matematica_baza"}, {"algebra", "matematica_baza"})
-    elif folder == "c_cpp":
+    if folder in ("network_notes", "topic_notes"):
+        ok = len(tag_set) == 1 and tag_set <= TOPIC_TAGS  # exactly one topic
+    elif folder == "foundation_math":
+        # the math course the note supports, plus the folder's own tag
+        ok = len(tag_set) == 2 and "foundation_math" in tag_set
+    elif folder == "code_notes":
         ok = tag_set == {"c-cpp"}
-    elif folder == "misc":
-        ok = len(tag_set) == 1 and tag_set <= MISC_TOPICS  # exactly one topic
-    elif folder == "health":
-        ok = len(tag_set) == 1 and tag_set <= HEALTH_TOPICS  # exactly one topic
-    elif folder == "development":
-        ok = len(tag_set) == 1 and tag_set <= DEVELOPMENT_TOPICS  # exactly one topic
-    elif folder == "psychology":
-        # psychology plus at most one topic tag
-        ok = (
-            "psychology" in tag_set
-            and len(tag_set) <= 2
-            and tag_set - {"psychology"} <= PSYCHOLOGY_TOPICS
-        )
-    elif folder == "security":
-        # security plus one or more areas
-        areas = tag_set - {"security"}
-        ok = "security" in tag_set and areas and areas <= SECURITY_AREAS
-    elif folder == "networking":
-        # networking plus Certification areas (.claude/rules/networking.md)
-        areas = tag_set - {"networking"}
-        ok = "networking" in tag_set and areas and areas <= CERT_AREAS
     elif folder == "projects":
         # the project tag plus the language tag (.claude/rules/projects.md)
         ok = "project" in tag_set and len(tag_set) == 2
@@ -583,13 +503,13 @@ def check_tags(path: str, tags: list[str] | None) -> str | None:
             ok = (
                 len(tag_set) == 2
                 and note_type in tag_set
-                and "matematica_baza" not in tag_set
+                and "foundation_math" not in tag_set
             )
         else:
             ok = len(tag_set) == 1 and not tag_set & {
                 "transcriere",
                 "rezolvat",
-                "matematica_baza",
+                "foundation_math",
             }
     else:
         return None  # no tag rule for this folder
@@ -603,16 +523,16 @@ def pdf_form(path: str, target: str) -> str | None:
     """The link form required for a course PDF in a given note, or None.
 
     Course PDFs are Y*H*_*/materiale/*.pdf. Required forms (cursuri.md,
-    matematica_baza.md, course_pdf_transcriptions.md):
+    foundation_math.md, course_pdf_transcriptions.md):
     - course MOC: materiale/<file>.pdf
-    - matematica_baza/: the full vault path
+    - foundation_math/: the full vault path
     - materiale_md/ and rezolvari/: <file>.pdf
     Elsewhere no rule applies. A rename in Obsidian rewrites links to the
     short form, which is why this is checked.
     """
     if not re.match(r"Y\d+H\d+_[^/]+/materiale/[^/]+\.pdf$", target):
         return None
-    if path.startswith("matematica_baza/"):
+    if path.startswith("foundation_math/"):
         return target
     if re.match(r"Y\d+H\d+_[^/]+/\d{3}_[^/]+\.md$", path):
         course_dir = os.path.dirname(path) + "/"
@@ -1027,11 +947,11 @@ def derivation_problems(path: str, text: str) -> list[str]:
 
 def banned_word_allowed(word: str, folder: str, path: str) -> bool:
     """Places where a banned word is legitimate content, not chat style."""
-    if folder == "c_cpp" and word == "try":
+    if folder == "code_notes" and word == "try":
         return True  # C++ keyword
     if folder == "Y1H1_english" and word in ("hope", "hopefully", "maybe", "try"):
         return True  # the English words are the content of the tests
-    if path.startswith("cert/exercises/") and word == "try":
+    if path.startswith("network_notes/exercises/") and word == "try":
         return True  # questions quoted from the book
     return False
 
@@ -1142,7 +1062,7 @@ def check(path: str) -> list[str]:
             problems.append(f"L{line_number}: " + tag_message(tag.group(0), line))
 
         # Every banned word on the line is checked: an allowed one (e.g. "try"
-        # in c_cpp/) must not hide a forbidden one later on the same line.
+        # in code_notes/) must not hide a forbidden one later on the same line.
         if not is_essay:
             for banned in BANNED_WORDS.finditer(QUOTED_TEXT.sub("", line)):
                 if not banned_word_allowed(banned.group(0).lower(), folder, path):

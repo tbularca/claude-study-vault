@@ -2,7 +2,7 @@
 
 Shared by `essay-builder` and `essay-reviewer`. Essays only: no licenta, dissertation or research-paper rules.
 
-Distilled from the four guides summarized in `misc/`. Source tags: [P] Peterson ([[peterson-essay-guide]]), [Pa] Payne ([[payne-essay-handout]]), [H] Harvard ([[harvard-essay-strategies]]), [F] Burcea et al., ASE, the FAMP guide ([[ghid-redactare-academica]]). [T] = set by the owner. Scope tags: no tag = both languages, [EN] = English essays only, [RO] = Romanian essays only.
+Distilled from the four guides summarized in `topic_notes/`. Source tags: [P] Peterson ([[peterson-essay-guide]]), [Pa] Payne ([[payne-essay-handout]]), [H] Harvard ([[harvard-essay-strategies]]), [F] Burcea et al., ASE, the FAMP guide ([[ghid-redactare-academica]]). [T] = set by the owner. Scope tags: no tag = both languages, [EN] = English essays only, [RO] = Romanian essays only.
 
 ## Priority
 
@@ -132,7 +132,7 @@ A teaching file written for the owner, in Romanian without diacritics, whatever 
 - **Sentence level:** the choices worth learning: why this word and not a plainer or fancier one, why a sentence was cut short, why this transition, why a quote here and a paraphrase there.
 - **Before and after:** at least three real rewrites from the draft, with what changed and why.
 - **Rejected options:** what was left out and why.
-- **Every choice names its rule** from this file, with its guide, so the owner can look it up in the `misc/` notes.
+- **Every choice names its rule** from this file, with its guide, so the owner can look it up in the `topic_notes/` notes.
 - **At the end:** a short list of habits to copy into his own essays.
 
 Explain real decisions only: if a sentence involved no choice, skip it.

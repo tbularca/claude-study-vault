@@ -5,7 +5,7 @@ paths:
 
 # Network designs (`network_designs/`)
 
-Scope: `network_designs/` only. Does not apply to `cert/` notes.
+Scope: `network_designs/` only. Does not apply to any other folder.
 
 Designs built by the `network-designer` agent and reviewed by `network-reviewer`. Target platform: Packet Tracer. The agents' working rules are in `.claude/knowledge/network/`.
 
@@ -33,7 +33,7 @@ The note is a working document: lists and one-line decisions, no long paragraphs
 1. `**In short:**` two or three sentences: what the network is, its size, the main choices.
 2. `## Requirements`: what the owner asked for, as a list.
 3. `## Topology`: `![[<name>-topology.svg]]` plus the one-line italic caption.
-4. `## Design`: one bullet per decision, at most about ten: `**Area:** the choice, the reason in a few words ([[cert note]])`. Areas as needed: addressing, VLANs, trunks, STP, gateways, routing, DHCP, NAT, management, redundancy.
+4. `## Design`: one bullet per decision, at most about ten: `**Area:** the choice, the reason in a few words ([[networking note]])`. Areas as needed: addressing, VLANs, trunks, STP, gateways, routing, DHCP, NAT, management, redundancy.
 5. `## Spec`: the network spec, a YAML block.
 6. `## Build and test in Packet Tracer`: numbered steps (place, cable, load configs from [[<name>-configs]], end devices), then a table: check, device, expected result.
 7. `## Open points`: unverified Packet Tracer items and decisions waiting for the owner, one bullet each. Omit when empty.

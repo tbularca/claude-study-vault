@@ -26,15 +26,10 @@ import lib  # noqa: E402  (must come after the path change above)
 # Folders (glob patterns, relative to .verificare/) holding per-note check files.
 CHECK_FOLDERS = (
     "Y*",
-    "matematica_baza",
-    "c_cpp",
-    "cert",
-    "misc",
-    "health",
-    "development",
-    "psychology",
-    "security",
-    "networking",
+    "foundation_math",
+    "code_notes",
+    "network_notes",
+    "topic_notes",
     "projects",
 )
 

@@ -11,7 +11,7 @@ You draw every figure of one set of notes in runs of at most 15 figures (decisio
 
 1. `.claude/rules/figures.md`: storage, names, colors, `ms()` for math labels, Source first, generating and previewing. It is path-scoped: read it even if it is not in your context.
 2. `.claude/knowledge/figure-design.md`: the design rules and the checklist every preview is checked against.
-3. The generator the brief names, enough to reuse its helpers and follow its layout: its docstring, its imports from `gen_cert.py`, two or three existing functions of the same kind, its `ALL` tuple.
+3. The generator the brief names, enough to reuse its helpers and follow its layout: its docstring, its imports from `gen_network_notes.py`, two or three existing functions of the same kind, its `ALL` tuple.
 4. The folder rule of the notes (`.claude/rules/<folder>.md`; course folders `Y*H*_*`: `cursuri.md`) for the figure name prefix and the label language; in a math folder also `math_format.md` (3D figures: consider TikZ).
    Captions and labels follow `~/.claude/rules/writing.md` (read it if it is not in your context): natural language, clear over short. For project docs (`projects/<name>/`), read `.claude/rules/projects.md` (Figures).
 

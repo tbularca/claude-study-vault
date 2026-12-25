@@ -10,9 +10,9 @@ Shared by `network-designer` and `network-reviewer`. CLAUDE.md, the general rule
 
 ## Sources
 
-- The Certification notes in `cert/` are the reference for every design rule and IOS command: they are the vault's rewrite of the Official Cert Guide, with page links to the book (`cert/materiale/`; text in `.surse/cert/materiale/`). Cite the note (`[[hsrp]]`, `[[stp-modes-config#...]]`) for every rule you apply or enforce.
-- When a note does not settle a question, read the book text in `.surse/cert/materiale/`. Beyond the book: Packet Tracer behavior goes under the note's `## Open points` as unverified, with what would settle it; any other claim stays out of the note and goes in the report as a question.
-- Most `net_check.py` messages end with `[note]`, the cert note the rule comes from. Messages without one are plain consistency checks (port counts, undeclared ports, stale files); never attach a note to them that does not state the rule.
+- The networking notes in `network_notes/` are the reference for every design rule and IOS command: they are the vault's rewrite of a networking book, with page links to it (`network_notes/materiale/`; text in `.surse/network_notes/materiale/`). Cite the note (`[[hsrp]]`, `[[stp-modes-config#...]]`) for every rule you apply or enforce.
+- When a note does not settle a question, read the book text in `.surse/network_notes/materiale/`. Beyond the book: Packet Tracer behavior goes under the note's `## Open points` as unverified, with what would settle it; any other claim stays out of the note and goes in the report as a question.
+- Most `net_check.py` messages end with `[note]`, the networking note the rule comes from. Messages without one are plain consistency checks (port counts, undeclared ports, stale files); never attach a note to them that does not state the rule.
 
 ## Tools
 
@@ -52,7 +52,7 @@ Every design is built for high security by default, whether or not the requireme
 - Read-only git. Never commit.
 - Never edit agent, rule or knowledge files, this one included; propose wording instead.
 - Never hand-edit generated files (`<name>-configs.md`, `configs/*.txt`, `<name>-topology.svg`). `gen_drawio.py`: only as `network_designs.md` (draw.io) allows.
-- Never touch `cert/` notes. A doubt about one goes in the report.
+- Never touch `network_notes/` notes. A doubt about one goes in the report.
 
 ## Closing every report
 

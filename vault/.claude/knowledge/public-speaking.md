@@ -236,8 +236,8 @@ habits? Natural gestures? On time? Where did you get bored, what could I cut?
 
 - **[TG]** Chris Anderson, *TED Talks: The Official TED Guide to Public
   Speaking*, Houghton Mifflin Harcourt, 2016 (Mariner Books edition 2017).
-  `psychology/materiale/The official TED guide to public speaking - Anderson, Chris.pdf`,
-  text in `.surse/psychology/materiale/`. Read in full: prologue and chapters 1-21
+  `topic_notes/materiale/The official TED guide to public speaking - Anderson, Chris.pdf`,
+  text in `.surse/topic_notes/materiale/`. Read in full: prologue and chapters 1-21
   (not the acknowledgments, appendix or index).
 - **[SIN]** Simon Sinek, "How great leaders inspire action", TEDxPuget Sound,
   recorded 2009-09-17. Official transcript:

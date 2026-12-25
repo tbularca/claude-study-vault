@@ -21,7 +21,7 @@
 #     notes from other folders, so the check is one-way.
 #   - every other folder (base folders): two-way, notes on disk <-> MOC entries;
 #     plus the _ex links when it has an exercitii/ or exercises/ subfolder, and
-#     for cert the troubleshooting headings linked from its MOC.
+#     for network_notes the troubleshooting headings linked from its MOC.
 
 cd "$(dirname "$0")/.." || exit 1
 
@@ -68,7 +68,7 @@ check_two_way() {
         | grep -E ': [<>]'
 }
 
-# cert: every "troubleshoot" heading in a note must be linked from the MOC
+# network_notes: every "troubleshoot" heading in a note must be linked from the MOC
 # as [[note#heading]], and every such link must point to one.
 check_troubleshooting() {
     local folder=$1
@@ -124,7 +124,7 @@ for moc_path in "${folder_mocs[@]}"; do
             ;;
     esac
     check_two_way "$folder" "$moc_file"
-    if [ "$folder" = cert ]; then
+    if [ "$folder" = network_notes ]; then
         check_troubleshooting "$folder" "$moc_file"
     fi
     check_ex_links "$folder" "$moc_file"

@@ -55,5 +55,5 @@ If a field is missing or a source is not on disk, write nothing and report what 
 - Every example, calculation or program the check file must cover, with what the source says it gives.
 - Glossary terms the note defines that are easy to get wrong, as proposals with their definition and source.
 - Book errors, contested or unverified claims found, each with its place in the note, for the doubts memory.
-- For a scan: the `matematica_baza/` sections a Baza callout needed and did not find, as proposed sections.
+- For a scan: the `foundation_math/` sections a Baza callout needed and did not find, as proposed sections.
 - What was left out because no source covered it, and any check output you could not clear.

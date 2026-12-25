@@ -1,6 +1,6 @@
 # Network design checklist
 
-Used by `network-designer` (while building) and `network-reviewer` (item by item). Each item names the `cert/` note it comes from. **Auto** = `net_check.py` enforces it; the agent still confirms the check ran clean. **Manual** = only a reader catches it.
+Used by `network-designer` (while building) and `network-reviewer` (item by item). Each item names the `network_notes/` note it comes from. **Auto** = `net_check.py` enforces it; the agent still confirms the check ran clean. **Manual** = only a reader catches it.
 
 ## Requirements and topology
 

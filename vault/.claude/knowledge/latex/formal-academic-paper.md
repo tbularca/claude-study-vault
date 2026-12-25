@@ -13,17 +13,17 @@ it names or of the faculty template.
 
 The rules are in four vault notes; read the ones the variant needs before writing:
 
-- `misc/latex-for-papers.md`: build chain, packages, templates, known pitfalls.
-- `misc/academic-paper-layout.md`: page, fonts, alignment, headings, tables, figures per style.
-- `misc/academic-paper-writing.md`: structure (IMRaD), sentence style, tense, citations.
-- `misc/reguli-lucrari-academice-romania.md`: the faculty's diploma format, Romanian diacritics and numbers, Romanian template.
+- `topic_notes/latex-for-papers.md`: build chain, packages, templates, known pitfalls.
+- `topic_notes/academic-paper-layout.md`: page, fonts, alignment, headings, tables, figures per style.
+- `topic_notes/academic-paper-writing.md`: structure (IMRaD), sentence style, tense, citations.
+- `topic_notes/reguli-lucrari-academice-romania.md`: the faculty's diploma format, Romanian diacritics and numbers, Romanian template.
 
 ## Templates
 
 Copy the matching `% file:` block from the notes and change only what the content
 needs: `ieee-paper.tex` (ieee), `apa-student.tex` (apa), `lucrare-ro.tex`
 (ro-faculty, and article in Romanian), plus `refs.bib`. A block's `% build:` line, if
-present, is the build command. `.verificare/misc/latex-for-papers.py` keeps those
+present, is the build command. `.verificare/topic_notes/latex-for-papers.py` keeps those
 blocks compiling; never edit the notes themselves.
 
 ## Columns

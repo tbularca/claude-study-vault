@@ -10,7 +10,7 @@ All steps are pre-approved. Logs are written in English.
 ## 1. Finish this session's own records
 
 - **MOCs.** If this session created, renamed, deleted, re-tagged or re-scoped notes: read `.claude/rules/mocs.md` and update their MOC entries (delta only).
-- **Check files.** Write or extend the `.verificare/` check file for every note with new or changed calculations (math notes, `_ex` files, course transcriptions, Certification numeric examples).
+- **Check files.** Write or extend the `.verificare/` check file for every note with new or changed calculations (math notes, `_ex` files, course transcriptions, networking numeric examples).
 - **Tickets** this session claimed (`.verificare/tickets.py`): `done` when finished, otherwise `reopen` (or `block --reason`), so no claim outlives its session.
 - **Setup changes.** Run `python3 .verificare/setup_changes.py` and add the missing entries for this session's files to `setup/changelog/YYYY-MM-DD.md` (format: `.claude/rules/setup_docs.md`). `inchidere.sh` fails on any changed setup file no entry names.
 

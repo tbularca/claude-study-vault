@@ -11,7 +11,7 @@ Scope: every figure in the vault (`.figuri/` scripts and all `img/` folders). Co
 - CLI output and binary/bit-alignment examples stay code blocks, not figures.
 - Excalidraw drawings (Obsidian plugin), only when the owner asks for one: `<name>.excalidraw.md` in the folder of the note it illustrates, kebab-case, uncompressed JSON, embedded with `![[<name>.excalidraw]]` plus the italic caption when a companion note exists. Edited by hand in Obsidian, so no generator and no `figure_drift.py` coverage. A drawing counts as a note for navigation: where its folder has a MOC, the MOC lists it and it carries the `moc` property (`mocs.md`). It has no prose, so it follows no folder template and has no bibliography; `note_check.py` checks its name without `.excalidraw`, the folder's tags and the `moc` property.
 - Stored in the `img/` subfolder of the note's folder, kebab-case names, embedded with `![[name.svg]]` plus a one-line italic caption saying what to look at. Labels in the note's language.
-- Math notation in figure text goes through `ms()` (`gen_cert.py`): `a_n`, `n^2`, `x_{AB}` become real sub/superscripts. Never leave `_` or `^` as raw text in a label.
+- Math notation in figure text goes through `ms()` (`gen_network_notes.py`): `a_n`, `n^2`, `x_{AB}` become real sub/superscripts. Never leave `_` or `^` as raw text in a label.
 - Colors readable on light and dark themes: gray axes/text, blue/orange/green curves. Plot curves computed from the actual function.
 - `figure_selection.py`: `draw_selected(ALL, sys.argv[1:])`, the figure-name selection every generator that takes figure names uses; an unknown name stops with exit 1. A new generator calls it instead of its own loop.
 - Generate only the figures you created or changed (call the script with the figure function names, e.g. `python3 .figuri/gen_svg.py fig_name`); never regenerate others.
@@ -29,14 +29,14 @@ A generator takes figure function names as arguments unless its row says otherwi
 
 | Script | What it draws | Where, and arguments |
 |---|---|---|
-| `gen_svg.py` | math figures (the `Plot` class) | `matematica_baza/img/` and others |
-| `gen_cert.py` | Certification figures; its box and line helpers are used by most other generators | `cert/img/`; `security/img/` and some older figures of `psychology/`, `misc/`, `development/` through `out=` |
-| `gen_hdr.py` | Certification protocol headers, laid out from the RFC: `grid()` 32-bit rows, `strip()` frames, `nest()` ASN.1 structures | `cert/img/` |
+| `gen_svg.py` | math figures (the `Plot` class) | `foundation_math/img/` and others |
+| `gen_network_notes.py` | networking figures; its box and line helpers are used by most other generators | `network_notes/img/` |
+| `gen_hdr.py` | networking protocol headers, laid out from the RFC: `grid()` 32-bit rows, `strip()` frames, `nest()` ASN.1 structures | `network_notes/img/` |
 | `gen2.py`, `gen3.py`, `gen4.py`, `gen5.py` | older math figures | |
-| `gen_algebra.py` | Algebra course figures | `Y1H1_algebra/img/`; a few in `Y1H1_calculus/img/` and `matematica_baza/img/` |
+| `gen_algebra.py` | Algebra course figures | `Y1H1_algebra/img/`; a few in `Y1H1_calculus/img/` and `foundation_math/img/` |
 | `gen_tikz.py` | 3D math figures, in TikZ (when: `math_format.md`) | `out` of each figure |
-| `gen_algebra2.py` | Algebra figures of the foundation notes | `matematica_baza/img/` |
-| `gen_programming.py`, `gen_programming_en.py`, `gen_stack_steps.py` | Programming and C/C++ figures | `Y1H1_programming/img/`, `c_cpp/img/` |
+| `gen_algebra2.py` | Algebra figures of the foundation notes | `foundation_math/img/` |
+| `gen_programming.py`, `gen_programming_en.py`, `gen_stack_steps.py` | Programming and C/C++ figures | `Y1H1_programming/img/`, `code_notes/img/` |
 | `gen_ethics.py` | Ethics figures | `Y1H1_ethics/img/` |
 | `gen_schelet.py` | the diagram of an essay skeleton, from its `-schelet.md` file | nearest `img/`; argument = that file |
 | `gen_computing.py` | Computing figures | `Y1H1_computing/img/` |
@@ -44,15 +44,9 @@ A generator takes figure function names as arguments unless its row says otherwi
 | `gen_<project>.py` | <project> project figures | `projects/<project>/img/` |
 | `gen_<learning-project>_ref.py` | <learning-project>-ref figures (learning docs of the old code) | `projects/<learning-project>-ref/img/` |
 | `gen_<learning-project>.py` | <learning-project> figures (professional docs of the rewrite): class diagram, modules, wait cycle; the class diagram is data, `CLASS_MODEL`, also read by `gen_drawio.py --uml` | `projects/<learning-project>/img/` |
-| `gen_networking.py` | networking notes | `networking/img/` |
-| `gen_misc.py` | new misc notes | `misc/img/` |
-| `gen_health.py` | health notes: Huberman "Protocols" figures | `health/img/` |
 | `gen_research.py` | the figures of explained research notes, from the builder's plan (`research.md`) | `research/img/` |
-| `gen_development.py` | development notes, and the C++ notes moved to `c_cpp/` | `development/img/`; a new C++ figure passes `out=CPP_OUT` (`c_cpp/img/`) |
-| `gen_psychology.py` | psychology notes: Nolan, Hughes, Willink figures | `psychology/img/` |
-| `gen_pom.py` | Housel "The Psychology of Money" figures, kept apart from `gen_psychology.py` | `psychology/img/` |
 | `gen_moc_map.py` | MOC maps, from the MOC itself (`mocs.md`) | argument = MOC file(s), `--changed` or `--all` |
-| `gen_math_map.py` | subject maps of Calculus, Algebra and matematica_baza (`mocs.md`) | argument `calculus`, `algebra`, `baza` or `--changed` |
+| `gen_math_map.py` | subject maps of Calculus, Algebra and foundation_math (`mocs.md`) | argument `calculus`, `algebra`, `baza` or `--changed` |
 | `culori_figura.py`, `culori_text.py` | no figure: they colour the text beside a math figure with the figure's label colours (`math_format.md`) | argument = the note |
 | `gen_setup_map.py` | map of Claude's setup, from the config on disk | `setup/docs/img/setup-claude.svg`; no arguments, run by `inchidere.sh` |
 | `gen_setup_flow.py` | its companion: how the setup connects, triggers to scripts to state | `setup/docs/img/setup-claude-flow.svg`; no arguments, run by `inchidere.sh` |
