@@ -9,8 +9,10 @@ nothing, settings files (invalid JSON, allow rules with `*` before the end,
 hook commands and folders that do not exist), the memory link, and the
 frontmatter of skills, agents, rules and memories, the setup glossary and
 the glossary map (glossary_check.py), scripts that must ask the owner but have
-no `ask` rule, superseded decisions cited alone, spec sheet statuses. A new GATE check in
-config_lib.py runs here with no change to this file.
+no `ask` rule, superseded decisions cited alone, spec sheet statuses, hook scripts whose
+header, timeout, guard or self-test does not fit their entry in the settings
+files (hook_headers). A new GATE check in config_lib.py runs here with no
+change to this file.
 
 This script is also the only way to change the budget of the always-loaded
 text. The budget is the last line of .claude/budget.tsv;

@@ -97,6 +97,9 @@
       "Bash(~/.local/share/vault-verify/bin/python .verificare/push_check_selftest.py)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/setup_export_selftest.py)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/tickets_selftest.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/hooks_selftest.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/transcript_report.py)",
+      "Bash(~/.local/share/vault-verify/bin/python .verificare/transcript_report.py *)",
       "Bash(~/.local/share/vault-verify/bin/python .export/setup_export.py --out *)",
       "Bash(~/.local/share/vault-verify/bin/python .verificare/research_check.py *)",
       "Bash(python3 .verificare/termeni_en.py *)",
@@ -126,7 +129,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py sync",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py ] || ~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py sync",
             "timeout": 10
           }
         ]
@@ -137,7 +140,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py welcome",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py ] || ~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py welcome",
             "timeout": 10
           }
         ]
@@ -149,7 +152,31 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.verificare/hook_note_check.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.verificare/hook_note_check.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR\"/.verificare/hook_reminders.py ] || ~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/hook_reminders.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR\"/.verificare/hook_stop_note_check.py ] || ~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/hook_stop_note_check.py",
+            "timeout": 30
           }
         ]
       }

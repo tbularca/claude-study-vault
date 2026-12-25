@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 91
-last_edited: 2026-12-23
+revision: 92
+last_edited: 2026-12-25
 ---
 
 # How Claude works: one session
@@ -22,10 +22,12 @@ After a `wrapup` and `/clear`, the `pickup` skill replaces this routine (`close-
 
 ## While working
 
-Three things run without being asked:
+Five things run without being asked:
 
 - every prompt fires the `UserPromptSubmit` hook, `tickets.py sync`, which reports a change in the ticket queue and stays silent otherwise;
 - every Edit or Write fires the `PostToolUse` hook, `hook_note_check.sh`, which runs `note_check.py` on the file just written and sends any problem straight back to Claude (for a MOC it first redraws that MOC's map);
+- the first Edit or Write on certain files is stopped once by the `PreToolUse` hook, `hook_reminders.py`, with a reminder: propose `code-developer` for a new script or a project repo, read `setup_changes.md` before a setup file, read `figure-design.md` before a script whose figures are designed; the same call then passes;
+- the end of every reply fires the `Stop` hook, `hook_stop_note_check.py`, which checks the notes changed through the shell ([[setup-checks-and-gates]]);
 - reading or editing a file loads its folder rule, if one matches.
 
 Claude works out loud: a line on what a step is for when that is not obvious, and on what a result showed when it changes the plan or settles a question. Long runs get live progress instead of a silent wait. A lone "." from the owner is a keep-alive for the context cache and gets a single "." back.
@@ -52,7 +54,7 @@ Which ending to use depends on whether the owner will continue soon and whether 
 1. update the MOC entries and check files of this session, settle its tickets, and document setup changes in `setup/changelog/`;
 2. run `bash .verificare/inchidere.sh` and fix only what it prints (config problems are reported to the owner instead, since config edits need his OK);
 3. merge the pending entries into the day's logs, oldest first, then append this session's entry; any changed file that no entry claims is listed under "Open / next";
-4. read the log back, run the two exports, which commit the export repos (the plugin repos and `claude-study-vault`, listed in the vault `CLAUDE.md`) when they changed and push them to GitHub after an anonymity check (a failed push is reported, not a reason to stop), then commit the vault and, if it changed, `~/.claude`, all with the message `Session YYYY-MM-DD N: <topic>`;
+4. read the log back, run the two exports, which commit the export repos (the plugin repos and `claude-study-vault`, listed in the vault `CLAUDE.md`) when they changed and push them to GitHub after an anonymity check, once Claude has read what the setup repo is about to publish (a failed push is reported, not a reason to stop), then commit the vault and, if it changed, `~/.claude`, all with the message `Session YYYY-MM-DD N: <topic>`;
 5. report in two tables: every repository on its own row (commit, push state, uncommitted files), then the vault's state (log with the merged pending entries, checks, change log, tickets, and how many setup files changed since an audit last read them).
 
 ## What carries over
@@ -60,6 +62,8 @@ Which ending to use depends on whether the owner will continue soon and whether 
 After the session, only the disk remains: the log entry (written for Claude, one line per field: topic, done, decisions, open, files), the resume message after a `wrapup`, the memories, the ticket queue, the change log of the setup and the git history of both repos. The next session's start routine reads exactly these.
 
 ## References
+
+Files read on 2026-12-25 (new hooks, ticket 170): `.claude/settings.json` (hooks), `.verificare/hook_reminders.py`, `.verificare/hook_stop_note_check.py`, `.claude/skills/close-session/SKILL.md` (step 6).
 
 Files read on 2026-12-12 (prompt-audit fixes): `~/.claude/rules/answer-style.md` (Work out loud).
 

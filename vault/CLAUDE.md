@@ -17,6 +17,7 @@ The general rules (who I am, answer style, verification, permissions and shell, 
 ## Permissions (vault additions)
 
 - **Read** anything in the vault freely.
+- **Propose agents and skills unprompted**: before work that fits one, name it and ask, even if I did not. `code-developer`: project repos, new scripts, multi-file changes; you keep check files, code in notes, one-line fixes. After it, offer `code-reviewer`, and `drift-report` if the repo has docs here. `presentation-builder`: beyond a one-line fix. Other reviewers only when I ask; after a builder run, offer one.
 - **Ask before** editing my material ("added by me" folders, `daily_notes/`) or `.claude/knowledge/`.
 - Memory files in `.claude/memory/` are written without asking (that's what memory is for).
 - Outside the vault, read only from the extra directories listed in `.claude/settings.local.json` and `~/.claude/settings.json`.
@@ -65,7 +66,7 @@ Folders only, one line each: what it holds and its rule file; details live in th
 - `.obsidian/` — Obsidian config, editable; our plugins `obsidian-interface-tweaks`, `obsidian-md-minimap`, `obsidian-setup-tweaks` (vault-only tweaks), each tweak behind a toggle; repos of the same name in `<repos>`, except `obsidian-setup-tweaks`, published as `obsidian-vault-tweaks`.
 - `.claude/` — project config, English: `settings.json` (script allowlist, hooks, spinner tips), `settings.local.json` (git-ignored extra read dirs, recreate per machine).
   - `.claude/rules/` path-scoped rules; `.claude/skills/` one subfolder per skill; `.claude/knowledge/` reference files the agents read, one subfolder per agent group.
-  - `.claude/agents/` — agent definitions. Presentation work beyond a one-line fix goes through `presentation-builder`; reviewers only when I ask (after a builder run, offer one in a line).
+  - `.claude/agents/` — agent definitions.
   - `.claude/memory/` — vault-specific memory in git; the harness memory path is a symlink to it.
   - `.claude/audits/` — findings of config audits, one subfolder each (`config-audit` skill).
 - `.export/` — `md2pdf.py` (note to A4 PDF, only when I ask; options in its docstring; Excalidraw drawings through `excalidraw_svg.py`; several notes as one PDF with a clickable contents page: `md2pdf_combine.py`); `setup_export.py` (the setup, generic, as one file or as a repo tree in `<repos>/claude-study-vault`, `setup-export` skill); `plugin_export.py` (plugins to their repos, with an MIT license). **Export repos** (exception to "only I commit" and to "External services: ask first", ): the repos `setup_export.py` and `plugin_export.py` write; the scripts commit and push them at `close-session` or on request, as the yaml identity and only after their anonymity check (docstrings); `.export/vendor/` = third-party highlight.js and KaTeX (git-ignored, don't edit).

@@ -18,7 +18,7 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 ## Note checks
 
 - `note_check.py [notes|--all]`: every form check of a note (list in its docstring); `--all` also scans `setup/logs/` for tags. Tag rule = Obsidian 1.15.0 parser: `#` at line start or after a space, followed by text that is not only digits.
-- `hook_note_check.sh`: the PostToolUse hook (`.claude/settings.json`), note_check on the note just edited, exit 2 on problems; for a MOC it first redraws that MOC's map.
+- Hooks: `hooks.md`.
 - `note_check_selftest.py`: runs note_check on a fake vault with one planted defect per check; fails when a check misses its defect. A new note_check check gets its defect in its `DEFECTS`.
 - `termeni_en.py NOTE...`: English term in parentheses after every Romanian technical term, Programming and Computing only; term lists `.verificare/<course>/termeni_en.tsv` (+ `<note>.termeni_en.tsv`).
 - `fixlinks.py NOTE 'old heading' 'new heading'`: after renaming headings, rewrites every link to them; run `note_check.py --all` after.
@@ -48,6 +48,7 @@ Scope: `.verificare/` check files and scripts. Not a format rule for notes. One 
 - `netspec.py` (network spec schema, docstring), `net_check.py <design>`, `net_config.py <design>`: the network design pipeline (`network_designs.md`).
 - `derivations.py`: derivation keys from `derived_from`; builders run `--write`, `inchidere.sh` `--write` and `--check` on all.
 - `rename_file.py OLD NEW... [--apply]`: renames through the Obsidian CLI, then fixes what Obsidian cannot and lists plain-text mentions for review; dry run by default.
+- `transcript_report.py`: from the transcripts, how often mechanical rules are broken, skills and agents run, and the owner's short messages; for `aar` and `config-audit`.
 - `project_drift.py [name...]`: the docs in `projects/<name>/` against their repo (file tables, repo paths named in the notes, repo changes after a note's last edit); every line is a candidate. Run by the `drift-report` skill, never at session close.
 
 Check scripts print only problems plus a total. Python: `~/.local/share/vault-verify/bin/python` (sympy + pyyaml venv; setup: `run.py` docstring).

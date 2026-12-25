@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 26
-last_edited: 2026-12-23
+revision: 27
+last_edited: 2026-12-25
 ---
 
 # How Claude works: skills and agents
@@ -33,7 +33,7 @@ A **skill** is a packaged procedure: a `SKILL.md` file with the steps for one ki
 
 Until 2026-12-15 the two skills below kept their original names, `wait-what` and `retro`. The owner renamed them after military radio and debrief practice. `say-again` takes the radio procedure word SAY AGAIN, which a listener sends when they did not understand a message. `aar` stands for After Action Review, a technique the U.S. Army developed: compare the intended outcome with the actual one, keep the practices that worked and change the ones that did not, without assigning blame (Wikipedia, "Procedure word" and "After-action review").
 
-`aar` is adapted from the same collection. It looks at the setup, not at the work a session produced: where Claude searched too long, made a mistake a check could have caught, paid too much for a tool call or lacked information, it proposes the pointer, check or rule that prevents it next time. Every proposal has to point to a specific moment of the session, because the original's weakest spot is generic advice invented to fill its categories. A mechanical mistake gets a check, never only a sentence. Its frontmatter sets `disable-model-invocation: true`: the description is not loaded in any session, and only the owner can start it, by typing `/aar`. An accepted proposal that changes a rule goes through `rule-change`; the rest becomes a task or a ticket.
+`aar` is adapted from the same collection. It looks at the setup, not at the work a session produced: where Claude searched too long, made a mistake a check could have caught, paid too much for a tool call or lacked information, it proposes the pointer, check or rule that prevents it next time. It also reads `transcript_report.py`: a rule broken again or a correction the owner made before moves up in severity, and its fix is a check, a permission rule or a hook. Every proposal has to point to a specific moment of the session, because the original's weakest spot is generic advice invented to fill its categories. A mechanical mistake gets a check, never only a sentence. Its frontmatter sets `disable-model-invocation: true`: the description is not loaded in any session, and only the owner can start it, by typing `/aar`. An accepted proposal that changes a rule goes through `rule-change`; the rest becomes a task or a ticket.
 
 Two more pieces of the same collection went into knowledge files instead of skills. `config/writing-for-agents.md` holds the levers that make a text steer an agent the same way on every run: a pointer (a skill's description, a line naming a file) worded so it fires, steps kept apart from reference, each step ending on a condition the agent can check, the wanted behaviour stated next to every ban, and no sentence the model would obey anyway. `config-reviewer` reports breaches of it as its own finding type, `rule-change` writes new rules by it, and `aar` words its proposed fixes by it. The bug-hunting loop of `diagnosing-bugs` became the "Fixing a bug" section of `code/conduct.md`, which `code-developer` follows for any bug whose cause is not obvious. The loop asks for a command that reproduces the exact symptom before any theory. Then come a minimised repro, ranked hypotheses that each predict something, debug output under one prefix so it is removed with one grep, and a test that fails before the fix and passes after it.
 
@@ -43,12 +43,12 @@ The four session skills are described step by step in [[setup-session-lifecycle]
 
 ## Agents
 
-Builders write files; reviewers only read and report. A reviewer runs only when the owner asks for one, and after a builder run Claude offers one in a line. The `summary` and `book-notes` skills end the same way, by offering `note-reviewer`.
+Builders write files; reviewers only read and report. A reviewer runs only when the owner asks for one, and after a builder run Claude offers one in a line. Work that fits an agent or a skill is proposed without waiting for the owner to name it. For code this means `code-developer` for project repos, new scripts and changes across files, while check files, code in notes and one-line fixes stay in the main session. After it, Claude offers `code-reviewer`, and `drift-report` when the repo has docs in the vault. The `summary` and `book-notes` skills end the same way, by offering `note-reviewer`.
 
 | Agent | Writes? | What it does | Knowledge files it reads |
 |---|---|---|---|
 | `code-developer` | yes | writes and fixes code in the owner's repos and new or multi-file programs, in the code style the brief names; code in notes and `_rezolvat` solutions goes with the note (main session or `note-builder`) | `code/conduct.md` (its Code styles table), the checklist for the language and the style's files |
-| `code-reviewer` | no | reviews code or a diff for bugs, security and best practice | same as above |
+| `code-reviewer` | no | reviews code or a diff for bugs, security and best practice; a Critical names what triggers it, the wrong result and why existing guards miss it, and no findings is a valid result | same as above |
 | `code-docs-builder` | yes | writes or updates the docs of a project in `projects/<name>/`, only on the owner's command, in one of three styles: `learning` teaches the code (overview with a reading path, file maps, hub notes, one code-first note per source file with a practice section, changelog, a project glossary), `man` and `google` are the professional API reference (overview, one page per module, changelog, diagrams); every behaviour checked by an out-of-tree build and probes; it never draws: it lists the figures for `figure-builder` (`figures.md`, Code docs) | `code-docs/` styles (`learning-style.md`; `man-style.md` and `google-style.md`, which point to the `documentation` notes in `development/`) |
 | `code-docs-reviewer` | no | reviews a project's docs against the style its overview names, the code at the Documented commit and the projects rules: runs the checks, rebuilds and reruns every example, checks each claim, errno value and changelog row, each finding with a fix | same as above |
 | `config-reviewer` | its findings file only | audits its part of the Claude setup (from the `config-audit` skill) with `config_audit.py`, reads every file of it in full and lists them, each finding with a fix; besides contradictions, duplicates and stale facts it reports checks nothing runs, one concept under two names, rules whose reason is gone, one meaning in two files, files doing several jobs and loops between files; with a commit in its brief it reviews only that change, on two separate axes: the setup standards of `setup_changes.md` and the ticket that asked for it | `config/writing-for-agents.md` (also read by the `rule-change` and `aar` skills) |
@@ -98,6 +98,8 @@ Claude gives every finding one verdict and shows the verdicts to the owner with 
 Three limits keep the verdicts honest. A gap that a fresh reader could not follow is never contested, since the text is what lacks the context. Context is added only when a human reader needs it, never just to satisfy a reviewer. And a severity is never changed; a finding rated too high is contested instead. A reviewer that times out, fails or returns nothing is run once more and then reported as "not run", never as a review with zero findings.
 
 ## References
+
+Files read on 2026-12-25 (agent routing and transcript report, ticket 170): the vault `CLAUDE.md` (Permissions), `.claude/agents/code-developer.md`, `.claude/agents/code-reviewer.md`, `.claude/skills/aar/SKILL.md`, `.claude/skills/config-audit/SKILL.md`.
 
 Files read on 2026-12-15 (skill renames, ticket 156.1; credits, 156.2): `.claude/skills/aar/SKILL.md`, `.claude/skills/say-again/SKILL.md`, `setup/docs/setup-credits.md`, `<repos>/skills/README.md` (the Evans quote), and the web pages saved as `.surse/web/concept-aar-wikipedia.txt` and `.surse/web/concept-procedure-word-wikipedia.txt`.
 

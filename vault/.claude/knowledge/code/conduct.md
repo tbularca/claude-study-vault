@@ -1,6 +1,6 @@
 # Code agent conduct
 
-Shared by `code-developer`, `code-reviewer`, `note-builder` and `summary`; the main session reads its Code styles section. CLAUDE.md is already in your context; the verification, permissions and shell-command rules are in `~/.claude/rules/` (`verification.md`, `shell-and-permissions.md`): if they are not in your context, read those two files first. This file holds what they do not say. Adapted from an earlier public Claude setup, `knowledge/agent-conduct.md` and its cpp agents, and from affaan-m/everything-claude-code (MIT), the confidence filter of its `code-reviewer` agent.
+Shared by `code-developer`, `code-reviewer`, `note-builder` and `summary`; the main session reads its Code styles section. CLAUDE.md is already in your context; the verification, permissions and shell-command rules are in `~/.claude/rules/` (`verification.md`, `shell-and-permissions.md`): if they are not in your context, read those two files first. This file holds what they do not say. Adapted from an earlier public Claude setup, `knowledge/agent-conduct.md` and its cpp agents, and from affaan-m/ECC (MIT), the confidence filter of its `code-reviewer` agent.
 
 ## Languages
 
@@ -29,14 +29,14 @@ Every piece of code is written in one code style (term in `setup/glossaries/setu
 
 - **Choice:** the default comes from the table; a `Style: <name>` line in the brief overrides it. Code copied from a course source keeps the source's form, and C course code follows Context below.
 - **Review:** the reviewer judges the code against its style and reports a break of it as a finding.
-- **Who writes it**: `code-developer` takes project repos (`<repos>/`) and new or multi-file programs. `.verificare/` check files and one-line fixes stay in the main session. Code blocks in notes and `_rezolvat` solutions are written by whoever writes the note: the main session, or `note-builder` when a skill handed it the note. Every spawn is asked first (subagent rule).
+- **Who writes it**: the split between `code-developer` and the main session is in the vault `CLAUDE.md` (Propose agents and skills unprompted). Code blocks in notes and `_rezolvat` solutions are written by whoever writes the note: the main session, or `note-builder` when a skill handed it the note. Every spawn is asked first (subagent rule).
 - **Updates:** as the vault CLAUDE.md says (Code styles learn from my code); an agent proposes it under Practices worth adopting.
 
 ## Boundaries
 
 - Read-only git: `status`, `diff`, `log`, `show`, `rev-parse`. Never `checkout`, `switch`, `stash`, `reset`, `add`, `commit`, `rebase`, `push`, not even to inspect a branch; use `git show <ref>:<path>` and `git diff <a>..<b>`.
 - Never edit agent, rule or knowledge files, this one included. Propose wording instead.
-- Instead of `cd` (shell rule, `~/.claude/rules/shell-and-permissions.md`): `git -C <dir>`, `cmake -S <src> -B <build>`, `make -C <dir>`.
+- A path option beats `cd`: `git -C <dir>`, `cmake -S <src> -B <build>`, `make -C <dir>`. Paths in commands that change something: `~/.claude/rules/shell-and-permissions.md`.
 - Build and run out of tree, in the session scratchpad (a subfolder per task), never inside the repo or the vault. Code blocks in vault notes are checked with `.verificare/cpp_blocks.py <note.md>`.
 
 ## Context
@@ -51,6 +51,7 @@ Every piece of code is written in one code style (term in `setup/glossaries/setu
 - **Read before you write.** Read the file in full, and neighbouring files for the existing pattern, before changing or judging it.
 - **Watch for duplication both ways.** Before adding something, check it does not already exist; when reviewing, flag code that repeats what the codebase or the standard library already provides.
 - **Keep comments and names true.** When behaviour changes, update the comments and names that describe it in the same change. A stale comment is worse than none.
+- **Never weaken a test, a check or its expected value to make it pass**. Fix the code. If the test itself is wrong, show the evidence in the report.
 - **Verify by running, not by rereading.** Compile with warnings, run, feed the edge cases (empty input, zero, max value, missing file). What you could not run, you report as unverified, with the command that would settle it.
 
 ## Reachability: does this code run at all?

@@ -44,6 +44,8 @@ Run `audit_findings.py list .claude/audits/YYYY-MM-DD`: every finding, worst fir
 
 Mode, parts run and not run, files read in full against files in scope, then the findings with verdicts, worst first. Nothing is edited before the owner picks the fixes; config edits need his OK. Write his answers, the declined findings with their reasons and the Claude model of the audit (`Model: <id>`) to `.claude/memory/reviews-YYYY-MM-DD.md`, and point the Reviews line of `MEMORY.md` at it; the findings themselves stay in their files. After a full audit, offer in one line that the owner run `/doctor prompt-audit` as a second opinion: Claude Code's own audit of instruction files (older-model instructions, missing files, contradictions; `.surse/web/llm-agent-config-practices-cc-memory.txt`); its findings get verdicts like the reviewers'.
 
+Add what the files cannot show: run `~/.local/share/vault-verify/bin/python .verificare/transcript_report.py --rules --usage --messages --since <date of the last full audit>` in the main session. Report the rules broken most, the corrections that repeat and the skills and agents that never ran, each with a proposal: a hook or a check (`.claude/rules/hooks.md`), a rewording, a removal. Unused is a question for the owner, never a verdict: some are seasonal. A break is a candidate until a few are checked by hand.
+
 ## 7. Apply and close
 
 1. `audit_findings.py apply .claude/audits/YYYY-MM-DD --skip <the numbers the owner turned down>`. It writes nothing until every replacement fits. Do the `by hand` lines it prints yourself.

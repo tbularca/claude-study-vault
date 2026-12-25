@@ -52,15 +52,17 @@ def git_changed():
     """Notes changed against HEAD plus untracked notes, or None without git."""
 
     def run_git(*args):
-        """Run one git command in the vault and return its output lines."""
-        return subprocess.run(
-            ["git", "-C", VAULT, *args], capture_output=True, text=True, check=True
-        ).stdout.splitlines()
+        """Run one git command with -z in the vault; return the paths it lists.
+        Without -z git quotes a non-ASCII path, and the note is lost."""
+        output = subprocess.run(
+            ["git", "-C", VAULT, *args], capture_output=True, check=True
+        ).stdout
+        return [os.fsdecode(path) for path in output.split(b"\0") if path]
 
     try:
         # --diff-filter=d drops deleted files: there is nothing left to check.
-        tracked = run_git("diff", "--name-only", "--diff-filter=d", "HEAD")
-        untracked = run_git("ls-files", "--others", "--exclude-standard")
+        tracked = run_git("diff", "-z", "--name-only", "--diff-filter=d", "HEAD")
+        untracked = run_git("ls-files", "-z", "--others", "--exclude-standard")
     except (subprocess.CalledProcessError, FileNotFoundError):
         return None
     return sorted({p for p in tracked + untracked if keep(p)})

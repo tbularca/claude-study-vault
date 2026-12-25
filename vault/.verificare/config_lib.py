@@ -40,6 +40,8 @@ the audit plan).
 
 import ast
 import datetime
+import functools
+import importlib.util
 import itertools
 import json
 import os
@@ -1232,23 +1234,46 @@ def check_memory(context, report):
 # ---- Ticket system ----
 
 
-def hook_commands(context):
-    """(settings file, event, matcher, command) of every hook in the settings files."""
+@dataclass(frozen=True)
+class RegisteredHook:
+    """One hook entry of a settings file."""
+
+    settings: Path
+    event: str
+    matcher: str
+    command: str  # the command line, with `args` appended when it has them
+    timeout: object  # seconds; None when the entry has no `timeout`
+
+
+def registered_hooks(context):
+    """Every hook of every settings file, as RegisteredHook."""
     found = []
     for settings in settings_files(context):
-        hooks = (load_settings(settings) or {}).get("hooks", {})
+        hooks = (load_settings(settings) or {}).get("hooks") or {}
         for event, entries in hooks.items():
             for entry in entries:
                 for hook in entry.get("hooks", []):
+                    command = hook.get("command", "")
+                    if hook.get("args"):
+                        command += " " + shlex.join(hook["args"])
                     found.append(
-                        (
+                        RegisteredHook(
                             settings,
                             event,
                             entry.get("matcher", ""),
-                            hook.get("command", ""),
+                            command,
+                            hook.get("timeout"),
                         )
                     )
     return found
+
+
+def hook_commands(context):
+    """(settings file, event, matcher, command) of every hook in the settings files."""
+    return [
+        (hook.settings, hook.event, hook.matcher, hook.command)
+        for hook in registered_hooks(context)
+    ]
 
 
 def session_start_text(context):
@@ -1565,6 +1590,340 @@ def check_settings(context, report):
                     report.add(
                         f"{name}: additional directory {folder} is inside {other}"
                     )
+
+
+# ---- Gate: hook headers (ticket 170) ----
+
+# A hook script states in its docstring, or in the comment block that opens a
+# shell script, what each of its hooks does:
+#
+#   Hook: PostToolUse (Edit|Write)
+#   Blocks: nothing
+#   On failure: allow, a broken check must not stop work
+#   Timeout: 30 s
+#   Self-test: .verificare/hooks_selftest.py
+#   Needed because: notes were edited without a check
+#
+# "no matcher" stands for a hook that runs on every occurrence of its event. A
+# script whose subcommands are separate hooks names one per block, as in
+# `Hook sync: UserPromptSubmit (no matcher)`. A longer value continues on
+# indented lines; an empty line ends the block.
+HOOK_LINE = re.compile(r"Hook(?: (\S+))?: (\w+) \((.+)\)")
+NO_MATCHER = "no matcher"
+MATCH_ALL = ("", "*")  # matchers that match everything, like no matcher at all
+# Field -> (the form of its value, that form in words)
+HOOK_FIELDS = {
+    "Blocks": (re.compile(r".+"), 'what it stops, or "nothing"'),
+    "On failure": (re.compile(r"(?:block|allow), .+"), "block or allow, then why"),
+    "Timeout": (re.compile(r"\d+ s"), "N s"),
+    "Self-test": (re.compile(r".+"), "the path of a script"),
+    "Needed because": (re.compile(r".*\d{4}-\d{2}-\d{2}.*"), "evidence with a date"),
+}
+
+
+@dataclass
+class HookHeader:
+    """One header block of a hook script."""
+
+    subcommand: str  # None when the whole script is one hook
+    event: str
+    matcher: str
+    fields: dict  # field name -> value
+
+
+def header_text(path):
+    """A script's docstring (Python) or opening comment block (shell)."""
+    if path.suffix == ".py":
+        return module_docstring(path)
+    lines = []
+    for line in read_text(path).splitlines()[1:]:  # line 0 is the shebang
+        if not line.startswith("#"):
+            break
+        lines.append(re.sub(r"^# ?", "", line))
+    return "\n".join(lines)
+
+
+def hook_headers(text):
+    """The HookHeader blocks of a script's header text."""
+    headers = []
+    is_inside = False
+    field = None
+    for line in text.splitlines():
+        hook_line = HOOK_LINE.fullmatch(line.rstrip())
+        if hook_line:
+            headers.append(HookHeader(*hook_line.groups(), fields={}))
+            is_inside = True
+            field = None
+        elif not line.strip():
+            is_inside = False
+        elif is_inside and field and line.startswith(" "):
+            headers[-1].fields[field] += " " + line.strip()
+        elif is_inside:
+            field, _, value = line.partition(":")
+            headers[-1].fields[field] = value.strip()
+    return headers
+
+
+# What a hook command runs. One command line holds several simple commands
+# ("test || run"); a script counts as run when it is the program itself or
+# what an interpreter is given, never as an argument of something else.
+COMMAND_SEPARATORS = ";|&()\n"
+SHELL = re.compile(r"bash|dash|sh|zsh")
+INTERPRETER = re.compile(rf"(?:python|node|perl|ruby)[\d.]*|{SHELL.pattern}|source|\.")
+# Words that may stand before the program, and their arguments
+COMMAND_PREFIXES = set(
+    "! { if then elif else do while until command env exec nice nohup sudo time"
+    " timeout".split()
+)
+PREFIX_ARGUMENT = re.compile(r"\w+=.*|-.*|\d+[smhd]?", re.DOTALL)
+SHELL_CODE_OPTION = re.compile(r"-[a-z]*c")
+
+
+@dataclass(frozen=True)
+class ScriptRun:
+    """One script a hook command runs."""
+
+    path: str
+    arguments: list
+    is_guarded: bool  # runs only when the file exists: [ ! -f X ] || python X
+
+
+def simple_commands(command):
+    """(separator before it, words) of each simple command in a command line."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=COMMAND_SEPARATORS)
+    lexer.whitespace = " \t\r"  # a line break separates commands
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    found = [("", [])]
+    for token in lexer:
+        if token and set(token) <= set(COMMAND_SEPARATORS):
+            found.append((token, []))
+        else:
+            found[-1][1].append(token)
+    return found
+
+
+def expand_home(context, word):
+    return str(context.home / word[2:]) if word.startswith("~/") else word
+
+
+def without_prefixes(words):
+    """The words of a simple command from its program on."""
+    while words and (
+        words[0] in COMMAND_PREFIXES or PREFIX_ARGUMENT.fullmatch(words[0])
+    ):
+        words = words[1:]
+    return words
+
+
+def script_words(words):
+    """The script a simple command runs and its arguments; [] when it runs
+    another kind of program."""
+    if Path(words[0]).suffix in SCRIPT_SUFFIXES:
+        return words
+    program = words[0] if words[0] == "." else Path(words[0]).name
+    if not INTERPRETER.fullmatch(program):
+        return []
+    words = words[1:]
+    while words and words[0].startswith("-"):
+        if words[0] in ("-c", "-m"):
+            return []  # inline code or a module, no script file
+        words = words[1:]
+    return words
+
+
+def script_runs(context, command):
+    """The ScriptRun list of a hook command; [] when its quotes do not close."""
+    try:
+        commands = simple_commands(
+            PROJECT_DIR_VARIABLE.sub(str(context.vault), command)
+        )
+    except ValueError:
+        return []
+    runs = []
+    previous_words = []
+    for separator, raw_words in commands:
+        all_words = [expand_home(context, word) for word in raw_words]
+        words = without_prefixes(all_words)
+        if len(words) > 2 and SHELL.fullmatch(Path(words[0]).name):
+            if SHELL_CODE_OPTION.fullmatch(words[1]):
+                runs += script_runs(context, words[2])
+                words = []
+        found = script_words(words) if words else []
+        if found:
+            guard = ["[", "!", "-f", found[0], "]"]
+            is_guarded = separator == "||" and previous_words == guard
+            runs.append(ScriptRun(found[0], found[1:], is_guarded))
+        previous_words = all_words
+    return runs
+
+
+# Calls that act when a module is imported: main() and these builtins, and
+# every function of an imported module that is not in PURE_MODULES
+ACTING_NAMES = {"main", "eval", "exec", "open", "print"}
+PURE_MODULES = {"json", "re"}
+
+
+def is_main_guard(node):
+    """True for `if __name__ == "__main__":` without an else, which would run
+    on import."""
+    return (
+        isinstance(node, ast.If)
+        and ast.unparse(node.test) == "__name__ == '__main__'"
+        and not node.orelse
+    )
+
+
+def evaluated_calls(node):
+    """The calls Python makes when it evaluates an expression: not those in
+    the body of a lambda, which run later."""
+    if isinstance(node, ast.Lambda):
+        return
+    if isinstance(node, ast.Call):
+        yield node
+    for child in ast.iter_child_nodes(node):
+        yield from evaluated_calls(child)
+
+
+def import_problem(source):
+    """Why a script cannot be imported safely, or None: it must hold only
+    imports, definitions, constants and a `__main__` guard.
+
+    A constant may call a function of the script or a class such as Path; what
+    that function does is not followed."""
+    body = ast.parse(source).body
+    modules = {
+        alias.asname or alias.name.split(".")[0]
+        for node in body
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    }
+    for node in body:
+        is_docstring = isinstance(node, ast.Expr) and isinstance(
+            node.value, ast.Constant
+        )
+        if is_docstring or is_main_guard(node):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+            return f"runs code when imported (line {node.lineno})"
+        for call in evaluated_calls(node):
+            name, *attributes = ast.unparse(call.func).split(".")
+            is_module_call = attributes and name in modules - PURE_MODULES
+            if name in ACTING_NAMES or is_module_call:
+                return f"runs {name} when imported (line {call.lineno})"
+    if not any(is_main_guard(node) for node in body):
+        return 'has no `if __name__ == "__main__":` guard'
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def load_self_test(path):
+    """A self-test as a module, imported once: several hooks share one."""
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def self_test_problem(path, hook, script):
+    """Why the self-test does not cover the hook, or None.
+
+    It is imported and its values are compared: a COMMANDS dict that holds
+    the registered command line, or a HOOK that is the script's path. A name
+    in a comment, a docstring or a longer text is not a value, so mentioning
+    the hook proves nothing. That each row of COMMANDS has cases is checked
+    by hooks_selftest.py itself. A file that would do more than define things
+    when imported is reported, not imported."""
+    try:
+        problem = import_problem(read_text(path))
+        if problem:
+            return problem
+        module = load_self_test(path)
+    except (Exception, SystemExit) as error:  # any file may be named here
+        return f"cannot be loaded ({type(error).__name__}: {error})"
+    commands = getattr(module, "COMMANDS", None)
+    if isinstance(commands, dict) and hook.command in commands.values():
+        return None
+    if getattr(module, "HOOK", None) == script:
+        return None
+    return "runs neither this command (COMMANDS) nor this script (HOOK)"
+
+
+def hook_field_problems(context, hook, header, script):
+    """What is missing, malformed or untrue in one header block."""
+    problems = []
+    for field, (form, form_in_words) in HOOK_FIELDS.items():
+        if not form.fullmatch(header.fields.get(field, "")):
+            problems.append(f"header needs `{field}: <{form_in_words}>`")
+    timeout = header.fields.get("Timeout", "")
+    if hook.timeout is None:
+        problems.append(f"no `timeout` in the settings (header: {timeout or 'none'})")
+    elif timeout and timeout != f"{hook.timeout} s":
+        problems.append(f"timeout {hook.timeout} s, header: {timeout}")
+    # Only the first word is the path; a remark may follow it
+    self_test = header.fields.get("Self-test", "").split(" ")[0]
+    if self_test.startswith("~/"):
+        self_test_path = context.home / self_test[2:]
+    else:
+        self_test_path = context.vault / self_test
+    if self_test and not self_test_path.is_file():
+        problems.append(f"self-test {self_test} does not exist")
+    elif self_test:
+        problem = self_test_problem(self_test_path, hook, script)
+        if problem:
+            problems.append(f"self-test {self_test} {problem}")
+    return problems
+
+
+def hook_header_problems(context, hook, run):
+    """What is wrong between one registered hook and a script it runs."""
+    script = Path(run.path)
+    headers = [
+        header
+        for header in hook_headers(header_text(script))
+        if header.subcommand is None or header.subcommand in run.arguments
+    ]
+    if not headers:
+        return ["no `Hook: <event> (<matcher>)` header for this command"]
+    matcher = NO_MATCHER if hook.matcher in MATCH_ALL else hook.matcher
+    for header in headers:
+        if (header.event, header.matcher) == (hook.event, matcher):
+            return hook_field_problems(context, hook, header, script)
+    stated = ", ".join(f"{header.event} ({header.matcher})" for header in headers)
+    return [f"registered for {hook.event} ({matcher}), header: {stated}"]
+
+
+@check("hook_headers", "Gate: hook headers against the settings files", GATE)
+def check_hook_headers(context, report):
+    """Every script a registered hook runs has a complete header that agrees
+    with the registration, and a self-test that covers the hook: a hook
+    nobody proves, or one with no timeout, fails unnoticed
+    (hooks-standard-grill.md, Q4). A Python script is run only when it
+    exists: python exits 2 on a missing file, which blocks the prompt or the
+    tool call."""
+    for hook in registered_hooks(context):
+        place = f"{context.shown(hook.settings)}: hook {hook.event}"
+        runs = script_runs(context, hook.command)
+        if not runs:
+            report.add(f"{place}: runs no .py or .sh script: {hook.command!r}")
+        for run in runs:
+            script = Path(run.path)
+            shown = context.shown(script)
+            if not script.is_absolute() or run.path.startswith(UNSAFE_PREFIXES):
+                report.add(
+                    f"{place}: {run.path}: needs a full local path"
+                    " (~ or $CLAUDE_PROJECT_DIR)"
+                )
+                continue
+            if script.suffix == ".py" and not run.is_guarded:
+                report.add(f"{place}: {shown}: needs the guard [ ! -f X ] || python X")
+            if script.is_file():  # check_settings reports a missing one
+                for problem in hook_header_problems(context, hook, run):
+                    report.add(f"{place}: {shown}: {problem}")
 
 
 @check("memory_link", "Gate: the harness memory path points to the vault", GATE)

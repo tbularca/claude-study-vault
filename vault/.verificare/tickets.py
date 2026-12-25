@@ -6,6 +6,26 @@ only writer: it takes a lock, so two parallel sessions can't claim the same
 ticket or overwrite each other's changes. Reading the YAML by hand is fine;
 it is changed only through this script.
 
+Two of its commands are Claude Code hooks (.claude/settings.json). A hook
+that fails says why in one line on stderr and exits 1, which Claude Code
+shows without stopping the session or the prompt:
+
+Hook welcome: SessionStart (no matcher)
+Blocks: nothing
+On failure: allow, a broken queue must not stop a session from starting
+Timeout: 10 s
+Self-test: .verificare/hooks_selftest.py
+Needed because: the queue replaced the reminder memories on 2026-11-11
+  (session log), so a session has to be shown what is open
+
+Hook sync: UserPromptSubmit (no matcher)
+Blocks: nothing
+On failure: allow, exit 2 would reject the prompt the owner just typed
+Timeout: 10 s
+Self-test: .verificare/hooks_selftest.py
+Needed because: sessions run in parallel on one queue; on 2026-11-11 one of
+  them added a duplicate and the wrong ticket was closed (session log)
+
 Usage (run with the vault venv, it has PyYAML):
     ~/.local/share/vault-verify/bin/python .verificare/tickets.py list
     tickets.py add "Rewrite gen_net.py" --priority high --deadline 2026-11-20 \
@@ -153,6 +173,9 @@ FIELD_ORDER = [
     "closed",
 ]
 
+# The free-text fields: a number or a list there breaks the printed views
+TEXT_FIELDS = ["title", "owner", "blocked_reason", "ref", "notes"]
+
 WELCOME_TOP = 10  # tickets shown after the overdue ones
 
 DETAILS_FILE = VAULT / "setup" / "tickets" / "ticket-details.md"
@@ -179,7 +202,10 @@ def today():
 
 def parse_date(value, where):
     """Accept a date from YAML (already a date) or a YYYY-MM-DD string."""
-    if value is None or isinstance(value, datetime.date):
+    if value is None:
+        return None
+    # A datetime is a date too, but the two cannot be compared
+    if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
         return value
     try:
         return datetime.date.fromisoformat(str(value))
@@ -189,11 +215,16 @@ def parse_date(value, where):
 
 def validate_ticket(ticket):
     """Check one ticket's fields; dates are normalised to date objects."""
+    if not isinstance(ticket, dict):
+        raise QueueError(f"{QUEUE_FILE.name}: {ticket!r} is not a ticket")
     where = f"ticket {ticket.get('id', '?')}"
     for field in ("id", "title", "priority", "status"):
         # An empty value is dropped on save, so the next load would fail.
         if ticket.get(field) is None:
             raise QueueError(f"{where}: missing '{field}'")
+    for field in TEXT_FIELDS:
+        if not isinstance(ticket.get(field, ""), (str, type(None))):
+            raise QueueError(f"{where}: {field} must be text (quote it)")
     if ticket["priority"] not in PRIORITIES:
         raise QueueError(f"{where}: priority must be one of {PRIORITIES}")
     if ticket["status"] not in STATUSES:
@@ -233,17 +264,27 @@ def load_queue():
     """Read the queue file; a missing file is an empty queue."""
     if not QUEUE_FILE.exists():
         return {"next_id": 1, "tickets": []}
-    with open(QUEUE_FILE, encoding="utf-8") as handle:
-        data = yaml.safe_load(handle) or {}
+    try:
+        with open(QUEUE_FILE, encoding="utf-8") as handle:
+            data = yaml.safe_load(handle) or {}
+    except (yaml.YAMLError, ValueError) as error:  # ValueError: not UTF-8, bad date
+        reason = " ".join(str(error).split())
+        raise QueueError(f"{QUEUE_FILE.name}: {reason}") from error
     if not isinstance(data, dict):
         raise QueueError(f"{QUEUE_FILE.name}: top level must be a mapping")
     # A mistyped key (e.g. 'ticket:' after a hand edit) would otherwise read
     # as an empty queue and the next save would drop every ticket.
     unknown_keys = set(data) - {"next_id", "tickets"}
     if unknown_keys:
-        raise QueueError(f"{QUEUE_FILE.name}: unknown keys {sorted(unknown_keys)}")
+        # A YAML key can be a number or empty, and those do not sort with text
+        shown = sorted(map(str, unknown_keys))
+        raise QueueError(f"{QUEUE_FILE.name}: unknown keys {shown}")
     data.setdefault("next_id", 1)
     data.setdefault("tickets", [])
+    if type(data["next_id"]) is not int:
+        raise QueueError(f"{QUEUE_FILE.name}: next_id must be a number")
+    if not isinstance(data["tickets"], list):
+        raise QueueError(f"{QUEUE_FILE.name}: tickets must be a list")
     for ticket in data["tickets"]:
         validate_ticket(ticket)
     validate_links(data)
@@ -1086,13 +1127,27 @@ def hook_output(event, shown_text, context_text):
 
 
 def read_session_id():
-    """The session id from the hook's stdin JSON; None when run by hand."""
+    """The session id from the hook's stdin JSON; None when run by hand (a
+    terminal or an empty stdin). Raises QueueError on any other input."""
     if sys.stdin.isatty():
         return None
     try:
-        return json.load(sys.stdin).get("session_id")
-    except (json.JSONDecodeError, AttributeError):
-        return None
+        event_text = sys.stdin.read()
+        if not event_text.strip():
+            return None
+        session_id = json.loads(event_text)["session_id"]
+    except (ValueError, KeyError, TypeError):
+        session_id = None
+    if not session_id or not isinstance(session_id, str):
+        raise QueueError("no session id in the hook input")
+    return session_id
+
+
+def exit_hook_failure(command, error):
+    """End a hook run as its header states: one line on stderr, exit 1."""
+    reason = " ".join(str(error).split())
+    print(f"tickets.py {command}: {reason}", file=sys.stderr)
+    sys.exit(1)
 
 
 @contextlib.contextmanager
@@ -1118,14 +1173,40 @@ def snapshot(data):
     }
 
 
+def is_seen_entry(entry):
+    """True for what record_seen writes for one session."""
+    return (
+        isinstance(entry, dict)
+        and isinstance(entry.get("seen"), str)
+        and isinstance(entry.get("tickets"), dict)
+        and all(
+            isinstance(ticket, dict)
+            and all(
+                isinstance(ticket.get(field), str)
+                for field in ("status", "priority", "title")
+            )
+            for ticket in entry["tickets"].values()
+        )
+    )
+
+
 def load_seen():
+    """What each session last saw. A damaged file is deleted and reported
+    once: it only costs one round of change reports."""
     if not SEEN_FILE.exists():
         return {}
     try:
         with open(SEEN_FILE, encoding="utf-8") as handle:
-            return json.load(handle)
-    except json.JSONDecodeError:
-        return {}  # a damaged file only costs one round of change reports
+            seen = json.load(handle)
+    except ValueError:  # not JSON, or not UTF-8
+        seen = None
+    if isinstance(seen, dict) and all(map(is_seen_entry, seen.values())):
+        return seen
+    SEEN_FILE.unlink(missing_ok=True)
+    raise QueueError(
+        f"{SEEN_FILE.name} was damaged and is deleted; changes since the last"
+        " prompt are not reported"
+    )
 
 
 def record_seen(session_id, snap):
@@ -1184,26 +1265,43 @@ def describe_changes(old, new):
 
 def cmd_welcome(args):
     # The hook must never break session start, so errors become the message.
-    session_id = read_session_id()
+    failure = None
+    session_id = None
+    try:
+        session_id = read_session_id()
+    except QueueError as error:
+        failure = error  # the queue is still shown
     try:
         data = load_queue()
         shown_text = welcome_text(data, HOOK_COLOR)
         context_text = welcome_text(data)  # Claude reads it plain
-        if session_id:
+    except (QueueError, OSError) as error:
+        session_id = None  # nothing to record
+        failure = error
+        shown_text = context_text = "Ticket queue unreadable"
+    if session_id:
+        try:
             record_seen(session_id, snapshot(data))
-    except (QueueError, yaml.YAMLError, OSError) as error:
-        shown_text = context_text = f"Ticket queue unreadable: {error}"
+        except (QueueError, OSError) as error:
+            failure = error
+    if failure:
+        # Claude Code takes valid JSON with exit 1 for a success and hides
+        # stderr, so the reason goes into the text as well
+        shown_text += f"\nTicket hook problem: {failure}"
+        context_text += f"\nTicket hook problem: {failure}"
     print(hook_output("SessionStart", shown_text, context_text))
+    if failure:
+        exit_hook_failure("welcome", failure)
 
 
 def cmd_sync(args):
     """UserPromptSubmit hook: report queue changes since this session last
     looked, so a long session never works from a stale list. Silent (no
-    output, no tokens) when nothing changed or anything goes wrong."""
-    session_id = read_session_id()
-    if not session_id:
-        return
+    output, no tokens) when nothing changed."""
     try:
+        session_id = read_session_id()
+        if not session_id:
+            raise QueueError("no hook event on stdin")
         current = snapshot(load_queue())
         previous = load_seen().get(session_id, {}).get("tickets")
         if previous is None:
@@ -1213,8 +1311,8 @@ def cmd_sync(args):
         if not changes:
             return
         record_seen(session_id, current)
-    except (QueueError, yaml.YAMLError, OSError):
-        return  # the welcome screen already reports an unreadable queue
+    except (QueueError, OSError) as error:
+        exit_hook_failure("sync", error)
     text = "Ticket queue changed:\n" + "\n".join("  " + c for c in changes)
     print(hook_output("UserPromptSubmit", text, text))
 
@@ -1300,7 +1398,7 @@ def main():
     args = build_parser().parse_args()
     try:
         args.func(args)
-    except (QueueError, yaml.YAMLError) as error:
+    except QueueError as error:
         # A malformed tickets.yaml is a user-fixable problem, not a crash.
         print(f"tickets: {error}", file=sys.stderr)
         sys.exit(1)

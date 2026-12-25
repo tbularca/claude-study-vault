@@ -16,6 +16,8 @@ An AAR changes the environment Claude works in, not the work the session produce
 2. Read the session's own record. Default, the current session: the conversation, its log entry (`setup/logs/log_<date>.md` or `setup/logs/pending/`) and `git status --short` plus `git diff --stat` of the vault and of `~/.claude`. An older session only when the owner names it: its log entry, and its transcript in `~/.claude/projects/<vault-slug>/` (a `.jsonl` file per session, read with `grep` or line ranges, never whole).
 3. Read the setup glossary `setup/glossaries/setup.md`, so proposals use its terms.
 
+4. Run `~/.local/share/vault-verify/bin/python .verificare/transcript_report.py --rules --messages --since <30 days ago>`. A struggle of this session that also shows there, as a rule still broken or a correction the owner made before, moves up in severity: its text did not hold, so the fix is a check, a permission rule or a hook (`.claude/rules/hooks.md`, Before a new hook).
+
 Step 1 is done when you can name the moments where the session lost time, tokens or correctness.
 
 ## 2. Find the proposals

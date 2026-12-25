@@ -1,6 +1,6 @@
 # Claude Code setup for a study vault: full export
 
-A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-23 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
+A complete working setup for Claude Code in an Obsidian study vault, exported on 2026-12-25 as a generic template: global rules, vault rules, skills, agents, knowledge files, explanations of how it all fits, the core check scripts and the settings. The notes themselves are not here, only the system around them.
 
 ## For Claude: how to use this export
 
@@ -43,7 +43,7 @@ Some folder and script names are Romanian. `.verificare/` holds the checks, `.fi
 Parts of this setup are adapted from other people's work. Each adapted file says so near its top, in a line of the form `Adapted from <owner>/<repo> (<license>), <file>`, so searching the export for "Adapted from" lists every borrowed piece with its origin. Named ideas taken from people and books (one-way and two-way doors, ubiquitous language, architecture decision records, code smells, the After Action Review) are credited where the setup's documentation explains them. The repos:
 
 - `mattpocock/skills` (https://github.com/mattpocock/skills, MIT), Matt Pocock's skill collection: the `grill`, `say-again` (originally `wait-what`) and `aar` (originally `retro`) skills, the writing-for-agents knowledge file, the glossary and decision file formats, the door and blast radius labels, the bug-fixing loop of the code agents, the rule against tautological checks and several checks of `config-reviewer`. Its license text travels in `.claude/knowledge/config/mattpocock-skills-license.md`.
-- `affaan-m/everything-claude-code` (https://github.com/affaan-m/everything-claude-code, MIT, also called ECC), the "Everything Claude Code" collection of Claude Code configuration: the confidence filter of the `code-reviewer` agent.
+- `affaan-m/ECC` (https://github.com/affaan-m/ECC, MIT, formerly `everything-claude-code`), the "Everything Claude Code" collection of Claude Code configuration: the confidence filter of the `code-reviewer` agent and the secret patterns of the export scripts' push check. Its license text travels in `.claude/knowledge/config/ecc-license.md`.
 - `google/elephant-goldfish-model` (https://github.com/google/elephant-goldfish-model, Apache-2.0), Google's Elephant-Goldfish Model of zero-context reviewers: the fresh-reader method of `note-reviewer`, the drift report, and the verification rules for reviewer findings (one verdict per finding, a failed reviewer did not review). Apache-2.0 asks for its text with every copy and a notice on changed files: the text travels in `.claude/knowledge/config/egm-license.md`, and each credit line says the file was changed.
 - An earlier public Claude setup by the same owner: the conduct rules and report format of the code agents, the Style section of the shell checklist, the core verification rules, and the `wrapup` and `pickup` skills.
 

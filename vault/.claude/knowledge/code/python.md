@@ -40,6 +40,11 @@ Run it on real input and the edge cases (empty file, missing file, no match). Va
 
 ## Known bad patterns
 
+- A regex searched over long lines with unbounded repeats (`*`, `+`) where the match can still fail afterwards: every start rescans the line. Bound them (`{0,200}`) and time the pattern on 80,000 characters of its own prefix, in CPU time.
+- Claude Code transcripts: counting every record. `api-request-blob` records repeat tool calls, so count only `assistant` and `user` records; a message typed while Claude works is an `attachment` of type `queued_command`, not a `user` record.
+- A check that finds secrets prints them by another route: context snippets, file names and URLs in its other messages are masked too, and its self-test searches the whole output for the planted value.
+- A pattern that finds secrets, tested only with the value at the end of a line. Test it inside backticks, quotes, an HTML tag and a URL query as well.
+
 ```python
 subprocess.run(f"grep {pattern} {path}", shell=True)   # BAD: injection
 subprocess.run(["grep", pattern, path], check=True)    # GOOD

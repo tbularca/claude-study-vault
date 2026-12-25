@@ -40,6 +40,7 @@ vault/.claude/knowledge/code/php.md
 vault/.claude/knowledge/code/python.md
 vault/.claude/knowledge/code/shell.md
 vault/.claude/knowledge/code/web.md
+vault/.claude/knowledge/config/ecc-license.md
 vault/.claude/knowledge/config/egm-license.md
 vault/.claude/knowledge/config/mattpocock-skills-license.md
 vault/.claude/knowledge/config/writing-for-agents.md
@@ -58,6 +59,7 @@ vault/.claude/rules/course_scan_transcriptions.md
 vault/.claude/rules/cursuri.md
 vault/.claude/rules/figures.md
 vault/.claude/rules/glossary.md
+vault/.claude/rules/hooks.md
 vault/.claude/rules/latex.md
 vault/.claude/rules/math_format.md
 vault/.claude/rules/mocs.md
@@ -90,7 +92,10 @@ vault/.verificare/config_audit.py
 vault/.verificare/config_check.py
 vault/.verificare/config_lib.py
 vault/.verificare/glossary_check.py
+vault/.verificare/hook_lib.py
 vault/.verificare/hook_note_check.sh
+vault/.verificare/hook_reminders.py
+vault/.verificare/hook_stop_note_check.py
 vault/.verificare/inchidere.sh
 vault/.verificare/lib.py
 vault/.verificare/moc_check.sh

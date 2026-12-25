@@ -1,7 +1,7 @@
 ---
 name: note-builder
 color: green
-description: Writes one note from its source (topic note, transcription, summary, scan, _rezolvat with code, research explained), and self-checks it. For book-notes and summary on a big task, or when the owner says note-builder.
+description: Writes one note from its source (topic note, transcription, summary, scan, _rezolvat with code, research explained), and self-checks it. For book-notes and summary on a big task, several scans at once, or when the owner says note-builder.
 tools: Bash, Glob, Grep, Read, Write, Edit
 ---
 

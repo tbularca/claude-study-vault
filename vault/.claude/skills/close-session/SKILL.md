@@ -44,7 +44,9 @@ Other sessions half-closed with the `pending-log` skill leave entries in `setup/
 
 ## 6. Export, commit and push the export repos
 
-The export repos (vault `CLAUDE.md`, `.export/` line) are committed by their scripts, with this session's commit message (step 7), then pushed to GitHub after the anonymity check (the scripts' docstrings). Both are silent when nothing changed and nothing is left to push:
+The export repos (vault `CLAUDE.md`, `.export/` line) are committed by their scripts, with this session's commit message (step 7), then pushed to GitHub after the anonymity check (the scripts' docstrings). Both are silent when nothing changed and nothing is left to push.
+
+Before the setup tree is pushed, run `setup_export.py --tree` alone (it writes, no commit), then read carefully `git -C <repos>/claude-study-vault diff` and every new file `git status --short` lists there, for what the script cannot catch (`setup-export` skill, step 2). A leftover stops the push: fix the yaml and rebuild. The report says it was read. Then:
 
 ```
 ~/.local/share/vault-verify/bin/python .export/plugin_export.py --default-message "Session YYYY-MM-DD N: <topic>"

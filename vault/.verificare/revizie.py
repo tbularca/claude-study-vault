@@ -67,8 +67,14 @@ SUBJECT_MAP_SUFFIX = "-harta-materiei.svg"
 
 
 def git(*args):
-    """Run a git command in the vault; its stdout, or None if git failed."""
-    result = subprocess.run(["git", "-C", VAULT, *args], capture_output=True, text=True)
+    """Run a git command in the vault; its stdout, or None if git failed.
+    quotePath=false: else git prints notă.md as "not\\304\\203.md", a path
+    that matches no file."""
+    result = subprocess.run(
+        ["git", "-C", VAULT, "-c", "core.quotePath=false", *args],
+        capture_output=True,
+        text=True,
+    )
     return result.stdout if result.returncode == 0 else None
 
 

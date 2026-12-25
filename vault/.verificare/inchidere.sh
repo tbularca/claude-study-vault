@@ -49,6 +49,10 @@ $VERIFY_PYTHON .verificare/tickets_selftest.py | grep -v " 0 problems$"
 $VERIFY_PYTHON .verificare/audit_findings_selftest.py | grep -v " 0 problems$"
 # The hook of the shell rule (~/.claude) must block and let through as designed.
 $VERIFY_PYTHON .verificare/shell_rule_hook_selftest.py | grep -v " 0 problems$"
+# The vault's own hooks must react, stay silent and fail as their headers say.
+$VERIFY_PYTHON .verificare/hooks_selftest.py | grep -v " 0 problems$"
+# The transcript report must count planted breaks and runs correctly.
+$VERIFY_PYTHON .verificare/transcript_report_selftest.py | grep -v " 0 problems$"
 
 # Backups run only by hand: warn when a destination falls behind.
 echo "## 1. Backup"

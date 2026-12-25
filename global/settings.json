@@ -28,6 +28,49 @@
       "~/.claude",
       "<repos>",
       "<university>"
+    ],
+    "ask": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f)",
+      "Bash(git -C * push --force*)",
+      "Bash(git -C * push -f*)",
+      "Bash(git -C * push * --force*)",
+      "Bash(git -C * push * -f)",
+      "Bash(git reset --hard*)",
+      "Bash(git -C * reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git -C * clean -*)",
+      "Bash(git restore *)",
+      "Bash(git -C * restore *)",
+      "mcp__claude_ai_*__*create_*",
+      "mcp__claude_ai_*__*update_*",
+      "mcp__claude_ai_*__*delete_*",
+      "mcp__claude_ai_*__*trash_*",
+      "mcp__claude_ai_*__*send_*",
+      "mcp__claude_ai_*__reply*",
+      "mcp__claude_ai_*__*forward*",
+      "mcp__claude_ai_*__label_*",
+      "mcp__claude_ai_*__unlabel_*",
+      "mcp__claude_ai_*__apply_*",
+      "mcp__claude_ai_*__*mark_*",
+      "mcp__claude_ai_*__*modify_*",
+      "mcp__claude_ai_*__respond_*",
+      "mcp__claude_ai_*__*_respond_*",
+      "mcp__claude_ai_*__share_*",
+      "mcp__claude_ai_*__request_access",
+      "mcp__claude_ai_*__copy_*",
+      "mcp__claude_ai_*__*_copy_*",
+      "mcp__claude_ai_*__*_move_*",
+      "mcp__claude_ai_*__*_rename_*",
+      "mcp__claude_ai_*__*_upload_*",
+      "mcp__claude_ai_*__append_*",
+      "mcp__claude_ai_*__*clear_*",
+      "mcp__claude_ai_*__insert_*"
+    ],
+    "deny": [
+      "Read(~/.ssh/**)"
     ]
   },
   "hooks": {
@@ -37,7 +80,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -f ~/.claude/shell_rule_hook.py ] || python3 ~/.claude/shell_rule_hook.py"
+            "command": "[ ! -f ~/.claude/shell_rule_hook.py ] || python3 ~/.claude/shell_rule_hook.py",
+            "timeout": 5
           }
         ]
       }

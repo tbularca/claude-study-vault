@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 2
-last_edited: 2026-12-23
+revision: 3
+last_edited: 2026-12-25
 ---
 
 # How Claude works: credits for borrowed work
@@ -15,10 +15,10 @@ Much of the setup was not invented here. Some pieces copy another project's meth
 |---|---|---|
 | `mattpocock/skills` (Matt Pocock) | MIT | the skills `grill` (from `grilling`), `say-again` (from `wait-what`) and `aar` (from `retro`); the knowledge file `writing-for-agents.md`; the glossary format and the decision file format; the door and blast radius labels (the "Merge Danger" section of the `pr` skill); the bug-fixing loop of the code agents (`diagnosing-bugs`); the rule against tautological checks (`tdd`); the change review and several checks of `config-reviewer` (`retro`, `domain-modeling`, `code-review`) |
 | `google/elephant-goldfish-model` (Google) | Apache-2.0 | the fresh-reader method of `note-reviewer` (`agents/comprehension.md`); the `drift-report` skill (`skills/egm-drift-report/SKILL.md`); in `~/.claude/rules/verification.md`, one verdict per reviewer finding (`skills/egm-resolve/SKILL.md`) and "a reviewer that failed did not review" (`skills/egm-review-loop/SKILL.md`) |
-| `affaan-m/everything-claude-code` (Affaan Mustafa, "ECC") | MIT | the confidence filter of the `code-reviewer` agent (`agents/code-reviewer.md`) |
+| `affaan-m/ECC` (Affaan Mustafa, formerly `everything-claude-code`) | MIT | the confidence filter of the `code-reviewer` agent (`agents/code-reviewer.md`); the secret patterns of `.export/setup_export.py` (`agents/opensource-sanitizer.md`) |
 | `an earlier public Claude setup` (the owner's own earlier setup) | none | the conduct rules and report format of the code agents; the Style section of the shell checklist; the core rules of `verification.md` (verify claims, not just names; self-confirmation is not verification; a subagent's report is a claim; reread what summarizes a changed claim); the `wrapup` and `pickup` skills; the status line |
 
-Two licenses here ask for their text to travel with the copied wording, and both texts are saved once in `.claude/knowledge/config/`: `mattpocock-skills-license.md` (MIT: keep the copyright and permission notice) and `egm-license.md` (Apache-2.0: give recipients a copy of the license and mark changed files, which every EGM credit line does with "and changed"). ECC lends an idea, not wording, so its credit line is enough. The earlier setup is the owner's own work and has no license; the export calls it "an earlier public Claude setup".
+Three licenses here ask for their text to travel with what was copied, and each text is saved once in `.claude/knowledge/config/`: `mattpocock-skills-license.md` (MIT: keep the copyright and permission notice) and `egm-license.md` (Apache-2.0: give recipients a copy of the license and mark changed files, which every EGM credit line does with "and changed"). `ecc-license.md` (MIT) travels because the secret patterns are close to ECC's own; the confidence filter is only an idea. The earlier setup is the owner's own work and has no license; the export calls it "an earlier public Claude setup".
 
 ## Ideas and terms
 
