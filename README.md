@@ -204,7 +204,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 5. [.verificare/setup_changes.py](vault/.verificare/setup_changes.py): List the changes to Claude's setup since the last commit, or check that the change log documents every one of them.
 6. `.export/setup_export.py`: Build the setup export: the Claude setup of this vault, cleaned of everything personal, for someone who wants the same system in their own vault.
 7. `.verificare/setup_export_selftest.py`: Prove that every build check of .export/setup_export.py still catches what it is for.
-8. `.verificare/plugin_shared_check.py`: Check that the code our three Obsidian plugins share is identical in each.
+8. `.verificare/plugin_shared_check.py`: Check that the code our Obsidian plugins share is identical in each.
 9. `.verificare/push_check_selftest.py`: Prove that the anonymity check before a push still catches what it is for.
 10. `.verificare/tickets_selftest.py`: Self-test of tickets.py: runs a copy of it on a fake vault and checks the subticket rules (decisions 0051, 0052; specs/ticket-subtickets-spec.md) and that plain tickets still work.
 11. `.verificare/audit_findings_selftest.py`: Self-test of audit_findings.py on a fake vault with planted mistakes.
@@ -234,7 +234,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 1 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 2 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.

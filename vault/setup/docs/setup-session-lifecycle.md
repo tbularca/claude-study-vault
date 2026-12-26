@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 95
+revision: 96
 last_edited: 2026-12-26
 ---
 
