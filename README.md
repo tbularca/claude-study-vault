@@ -13,7 +13,7 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 13.
 - **Agents:** 16.
 - **Rules:** 24 (5 global, 19 vault folder rules).
-- **Scripts:** 20 (.verificare 20), 9,797 lines of code.
+- **Scripts:** 21 (.verificare 21), 10,559 lines of code.
 - **Checks:** 42 config checks (22 of them gates).
 - **Hooks:** 6.
 
@@ -37,7 +37,7 @@ These are the agreed words of the setup, each meaning one thing in the config, i
 
 - **Hook**: A script Claude Code runs by itself at an event, such as an edit or the end of a reply, whether or not Claude remembers the rule behind it.
 - **Hook standard**: The six points every hook meets: a header, a stated choice for its own failure, a timeout, no loops, no output when all is well, and a self-test that runs the real hook.
-- **Reminder table**: The rows of `hook_reminders.py`, each a condition on the edited file and a text that stops the edit once.
+- **Reminder table**: The rows of `hook_reminders.py`, each a condition on the file about to be written and a text that stops the edit or shell command once.
 
 ### Rules and decisions
 
@@ -178,6 +178,7 @@ The scripts check, so a result comes from a run rather than from rereading; each
 - [revizie.py](vault/.verificare/revizie.py): Keep the `revision` and `last_edited` frontmatter properties of the notes.
 - [run.py](vault/.verificare/run.py): Run the vault's per-note check files and report the failed checks.
 - [schimbate.py](vault/.verificare/schimbate.py): List the .md notes changed since the last session close.
+- [shell_lib.py](vault/.verificare/shell_lib.py): Read a shell command as text: its simple commands, the files they change, and the files that Python code inside it writes.
 - [setup_changes.py](vault/.verificare/setup_changes.py): List the changes to Claude's setup since the last commit, or check that the change log documents every one of them.
 - [tickets.py](vault/.verificare/tickets.py): Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
 - [verifica_schimbate.py](vault/.verificare/verifica_schimbate.py): Check only the notes changed since the last session close (or the notes given).
@@ -191,7 +192,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 - **UserPromptSubmit** (`.claude/settings.json`): [tickets.py](vault/.verificare/tickets.py) `sync`: Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
 - **SessionStart** (`.claude/settings.json`): [tickets.py](vault/.verificare/tickets.py) `welcome`: Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
 - **PostToolUse (Edit|Write)** (`.claude/settings.json`): [hook_note_check.sh](vault/.verificare/hook_note_check.sh): PostToolUse hook (Edit|Write, set in .claude/settings.json): runs note_check.py on the note that was just edited.
-- **PreToolUse (Edit|Write)** (`.claude/settings.json`): [hook_reminders.py](vault/.verificare/hook_reminders.py): PreToolUse hook: reminds Claude of a rule that depends on the path of the file it is about to write, by denying the call once; the same call then passes.
+- **PreToolUse (Edit|Write|Bash)** (`.claude/settings.json`): [hook_reminders.py](vault/.verificare/hook_reminders.py): PreToolUse hook: reminds Claude of a rule that depends on the path of the file it is about to write, by denying the call once; the same call then passes.
 - **Stop** (`.claude/settings.json`): [hook_stop_note_check.py](vault/.verificare/hook_stop_note_check.py): Stop hook: runs note_check.py on the notes changed since Claude's last stop, whatever changed them, and sends Claude back once if they have problems.
 - **PreToolUse (Bash)** (`~/.claude/settings.json`): `shell_rule_hook.py`
 
@@ -234,7 +235,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 2 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 0 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.

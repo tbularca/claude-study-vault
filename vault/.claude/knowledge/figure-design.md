@@ -2,7 +2,7 @@
 
 Shared by `figure-builder`, which draws a set's figure list in runs of at most 15 (decision 0053). The main session reads it only when it draws the figures itself (`figures.md`, Who draws a set). How a figure is stored, named, generated and previewed is set by `.claude/rules/figures.md`, including Source first (every label tied to a source place). This file judges only the design. It applies to new and changed figures; existing ones are not redrawn for it.
 
-Source tags, each with its printed page or section: [Tu] Tufte, "The Visual Display of Quantitative Information", 2nd ed.; [Wi] Wilke, "Fundamentals of Data Visualization"; [Re] Read, "Communication Patterns" (all three in `topic_notes/materiale/`, summarized in the `topic_notes/tufte-*`, `topic_notes/wilke-*` and `topic_notes/read-*` notes); [GT] Google Technical Writing Two, Illustrations (`.surse/web/tw2-illustrations.txt`); [GS] Google developer style guide, Images (`.surse/web/google-style-images.txt`); [UML] OMG UML 2.5.1 (`.surse/web/uml-2-5-1.txt`), by clause.
+Source tags, each with its printed page or section: [Tu] Tufte, "The Visual Display of Quantitative Information", 2nd ed.; [Wi] Wilke, "Fundamentals of Data Visualization"; [Re] Read, "Communication Patterns" (all three in `topic_notes/materiale/`, summarized in the `topic_notes/tufte-*`, `topic_notes/wilke-*` and `topic_notes/read-*` notes); [GT] Google Technical Writing Two, Illustrations (`.surse/web/tw2-illustrations.txt`); [GS] Google developer style guide, Images (`.surse/web/google-style-images.txt`); [UML] OMG UML 2.5.1 (`.surse/web/uml-2-5-1.txt`), by clause; [SDM] Intel 64 and IA-32 Architectures Software Developer's Manual, vol. 1, September 2026 (order no. 253665-093).
 
 ## Decide the message first
 
@@ -78,6 +78,14 @@ Source tags, each with its printed page or section: [Tu] Tufte, "The Visual Disp
   - Activity: edges are lines with open arrowheads; an initial node a solid circle; an activity final a solid circle within a hollow circle; fork and join a line segment; decision and merge a diamond. [UML 15.2.4, 15.3.4]
   - Sequence: a lifeline is a rectangle head above a vertical line, which may be dashed. A synchronous message has a filled arrowhead, an asynchronous one an open arrowhead, a reply a dashed line. [UML 17.3.4, 17.4.4]
 
+## Memory and registers
+
+- A register, or memory drawn as one 8-byte slot per row: higher addresses at the top, the highest bit at the left and bit 0 at the right. A slot that holds two `int`s is two cells with a small gap, and the one at the higher address is at the left: `v[9]`, `v[8]`; a slot with one 8-byte value is one cell. Intel draws memory this way: "Bit positions are numbered from right to left". [SDM 1.3.1] One ruler above the column, in the look of the byte ruler below: a line with ticks, bit 63 at the left to bit 0 at the right, split between 32 and 31 where the cells are (helper `_slot_ruler`).
+- Bytes drawn one by one in the order of their addresses, as gdb's `x/8xb` prints them: the lowest address at the left, and a short line in the figure that says so.
+- Always one ruler over a grid of single bytes, above it and never inside the cells, as in `mem-oob-stack-bytes.svg` (the reference; helper `_byte_scale`): one gray line with a tick at every byte border, the ticks standing on the line and not going below it, with the numbers of the two outer bits of each byte just inside its ticks, 31 to 24, 23 to 16, 15 to 8, 7 to 0, as in Intel's Figure 1-1 [SDM 1.3.1]; where a byte is too narrow for two numbers, only 63, 32, 31 and 0. A number names a bit, never a border, so there is no 32 at the end of 32 bits and no 64. It splits where the grid has its gap. The numbers are the bits of the row read as one value, from the lowest address: 0 to 63 in little-endian, 63 to 0 in big-endian. A row of several 8-byte values restarts the ruler at each value; a message header drawn in one row restarts it every 32 bits, like the rows of its header grid. The 32-bit grid of a header's fields has the same ruler, 31 to 0. A row that is only text has no ruler. Where the byte order changes from one row to the next, each change gets its own ruler. A vertical column of bytes has it beside the cells, on the address side (`_byte_scale_column`). No second ruler line, no numbers inside the cells, no byte offsets or byte positions beside it, except in `endian-two-directions.svg`, whose arrow text needs `+0` to `+7`. Every ruler, of bytes and of slots, stays in the background: 75% of the strength of the other gray text, its line 1 px.
+- Every value has its own cell or, drawn byte by byte, its own outlined group; two values never share one, and highlighted cells of different values never touch.
+- Look, colors and helpers: `.claude/memory/byte-diagram-style.md`.
+
 ## Checklist (each preview)
 
 1. The caption states the takeaway, and the figure shows exactly that, nothing the caption does not need.
@@ -88,4 +96,4 @@ Source tags, each with its printed page or section: [Tu] Tufte, "The Visual Disp
 6. Colors are few and meaningful, never the only cue, readable on light and dark themes.
 7. Labels sit on the data where possible; every element is labeled; text is legible at the size the note shows it.
 8. Arrows point one way and are labeled; the flow starts top left; lines do not tangle.
-9. Notation follows UML where UML is used, or a legend explains it.
+9. Notation follows UML where UML is used, or a legend explains it; bits and addresses run as "Memory and registers" says.

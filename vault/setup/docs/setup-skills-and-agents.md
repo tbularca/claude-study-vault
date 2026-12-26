@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 27
-last_edited: 2026-12-25
+revision: 28
+last_edited: 2026-12-26
 ---
 
 # How Claude works: skills and agents
@@ -43,7 +43,7 @@ The four session skills are described step by step in [[setup-session-lifecycle]
 
 ## Agents
 
-Builders write files; reviewers only read and report. A reviewer runs only when the owner asks for one, and after a builder run Claude offers one in a line. Work that fits an agent or a skill is proposed without waiting for the owner to name it. For code this means `code-developer` for project repos, new scripts and changes across files, while check files, code in notes and one-line fixes stay in the main session. After it, Claude offers `code-reviewer`, and `drift-report` when the repo has docs in the vault. The `summary` and `book-notes` skills end the same way, by offering `note-reviewer`.
+Builders write files; reviewers only read and report. A reviewer runs only when the owner asks for one, and after a builder run Claude offers one in a line. Work that fits an agent or a skill is proposed without waiting for the owner to name it. For code this means `code-developer` for new scripts and bigger changes in project repos, our plugins or several files. Small changes stay in the main session wherever the file is, after it has read the knowledge files for that work, as do check files and code in notes. After `code-developer`, Claude offers `code-reviewer`, and `drift-report` when the repo has docs in the vault. The `summary` and `book-notes` skills end the same way, by offering `note-reviewer`.
 
 | Agent | Writes? | What it does | Knowledge files it reads |
 |---|---|---|---|

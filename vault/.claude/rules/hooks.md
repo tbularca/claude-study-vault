@@ -35,7 +35,8 @@ A hook is live in the open session too: write and test the new version in the sc
 - `hook_lib.py`: what the vault's Python hooks share (reading the event, loop guard, state per session, outputs). `tickets.py` and `shell_rule_hook.py` stay without it; its docstring says why.
 - `hook_note_check.sh`: the `PostToolUse` hook (Edit|Write): note_check on the note just edited; for a MOC it first redraws that MOC's map.
 - `hook_stop_note_check.py`: the `Stop` hook: note_check on the notes changed in this session and not yet checked in that version, whatever changed them; blocks the stop once per version, waits while agents run.
-- `hook_reminders.py`: the `PreToolUse` hook (Edit|Write) with the reminder table `REMINDERS`: denies the first matching edit per file or per session. A new reminder is one row plus its cases in `hooks_selftest.py`.
+- `hook_reminders.py`: the `PreToolUse` hook (Edit|Write|Bash) with the reminder table `REMINDERS`: denies the first edit or shell command that writes a matching file, once per file, language or session. A new reminder is one row plus its cases in `hooks_selftest.py`. What it cannot see in a shell command: its docstring.
+- `shell_lib.py`: reads a shell command as text (its steps, the files it writes, Python code inside it); shared by `hook_reminders.py` and `transcript_report.py`.
 - `hooks_selftest.py`: the self-test of the vault's hooks; runs at the close.
 
 ## Finding the next hook

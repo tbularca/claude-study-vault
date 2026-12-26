@@ -1,7 +1,7 @@
 ---
 tags:
   - setup
-revision: 96
+revision: 97
 last_edited: 2026-12-26
 ---
 
@@ -26,7 +26,7 @@ Five things run without being asked:
 
 - every prompt fires the `UserPromptSubmit` hook, `tickets.py sync`, which reports a change in the ticket queue and stays silent otherwise;
 - every Edit or Write fires the `PostToolUse` hook, `hook_note_check.sh`, which runs `note_check.py` on the file just written and sends any problem straight back to Claude (for a MOC it first redraws that MOC's map);
-- the first Edit or Write on certain files is stopped once by the `PreToolUse` hook, `hook_reminders.py`, with a reminder: propose `code-developer` for a new script or a project repo, read `setup_changes.md` before a setup file, read `figure-design.md` before a script whose figures are designed; the same call then passes;
+- the first Edit, Write or shell command that writes certain files is stopped once by the `PreToolUse` hook, `hook_reminders.py`, with a reminder: propose `code-developer` for a new script or a bigger change in a project repo or one of our Obsidian plugins (a small one stays in the main session), read the code checklist of the file's language (once per language in a session, also for the vault's own scripts), read `setup_changes.md` before a setup file, read `figure-design.md` before a script whose figures are designed; the same call then passes;
 - the end of every reply fires the `Stop` hook, `hook_stop_note_check.py`, which checks the notes changed through the shell ([[setup-checks-and-gates]]);
 - reading or editing a file loads its folder rule, if one matches.
 
@@ -62,6 +62,8 @@ Which ending to use depends on whether the owner will continue soon and whether 
 After the session, only the disk remains: the log entry (written for Claude, one line per field: topic, done, decisions, open, files), the resume message after a `wrapup`, the memories, the ticket queue, the change log of the setup and the git history of both repos. The next session's start routine reads exactly these.
 
 ## References
+
+Files read on 2026-12-26 (reminder hook on shell commands, ticket 177): `.verificare/hook_reminders.py`, `.claude/settings.json` (hooks).
 
 Files read on 2026-12-25 (new hooks, ticket 170): `.claude/settings.json` (hooks), `.verificare/hook_reminders.py`, `.verificare/hook_stop_note_check.py`, `.claude/skills/close-session/SKILL.md` (step 6).
 

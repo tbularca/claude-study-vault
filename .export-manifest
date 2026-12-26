@@ -105,6 +105,7 @@ vault/.verificare/revizie.py
 vault/.verificare/run.py
 vault/.verificare/schimbate.py
 vault/.verificare/setup_changes.py
+vault/.verificare/shell_lib.py
 vault/.verificare/tickets.py
 vault/.verificare/verifica_schimbate.py
 vault/CLAUDE.md

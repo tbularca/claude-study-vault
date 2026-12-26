@@ -160,7 +160,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Edit|Write",
+        "matcher": "Edit|Write|Bash",
         "hooks": [
           {
             "type": "command",
@@ -214,7 +214,7 @@
       "\"Go detail\" switches an answer from short to structured: key idea, how it works, example, common pitfalls.",
       "A big task (a chapter set, many files) starts with a compact report and waits for your go. Small tasks just start.",
       "The vault and ~/.claude are local git repos without a remote. Commits happen at close-session, or when you ask.",
-      "Our own Obsidian plugins: obsidian-interface-tweaks, obsidian-md-minimap and obsidian-graph-tweaks (generic), obsidian-setup-tweaks (vault-only). Every tweak sits behind its own toggle."
+      "Our own Obsidian plugins: obsidian-interface-tweaks, obsidian-md-minimap and obsidian-3d-graph (generic), obsidian-setup-tweaks (vault-only). Every tweak sits behind its own toggle."
     ]
   }
 }

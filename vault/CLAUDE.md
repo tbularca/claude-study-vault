@@ -17,7 +17,7 @@ The general rules (who I am, answer style, verification, permissions and shell, 
 ## Permissions (vault additions)
 
 - **Read** anything in the vault freely.
-- **Propose agents and skills unprompted**: before work that fits one, name it and ask, even if I did not. `code-developer`: project repos, new scripts, multi-file changes; you keep check files, code in notes, one-line fixes. After it, offer `code-reviewer`, and `drift-report` if the repo has docs here. `presentation-builder`: beyond a one-line fix. Other reviewers only when I ask; after a builder run, offer one.
+- **Propose agents and skills unprompted**: before work that fits one, ask. `code-developer`: new scripts, bigger changes; after it, offer `code-reviewer`, and `drift-report` if it has docs here. Small changes (a few lines, any file), check files and code in notes are yours: read their knowledge, then run the tests. `presentation-builder`: beyond a one-line fix. Other reviewers only when I ask; after a builder run, offer one.
 - **Ask before** editing my material ("added by me" folders, `daily_notes/`) or `.claude/knowledge/`.
 - Memory files in `.claude/memory/` are written without asking (that's what memory is for).
 - Outside the vault, read only from the extra directories listed in `.claude/settings.local.json` and `~/.claude/settings.json`.
@@ -63,7 +63,7 @@ Folders only, one line each: what it holds and its rule file; details live in th
 - `specs/` — spec sheets: one design document per idea or project, draft to built. Rules: `specs.md`.
 - `latex/` — `latex-builder` documents, one subfolder each. Rules: `latex.md`.
 - `setup/` — Claude's docs and records: `setup/docs/`, `setup/tickets/` and `setup/tickets/archive/` (generated), `setup/changelog/`, `setup/decisions/`, `setup/glossaries/`, `setup/logs/` and `setup/logs/pending/` (see Session logs). Rules: `setup_docs.md`.
-- `.obsidian/` — Obsidian config, editable; our plugins `obsidian-interface-tweaks`, `obsidian-md-minimap`, `obsidian-graph-tweaks`, `obsidian-setup-tweaks` (vault-only, published as `obsidian-vault-tweaks`), each tweak behind a toggle; repos of the same name in `<repos>`.
+- `.obsidian/` — Obsidian config, editable; our plugins `obsidian-interface-tweaks`, `obsidian-md-minimap`, `obsidian-3d-graph`, `obsidian-setup-tweaks` (vault-only, published as `obsidian-vault-tweaks`), each tweak behind a toggle; repos of the same name in `<repos>`.
 - `.claude/` — project config, English: `settings.json` (script allowlist, hooks, spinner tips), `settings.local.json` (git-ignored extra read dirs, recreate per machine).
   - `.claude/rules/` path-scoped rules; `.claude/skills/` one subfolder per skill; `.claude/knowledge/` reference files the agents read, one subfolder per agent group.
   - `.claude/agents/` — agent definitions.
