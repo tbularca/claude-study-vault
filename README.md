@@ -17,9 +17,9 @@ This is Claude Code set up as one student's assistant for studies and code, work
 - **Skills:** 14.
 - **Agents:** 18.
 - **Rules:** 24 (5 global, 19 vault folder rules).
-- **Scripts:** 21 (.verificare 21), 10,749 lines of code.
+- **Scripts:** 22 (.verificare 22), 10,874 lines of code.
 - **Checks:** 41 config checks (22 of them gates).
-- **Hooks:** 7.
+- **Hooks:** 8.
 
 ## Modes and key concepts
 
@@ -176,6 +176,7 @@ The scripts check, so a result comes from a run rather than from rereading; each
 - [hook_lib.py](vault/.verificare/hook_lib.py): What the vault's Python hooks share: reading the hook event, the Stop loop guard, per-session state, and the outputs Claude Code reads.
 - [hook_note_check.sh](vault/.verificare/hook_note_check.sh): PostToolUse hook (Edit|Write, set in .claude/settings.json): runs note_check.py on the note that was just edited.
 - [hook_reminders.py](vault/.verificare/hook_reminders.py): PreToolUse hook: reminds Claude of a rule that depends on the path of the file it is about to write, by denying the call once; the same call then passes.
+- [hook_review_knowledge.py](vault/.verificare/hook_review_knowledge.py): UserPromptSubmit hook: when the owner asks for an audit or a review, tells Claude which checklists to read before it judges anything itself.
 - [hook_stop_note_check.py](vault/.verificare/hook_stop_note_check.py): Stop hook: runs note_check.py on the notes changed since Claude's last stop, whatever changed them, and sends Claude back once if they have problems.
 - [inchidere.sh](vault/.verificare/inchidere.sh): Automatic steps of the session close: runs every vault check in order and prints only the problems plus a short summary per step.
 - [lib.py](vault/.verificare/lib.py): Helpers for the per-note check files in .verificare/.
@@ -197,6 +198,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 ### Hooks
 
 - **UserPromptSubmit** (`.claude/settings.json`): [tickets.py](vault/.verificare/tickets.py) `sync`: Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
+- **UserPromptSubmit** (`.claude/settings.json`): [hook_review_knowledge.py](vault/.verificare/hook_review_knowledge.py): UserPromptSubmit hook: when the owner asks for an audit or a review, tells Claude which checklists to read before it judges anything itself.
 - **SessionStart** (`.claude/settings.json`): [tickets.py](vault/.verificare/tickets.py) `welcome`: Ticket queue of Claude's own tasks in the vault (never faculty work), shared by every session and agent.
 - **PostToolUse (Edit|Write)** (`.claude/settings.json`): [hook_note_check.sh](vault/.verificare/hook_note_check.sh): PostToolUse hook (Edit|Write, set in .claude/settings.json): runs note_check.py on the note that was just edited.
 - **PreToolUse (Edit|Write|Bash)** (`.claude/settings.json`): [hook_reminders.py](vault/.verificare/hook_reminders.py): PreToolUse hook: reminds Claude of a rule that depends on the path of the file it is about to write, by denying the call once; the same call then passes.
@@ -246,7 +248,7 @@ Hooks in the settings files run a script on an event, without being asked. At th
 
 What carries over between sessions lives in files, never only in the conversation. More: [setup-overview](vault/setup/docs/setup-overview.md).
 
-- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 1 open.
+- `tickets.yaml`: the queue of Claude's setup and vault work, changed only through `tickets.py`. 0 open.
 - `session logs`: one session log per day; a later session the same day appends its own `## Session N`.
 - `change log`: every change to the setup, one file per day.
 - `decisions`: one past decision per file, with its trade-off, door and blast radius.

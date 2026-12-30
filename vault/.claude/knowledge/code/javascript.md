@@ -47,6 +47,9 @@ There is no `node` on this machine.
 - An Obsidian `Menu` taller than the window: the app cuts it, and only the arrow keys reach the rest (1.16.2 app.css, `.menu-scroll`). Set `overflowY = "auto"` on its `scrollEl`, which is internal, so guard it.
 - A drag handle that moves with the pointer, without `preventDefault()` on its `mousedown`: Chrome looks again at the place of the press, finds the link that is there now and starts its own drag, which sends `pointercancel` (Chrome 159). Test a drag in both directions, over links.
 - `aria-expanded` on a button with `popovertarget`: Chrome tells a screen reader the state of the popover instead (159). Check with `Accessibility.getPartialAXTree`, not by reading the attribute.
+- `h` read from a pale color in `oklch(from ...)`: under a chroma of about 0.02 Chrome gives `none`, which counts as red, so cream turns pink (Chrome 159). Compute in `oklab(from ... l a b)`, and compare the result with the color that went in.
+- An animation checked with one reading after a fixed wait: a headless Chrome may not have drawn a frame yet, so a working glide reads as standing still. Record the position on every `requestAnimationFrame` in the page and check the series.
+- A button whose press changes what it or its neighbour does (Send turns into Stop, a list closes up): the second press of a double click, or a held Enter, lands on the new meaning. Test both.
 - A setting moved to another plugin whose default for it differs, when the value is carried over from the old `data.json`: a key on its default can be missing there. Write the old plugin's default out in that case, or the setting silently takes the new one.
 
 ## Known bad patterns

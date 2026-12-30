@@ -50,8 +50,9 @@ Usage:
         of the close-session report)
 
 Packing: whole files in scope order, as many parts as filling each up to
-READING_BUDGET_TOKENS of config_lib takes (tokens = bytes/4, an estimate),
-then evened out; a file over the budget gets a part of its own.
+READING_BUDGET_TOKENS of config_lib takes (tokens = bytes/4, an estimate; a
+picture by its size in pixels, visual_tokens of config_lib), then evened out;
+a file over the budget gets a part of its own.
 
 Reads: the config files, ~/.claude/CLAUDE.md, ~/.claude/rules/,
 ~/.claude/skills/ (except the claude.ai `synced` folder), the settings files,

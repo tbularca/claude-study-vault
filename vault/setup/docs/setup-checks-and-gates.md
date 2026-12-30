@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 78
-last_edited: 2026-12-30
+revision: 79
+last_edited: 2026-12-31
 ---
 
 # How the setup works: checks and gates

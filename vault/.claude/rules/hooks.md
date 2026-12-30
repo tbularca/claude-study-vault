@@ -36,6 +36,7 @@ A hook is live in the open session too: write and test the new version in the sc
 - `hook_note_check.sh`: the `PostToolUse` hook (Edit|Write): note_check on the note just edited; for a MOC it first redraws that MOC's map.
 - `hook_stop_note_check.py`: the `Stop` hook: note_check on the notes changed in this session and not yet checked in that version, whatever changed them; blocks the stop once per version, waits while agents run.
 - `hook_reminders.py`: the `PreToolUse` hook (Edit|Write|Bash) with the reminder table `REMINDERS`: denies the first edit or shell command that writes a matching file, once per file, language or session. A new reminder is one row plus its cases in `hooks_selftest.py`. What it cannot see in a shell command: its docstring.
+- `hook_review_knowledge.py`: the second `UserPromptSubmit` hook: when a prompt asks for an audit or a review, it names the reviewers in `.claude/agents/` whose definition and knowledge files Claude reads first when it judges the work itself. Blocks nothing.
 - `shell_lib.py`: reads a shell command as text (its steps, the files it writes, Python code inside it); shared by `hook_reminders.py` and `transcript_report.py`.
 - `hooks_selftest.py`: the self-test of the vault's hooks; runs at the close.
 

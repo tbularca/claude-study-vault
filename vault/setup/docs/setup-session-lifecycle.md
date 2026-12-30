@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 108
-last_edited: 2026-12-30
+revision: 109
+last_edited: 2026-12-31
 ---
 
 # How the setup works: one session
@@ -22,9 +22,10 @@ After a `wrapup` and `/clear`, the `pickup` skill replaces this routine (`close-
 
 ## While working
 
-Five things run without being asked:
+Six things run without being asked:
 
 - every prompt fires the `UserPromptSubmit` hook, `tickets.py sync`, which reports a change in the ticket queue and stays silent otherwise;
+- a prompt that asks for an audit or a review also gets a reminder from `hook_review_knowledge.py`: when Claude judges the work itself instead of starting a reviewer agent, it first reads the definition of the reviewer that fits (`code-reviewer` for code, `ui-reviewer` for an interface) and the checklists that definition names. The hook blocks nothing, and it cannot see whether the files were then read;
 - every Edit or Write fires the `PostToolUse` hook, `hook_note_check.sh`, which runs `note_check.py` on the file just written and sends any problem straight back to Claude (for a MOC it first redraws that MOC's map);
 - the first Edit, Write or shell command that writes certain files is stopped once by the `PreToolUse` hook, `hook_reminders.py`, with a reminder: propose `code-developer` for a new script or a bigger change in a project repo or one of our Obsidian plugins (a small one stays in the main session), read the code checklist of the file's language (once per language in a session, also for the vault's own scripts), read `setup_changes.md` before a setup file, read `figure-design.md` before a script whose figures are designed, read `ui-design.md` and propose `ui-designer` before a file that holds an interface; the same call then passes;
 - the end of every reply fires the `Stop` hook, `hook_stop_note_check.py`, which checks the notes changed through the shell ([[setup-checks-and-gates]]);
@@ -62,6 +63,8 @@ Which ending to use depends on whether the owner will continue soon and whether 
 After the session, only the disk remains: the log entry (written for Claude, one line per field: topic, done, decisions, open, files), the resume message after a `wrapup`, the memories, the ticket queue, the change log of the setup and the git history of both repos. The next session's start routine reads exactly these.
 
 ## References
+
+Files read on 2026-12-31 (review reminder): `.verificare/hook_review_knowledge.py`, `.claude/settings.json` (hooks), `.claude/agents/code-reviewer.md`, `.claude/agents/ui-reviewer.md`.
 
 Files read on 2026-12-26 (reminder hook on shell commands, ticket 177): `.verificare/hook_reminders.py`, `.claude/settings.json` (hooks).
 

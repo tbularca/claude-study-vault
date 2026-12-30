@@ -101,6 +101,7 @@ vault/.verificare/glossary_check.py
 vault/.verificare/hook_lib.py
 vault/.verificare/hook_note_check.sh
 vault/.verificare/hook_reminders.py
+vault/.verificare/hook_review_knowledge.py
 vault/.verificare/hook_stop_note_check.py
 vault/.verificare/inchidere.sh
 vault/.verificare/lib.py

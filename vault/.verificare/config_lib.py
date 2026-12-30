@@ -44,6 +44,7 @@ import functools
 import importlib.util
 import itertools
 import json
+import math
 import os
 import re
 import shlex
@@ -557,6 +558,57 @@ def tokens(byte_count):
     return byte_count // BYTES_PER_TOKEN
 
 
+# What Claude pays to look at a picture: a visual token per patch of 28 x 28
+# px, after the picture is scaled down to the limits below. The size of the
+# file plays no part. Limits of Claude 4.7 and later models
+# (platform.claude.com/docs/en/build-with-claude/vision, read 2026-12-31).
+IMAGE_SUFFIXES = {".gif", ".jpeg", ".jpg", ".png", ".webp"}
+PATCH_PX = 28
+IMAGE_EDGE_PX_MAX = 2576
+VISUAL_TOKENS_MAX = 4784
+
+
+def webp_size(header):
+    """(width, height) in px from the first 30 bytes of a WebP file, or None
+    for any other content. The three forms: RFC 9649, sections 2.5 to 2.7."""
+    if len(header) < 30 or header[:4] != b"RIFF" or header[8:12] != b"WEBP":
+        return None
+    form = header[12:16]
+    if form == b"VP8 ":
+        width = int.from_bytes(header[26:28], "little") & 0x3FFF
+        height = int.from_bytes(header[28:30], "little") & 0x3FFF
+        return width, height
+    if form == b"VP8L":
+        bits = int.from_bytes(header[21:25], "little")
+        return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    if form == b"VP8X":
+        width = int.from_bytes(header[24:27], "little") + 1
+        height = int.from_bytes(header[27:30], "little") + 1
+        return width, height
+    return None
+
+
+def visual_tokens(path):
+    """Tokens of a picture, an estimate: a very large one can come out a few
+    patches off. The setup keeps its pictures as WebP; another format, or a
+    damaged file, counts as the most a picture can cost."""
+    with open(path, "rb") as file:
+        size = webp_size(file.read(30))
+    if size is None:
+        return VISUAL_TOKENS_MAX
+    scale = min(1, IMAGE_EDGE_PX_MAX / max(size))
+    columns, rows = (math.ceil(side * scale / PATCH_PX) for side in size)
+    return min(columns * rows, VISUAL_TOKENS_MAX)
+
+
+def reading_size(path):
+    """What reading a file costs, in bytes of text: its size, or for a
+    picture the text that costs as many tokens."""
+    if path.suffix.lower() in IMAGE_SUFFIXES:
+        return visual_tokens(path) * BYTES_PER_TOKEN
+    return path.stat().st_size
+
+
 # ---- Load cost ----
 
 
@@ -579,26 +631,31 @@ def description_sizes(context):
 
 @check("load_cost", f"Load cost (tokens = bytes/{BYTES_PER_TOKEN}, an estimate)", INFO)
 def check_load_cost(context, report):
-    """Bytes and estimated tokens per load group; a measurement, no candidates."""
-    sizes_by_group = defaultdict(list)
+    """Bytes on disk and estimated tokens per load group; a measurement, no
+    candidates. A picture's tokens come from its size in pixels, so the
+    largest files are the ones that cost most to read."""
+    sizes_by_group = defaultdict(list)  # (reading size, bytes, path)
     for path, group, _ in collect_config_files(context):
-        sizes_by_group[group].append((path.stat().st_size, path))
+        entry = (reading_size(path), path.stat().st_size, path)
+        sizes_by_group[group].append(entry)
     for path, size in description_sizes(context):
-        sizes_by_group[LISTING].append((size, path))
+        sizes_by_group[LISTING].append((size, size, path))
 
     for group in GROUP_ORDER:
         entries = sorted(sizes_by_group[group], reverse=True)
-        total = sum(size for size, _ in entries)
+        total = sum(size for _, size, _ in entries)
+        total_read = sum(read for read, _, _ in entries)
         largest = ", ".join(
             f"{context.shown(path)} {size:,} B"
-            for size, path in entries[:LARGEST_SHOWN]
+            for _, size, path in entries[:LARGEST_SHOWN]
         )
         report.note(
-            f"{group}: {len(entries)} files, {total:,} B, ~{tokens(total):,} tokens"
+            f"{group}: {len(entries)} files, {total:,} B,"
+            f" ~{tokens(total_read):,} tokens"
             f" (largest: {largest})"
         )
         if context.show_sizes:
-            for size, path in entries:
+            for _, size, path in entries:
                 report.note(f"    {size:>7,} B  {context.shown(path)}")
 
 
@@ -3090,8 +3147,8 @@ def is_record(context, path):
     return path.parent == context.memory_dir and path.stem.endswith(ERRATA_SUFFIX)
 
 
-def file_bytes(paths):
-    return sum(path.stat().st_size for path in paths)
+def reading_total(paths):
+    return sum(reading_size(path) for path in paths)
 
 
 def pack_by_budget(paths):
@@ -3102,7 +3159,7 @@ def pack_by_budget(paths):
     current = []
     current_bytes = 0
     for path in paths:
-        size = path.stat().st_size
+        size = reading_size(path)
         if current and current_bytes + size > budget_bytes:
             parts.append(current)
             current = []
@@ -3120,7 +3177,7 @@ def proposed_parts(paths):
     over the budget keeps its own part, so nothing is evened out then."""
     filled = pack_by_budget(paths)
     if len(filled) < 2 or any(
-        path.stat().st_size > READING_BUDGET_TOKENS * BYTES_PER_TOKEN for path in paths
+        reading_size(path) > READING_BUDGET_TOKENS * BYTES_PER_TOKEN for path in paths
     ):
         return filled or [[]]
     return split_evenly(paths, len(filled))
@@ -3131,7 +3188,7 @@ def split_evenly(paths, count):
     as the file boundaries allow: part k ends at the file boundary nearest to
     k/count of the total, leaving at least one file for each later part.
     Needs 1 <= count <= len(paths)."""
-    ends = list(itertools.accumulate(path.stat().st_size for path in paths))
+    ends = list(itertools.accumulate(reading_size(path) for path in paths))
     total = ends[-1]
     cuts = [0]  # index of the first file of each part
     for part_number in range(1, count):
@@ -3308,7 +3365,7 @@ def plan_lines(context, mode, agents=None):
         ]
 
     always_bytes = sum(part.size for part in always_loaded_parts(context))
-    packed_bytes = file_bytes(to_pack)
+    packed_tokens = tokens(reading_total(to_pack))
     if agents is None:
         parts = proposed_parts(to_pack)
     elif not 1 <= agents <= max(1, len(to_pack)):
@@ -3322,9 +3379,8 @@ def plan_lines(context, mode, agents=None):
         f" + {descriptions} skill and agent descriptions, ~{tokens(always_bytes):,}"
         " tokens",
         *[context.shown(path) for path in always],
-        f"To pack ({mode} audit): {len(to_pack)} files, {packed_bytes:,} B,"
-        f" ~{tokens(packed_bytes):,} tokens (tokens = bytes/{BYTES_PER_TOKEN},"
-        " an estimate)",
+        f"To pack ({mode} audit): {len(to_pack)} files, ~{packed_tokens:,} tokens"
+        f" (an estimate: bytes/{BYTES_PER_TOKEN}, a picture by its size in pixels)",
         f"{'Proposed' if agents is None else 'Chosen'} agents: {len(parts)}"
         f" (at most ~{READING_BUDGET_TOKENS:,} tokens each when proposed)",
         f"Expected cost: ~{len(parts) * MEASURED_TOKENS_PER_AGENT:,} tokens"
@@ -3336,7 +3392,7 @@ def plan_lines(context, mode, agents=None):
         partial_count = len(proposed_parts(changed_to_pack))
         lines.append(
             f"A partial audit would read: {len(changed_to_pack)} files,"
-            f" ~{tokens(file_bytes(changed_to_pack)):,} tokens,"
+            f" ~{tokens(reading_total(changed_to_pack)):,} tokens,"
             f" {partial_count} agents"
         )
     changed_always = [path for path in always if path in changed]
@@ -3345,7 +3401,8 @@ def plan_lines(context, mode, agents=None):
         lines += [context.shown(path) for path in changed_always]
     for number, part in enumerate(parts, start=1):
         lines.append(
-            f"## Part {number}: ~{tokens(file_bytes(part)):,} tokens, {len(part)} files"
+            f"## Part {number}: ~{tokens(reading_total(part)):,} tokens,"
+            f" {len(part)} files"
         )
         lines += [context.shown(path) for path in part]
     if mode == "partial":

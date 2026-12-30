@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 23
-last_edited: 2026-12-30
+revision: 24
+last_edited: 2026-12-31
 ---
 
 # How the setup works: rules and permissions

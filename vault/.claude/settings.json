@@ -136,6 +136,11 @@
             "type": "command",
             "command": "[ ! -f \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py ] || ~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/tickets.py sync",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "[ ! -f \"$CLAUDE_PROJECT_DIR\"/.verificare/hook_review_knowledge.py ] || ~/.local/share/vault-verify/bin/python \"$CLAUDE_PROJECT_DIR\"/.verificare/hook_review_knowledge.py",
+            "timeout": 5
           }
         ]
       }
