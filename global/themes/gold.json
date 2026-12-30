@@ -1,0 +1,10 @@
+{
+  "name": "Gold",
+  "base": "dark",
+  "overrides": {
+    "claude": "#f2c230",
+    "claudeShimmer": "#ffe28a",
+    "promptBorder": "#8a6d1f",
+    "promptBorderShimmer": "#c9a43a"
+  }
+}

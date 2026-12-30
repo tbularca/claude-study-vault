@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 474" width="900" height="474">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker><marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b82f6"/></marker><marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22a06b"/></marker><marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5484d"/></marker><marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b5cf6"/></marker></defs>
+<polygon points="122,10 356,10 372,35.0 356,60 122,60 138,35.0" fill="#8a8a8a" fill-opacity="0.16"/>
+<text x="248.0" y="31.0" font-family="sans-serif" font-size="15" fill="#8a8a8a" text-anchor="middle" font-weight="bold">START</text>
+<text x="248.0" y="49.0" font-family="sans-serif" font-size="12.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">before your first message</text>
+<polygon points="378,10 612,10 628,35.0 612,60 378,60 394,35.0" fill="#8a8a8a" fill-opacity="0.16"/>
+<text x="504.0" y="31.0" font-family="sans-serif" font-size="15" fill="#8a8a8a" text-anchor="middle" font-weight="bold">WORK</text>
+<text x="504.0" y="49.0" font-family="sans-serif" font-size="12.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">each message and edit</text>
+<polygon points="634,10 868,10 884,35.0 868,60 634,60 650,35.0" fill="#8a8a8a" fill-opacity="0.16"/>
+<text x="760.0" y="31.0" font-family="sans-serif" font-size="15" fill="#8a8a8a" text-anchor="middle" font-weight="bold">CLOSE</text>
+<text x="760.0" y="49.0" font-family="sans-serif" font-size="12.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">the last session of the day</text>
+<rect x="10.0" y="72.0" width="880.0" height="92.0" rx="8" fill="#3b82f6" fill-opacity="0.09" stroke="#3b82f6" stroke-width="0"/>
+<rect x="10.0" y="72.0" width="5.0" height="92.0" rx="2" fill="#3b82f6" fill-opacity="1" stroke="#3b82f6" stroke-width="0"/>
+<text x="27.0" y="114.0" font-family="sans-serif" font-size="13.5" fill="#3b82f6" text-anchor="start" font-weight="bold">What</text>
+<text x="27.0" y="132.0" font-family="sans-serif" font-size="13.5" fill="#3b82f6" text-anchor="start" font-weight="bold">Claude reads</text>
+<text x="138.0" y="100.0" font-family="sans-serif" font-size="14.5" fill="#3b82f6" text-anchor="start" font-weight="bold">The basics, always</text>
+<text x="138.0" y="123.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">global rules, vault rules,</text>
+<text x="138.0" y="142.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">the memory index</text>
+<text x="394.0" y="100.0" font-family="sans-serif" font-size="14.5" fill="#3b82f6" text-anchor="start" font-weight="bold">The rest, only when needed</text>
+<text x="394.0" y="123.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">folder rules, skills,</text>
+<text x="394.0" y="142.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">agents, knowledge files</text>
+<text x="650.0" y="100.0" font-family="sans-serif" font-size="14.5" fill="#3b82f6" text-anchor="start" font-weight="bold">The closing steps</text>
+<text x="650.0" y="123.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">from one skill,</text>
+<text x="650.0" y="142.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">close-session</text>
+<rect x="10.0" y="174.0" width="880.0" height="92.0" rx="8" fill="#f97316" fill-opacity="0.09" stroke="#f97316" stroke-width="0"/>
+<rect x="10.0" y="174.0" width="5.0" height="92.0" rx="2" fill="#f97316" fill-opacity="1" stroke="#f97316" stroke-width="0"/>
+<text x="27.0" y="216.0" font-family="sans-serif" font-size="13.5" fill="#f97316" text-anchor="start" font-weight="bold">What</text>
+<text x="27.0" y="234.0" font-family="sans-serif" font-size="13.5" fill="#f97316" text-anchor="start" font-weight="bold">Claude does</text>
+<text x="138.0" y="202.0" font-family="sans-serif" font-size="14.5" fill="#f97316" text-anchor="start" font-weight="bold">Picks up the thread</text>
+<text x="138.0" y="225.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">reads the last log</text>
+<text x="138.0" y="244.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">or the handover</text>
+<text x="394.0" y="202.0" font-family="sans-serif" font-size="14.5" fill="#f97316" text-anchor="start" font-weight="bold">Works on notes and code</text>
+<text x="394.0" y="225.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">asks before it deletes a file,</text>
+<text x="394.0" y="244.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">changes a rule, starts an agent</text>
+<text x="650.0" y="202.0" font-family="sans-serif" font-size="14.5" fill="#f97316" text-anchor="start" font-weight="bold">Records the day</text>
+<text x="650.0" y="225.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">writes the log, then</text>
+<text x="650.0" y="244.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">commits everything to git</text>
+<rect x="10.0" y="276.0" width="880.0" height="92.0" rx="8" fill="#22a06b" fill-opacity="0.09" stroke="#22a06b" stroke-width="0"/>
+<rect x="10.0" y="276.0" width="5.0" height="92.0" rx="2" fill="#22a06b" fill-opacity="1" stroke="#22a06b" stroke-width="0"/>
+<text x="27.0" y="318.0" font-family="sans-serif" font-size="13.5" fill="#22a06b" text-anchor="start" font-weight="bold">What</text>
+<text x="27.0" y="336.0" font-family="sans-serif" font-size="13.5" fill="#22a06b" text-anchor="start" font-weight="bold">scripts do</text>
+<text x="138.0" y="304.0" font-family="sans-serif" font-size="14.5" fill="#22a06b" text-anchor="start" font-weight="bold">Show the open tickets</text>
+<text x="138.0" y="327.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">the tasks Claude</text>
+<text x="138.0" y="346.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">still has to do</text>
+<text x="394.0" y="304.0" font-family="sans-serif" font-size="14.5" fill="#22a06b" text-anchor="start" font-weight="bold">Guard every edit</text>
+<text x="394.0" y="327.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">a reminder before some edits,</text>
+<text x="394.0" y="346.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">a check after each note</text>
+<text x="650.0" y="304.0" font-family="sans-serif" font-size="14.5" fill="#22a06b" text-anchor="start" font-weight="bold">Run every check</text>
+<text x="650.0" y="327.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">notes, links, rules,</text>
+<text x="650.0" y="346.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">and the checks themselves</text>
+<line x1="762.0" y1="373.0" x2="762.0" y2="411.0" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arrP)"/>
+<text x="774.0" y="396.0" font-family="sans-serif" font-size="13.5" fill="#8b5cf6" text-anchor="start" font-weight="normal">saved</text>
+<line x1="250.0" y1="413.0" x2="250.0" y2="375.0" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arrP)"/>
+<text x="262.0" y="396.0" font-family="sans-serif" font-size="13.5" fill="#8b5cf6" text-anchor="start" font-weight="normal">read by the next session</text>
+<rect x="10.0" y="416.0" width="880.0" height="48.0" rx="8" fill="#8b5cf6" fill-opacity="0.11" stroke="#8b5cf6" stroke-width="0"/>
+<rect x="10.0" y="416.0" width="5.0" height="48.0" rx="2" fill="#8b5cf6" fill-opacity="1" stroke="#8b5cf6" stroke-width="0"/>
+<text x="27.0" y="446.0" font-family="sans-serif" font-size="13.5" fill="#8b5cf6" text-anchor="start" font-weight="bold">What stays</text>
+<text x="138.0" y="446.0" font-family="sans-serif" font-size="14.5" fill="#8b5cf6" text-anchor="start" font-weight="bold">logs   ·   tickets   ·   memory   ·   change log</text>
+<text x="874.0" y="446.0" font-family="sans-serif" font-size="13.5" fill="#8a8a8a" text-anchor="end" font-weight="normal">plain text files, in git</text>
+</svg>

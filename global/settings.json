@@ -1,0 +1,178 @@
+{
+  "cleanupPeriodDays": 365,
+  "attribution": {
+    "commit": ""
+  },
+  "env": {
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(pdfinfo *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git -C ~/.claude status)",
+      "Bash(git -C ~/.claude status *)",
+      "Bash(git -C ~/.claude diff)",
+      "Bash(git -C ~/.claude diff *)",
+      "Bash(git -C ~/.claude log)",
+      "Bash(git -C ~/.claude log *)",
+      "Bash(git -C ~/.claude show *)"
+    ],
+    "defaultMode": "bypassPermissions",
+    "blockReadsOutsideWorkingDirectories": false,
+    "blockWritesOutsideWorkingDirectories": false,
+    "additionalDirectories": [
+      "~/.claude",
+      "<repos>",
+      "<university>"
+    ],
+    "ask": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f)",
+      "Bash(git -C * push --force*)",
+      "Bash(git -C * push -f*)",
+      "Bash(git -C * push * --force*)",
+      "Bash(git -C * push * -f)",
+      "Bash(git reset --hard*)",
+      "Bash(git -C * reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git -C * clean -*)",
+      "Bash(git restore *)",
+      "Bash(git -C * restore *)",
+      "mcp__claude_ai_*__*create_*",
+      "mcp__claude_ai_*__*update_*",
+      "mcp__claude_ai_*__*delete_*",
+      "mcp__claude_ai_*__*trash_*",
+      "mcp__claude_ai_*__*send_*",
+      "mcp__claude_ai_*__reply*",
+      "mcp__claude_ai_*__*forward*",
+      "mcp__claude_ai_*__label_*",
+      "mcp__claude_ai_*__unlabel_*",
+      "mcp__claude_ai_*__apply_*",
+      "mcp__claude_ai_*__*mark_*",
+      "mcp__claude_ai_*__*modify_*",
+      "mcp__claude_ai_*__respond_*",
+      "mcp__claude_ai_*__*_respond_*",
+      "mcp__claude_ai_*__share_*",
+      "mcp__claude_ai_*__request_access",
+      "mcp__claude_ai_*__copy_*",
+      "mcp__claude_ai_*__*_copy_*",
+      "mcp__claude_ai_*__*_move_*",
+      "mcp__claude_ai_*__*_rename_*",
+      "mcp__claude_ai_*__*_upload_*",
+      "mcp__claude_ai_*__append_*",
+      "mcp__claude_ai_*__*clear_*",
+      "mcp__claude_ai_*__insert_*",
+      "mcp__claude-artifacts__publish_*",
+      "mcp__claude-artifacts__edit_*",
+      "mcp__claude-artifacts__create_*",
+      "mcp__claude-artifacts__copy_*",
+      "mcp__claude-artifacts__delete_*",
+      "mcp__claude-artifacts__upload_*",
+      "mcp__claude-artifacts__db_write*",
+      "mcp__claude-artifacts__db_str_replace",
+      "mcp__claude-artifacts__declare_*",
+      "mcp__claude-artifacts__reply_*",
+      "mcp__claude-artifacts__resolve_*",
+      "mcp__claude-artifacts__*pin_artifact"
+    ],
+    "deny": [
+      "Read(~/.ssh/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f ~/.claude/shell_rule_hook.py ] || python3 ~/.claude/shell_rule_hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "model": "opus",
+  "skillOverrides": {
+    "anthropic-skills:xlsx": "off",
+    "xlsx": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "chrome-browser": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "built-in-browser": "off",
+    "anthropic-skills:computer-use": "off",
+    "computer-use": "off",
+    "anthropic-skills:google-workspace": "off",
+    "google-workspace": "off",
+    "anthropic-skills:morning": "off",
+    "morning": "off",
+    "anthropic-skills:import-memory": "off",
+    "import-memory": "off",
+    "anthropic-skills:deep-research": "off",
+    "deep-research": "off",
+    "anthropic-skills:skill-creator": "off",
+    "skill-creator": "off",
+    "anthropic-skills:docs": "off",
+    "docs": "off"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh",
+    "refreshInterval": 10
+  },
+  "enabledPlugins": {
+    "data@synced": false
+  },
+  "modelSettings": {
+    "claude-opus-5-6": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-6": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": 1000000
+    }
+  },
+  "tui": "default",
+  "skipDangerousModePermissionPrompt": true,
+  "theme": "custom:gold",
+  "switchModelsOnFlag": false
+}
