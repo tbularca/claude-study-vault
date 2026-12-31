@@ -51,6 +51,7 @@ Before drawing any figure in space (solids, planes, lines, surfaces, volumes), w
 ## Figures beside text
 
 - `![[fig.svg|left]]` (or `|right`) with its caption on the next line floats the figure left (right) at 45% width, the text after it wraps beside it; each figure starts below the earlier figures and the text after it starts level with it, so the embed goes before every line meant to sit beside the drawing, a title included; headings, rules and callouts start below; inside a callout the figure floats within the box. Use it where the source shows the drawing beside text (scans: `course_scan_transcriptions.md`). A figure with no drawing on the sheet, or a wide one, stays full width.
+- `![[fig.svg|center]]` centers one figure with its caption. The toggle "Center all figures" does it for every plain figure without a mark, so add `|center` only when the owner asks. Caption on the next line, then an empty line; no effect in lists and quotes.
 - Reading view: side figures kept rendered ("Keep notes with side figures fully rendered", against scroll jumps), "Compact math spacing" and "Compact prose spacing" are toggles of `obsidian-interface-tweaks`. How they work, and what to check if the jumps come back after an Obsidian update: the header of its `main.js` in `.obsidian/plugins/`.
 
 ## Checks

@@ -122,8 +122,13 @@ BUDGET_FILE_HEADER = (
 )
 ALWAYS_LOADED_LABEL = "always-loaded text"
 # Path-scoped rules load one folder at a time, so a pool makes no sense for
-# them; each gets its own cap. A rule near it is split, not the cap raised.
+# them; each gets its own cap. A rule near it is split, not the cap raised,
+# unless the owner says so for one file: then it stands here with the reason.
 FOLDER_RULE_BUDGET = 8_000
+FOLDER_RULE_BUDGET_RAISED = {
+    # "raise the math format with 100"; the |center line
+    "math_format.md": 8_100,
+}
 
 # The handover file: git-ignored, written by `wrapup`, deleted by
 # `close-session`; its absence is normal and it is never exported
@@ -1521,7 +1526,8 @@ def budget_items(context):
     if entry is not None:
         items.append((ALWAYS_LOADED_LABEL, always_loaded_total(context), entry.size))
     for rule in vault_rule_files(context):
-        items.append((context.shown(rule), rule.stat().st_size, FOLDER_RULE_BUDGET))
+        cap = FOLDER_RULE_BUDGET_RAISED.get(rule.name, FOLDER_RULE_BUDGET)
+        items.append((context.shown(rule), rule.stat().st_size, cap))
     return items
 
 
@@ -1546,7 +1552,7 @@ def check_budgets(context, report):
                 " (config_check.py --set-budget; config_audit.py shows what grew)"
             )
         else:
-            advice = "split the rule or move detail out; this cap is not raised"
+            advice = "split the rule or move detail out; raised only on the owner's word"
         report.add(f"over budget: {label} {size} B > {budget} B: {advice}")
 
 

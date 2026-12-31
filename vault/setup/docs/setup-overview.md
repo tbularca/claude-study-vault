@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 7
-last_edited: 2026-12-27
+revision: 8
+last_edited: 2026-12-31
 ---
 
 # How the setup works: overview
@@ -38,7 +38,7 @@ The **listed** band is one description line per skill and per agent. It tells Cl
 
 These two bands share one size budget, because the cost is tokens per session whichever file holds them. The budget is not written here: it is the last line of `.claude/budget.tsv`, and `config_audit.py` prints how much is in use, how much is free and which files grew since the last commit. A close fails when the budget is exceeded. A change that would exceed it moves detail out; when that would leave a rule incomplete, the owner raises the budget with `config_check.py --set-budget`, which records the date and the reason on a new line, so the file is also the history of every such decision.
 
-The **path-scoped** rules in `.claude/rules/` load only when Claude reads or edits a file that matches the `paths:` patterns in their header. Writing a networking note loads `network_notes.md`; transcribing a scan loads `course_scan_transcriptions.md`. Each folder rule has its own fixed cap of 8,000 bytes; a rule that reaches it is split, the cap is not raised. A rule applies only to its own folder (its `Scope:` line), and before creating a new file in a folder, Claude reads that folder's rule first, because a file that does not exist yet triggers nothing.
+The **path-scoped** rules in `.claude/rules/` load only when Claude reads or edits a file that matches the `paths:` patterns in their header. Writing a networking note loads `network_notes.md`; transcribing a scan loads `course_scan_transcriptions.md`. Each folder rule has its own fixed cap of 8,000 bytes; a rule that reaches it is split, and the cap is raised only for a single file, when the owner says so. A rule applies only to its own folder (its `Scope:` line), and before creating a new file in a folder, Claude reads that folder's rule first, because a file that does not exist yet triggers nothing.
 
 The **on-demand** band costs nothing until used: the body of a skill when it starts, an agent when it is spawned (it runs in its own context), the knowledge files an agent reads, and a memory file when its topic comes up.
 
@@ -61,6 +61,8 @@ Files read on 2026-12-05 (big tasks split into tickets): the vault `CLAUDE.md` (
 Files read on 2026-11-27: `.verificare/tickets.py` (its docstring and the board section). Files read on 2026-12-02: `.obsidian/plugins/obsidian-vault-tweaks/main.js` (its header: the ticket board button and lock).
 
 Files read on 2026-12-11 (board removed): `.verificare/tickets.py` (its docstring).
+
+Files read on 2026-12-31: `.verificare/config_lib.py` (the caps of the folder rules).
 
 Files read on 2026-11-14: `.verificare/config_lib.py` (the budget section), `.verificare/config_check.py`, `.claude/budget.tsv`, and the size-budget rule of `~/.claude/CLAUDE.md`.
 
