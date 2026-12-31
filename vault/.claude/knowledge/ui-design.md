@@ -32,7 +32,7 @@ The rules here hold everywhere. A style adds values, parts to reuse and pictures
 
 - Every setting with a look has a live example that changes while the control moves. A setting with nothing to see gets none. [T]
 - The example is made with the real rendering code and real styles, so it cannot promise what the app does not do. An example that differs from the real thing is a bug. [T]
-- It stays in view while its settings scroll, but does not eat the page: full size at the top, then gradually a small version with a layout of its own, not the big one scaled down. It leaves at settings that change nothing in it. [T]
+- It stays in view while its settings scroll, but does not eat the page: full size at the top, then gradually a small version with a layout of its own, not the big one scaled down. It leaves at settings that change nothing in it. [T] On a phone or tablet it scrolls away at full size and switches to the small version once, with a short fade: the page scrolls there without waiting for scripts, so a size set on every frame comes late and jitters. [T, 2026-12-31]
 - Nothing under the pointer moves because the example changes size. [T]
 - A window that picks something shows a live preview beside the controls. The preview is always whole; only the settings scroll. [T]
 - A color is previewed in light and in dark mode at once. [T]
@@ -121,7 +121,7 @@ The rules here hold everywhere. A style adds values, parts to reuse and pictures
 - `ease-out` for what enters or leaves, `ease-in-out` for what is on the screen and moves, under 300 ms.
 - Animate only `transform` and `opacity`. What the user can take back is a transition, which turns around midway; keyframes do not.
 - With motion off, whatever carried information stays, in another form.
-- Short: an example reaches its new size with a glide of about 90 ms. No jump, no rest half way. [T]
+- Short: an example reaches its new size with a glide of about 90 ms, on a phone or tablet in one step (Show the effect). No jump, no rest half way. [T]
 - With `prefers-reduced-motion` the new state comes at once. [T]
 
 ## Keyboard, touch, narrow windows
