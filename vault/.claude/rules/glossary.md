@@ -1,7 +1,6 @@
 ---
 paths:
   - "setup/glossaries/**"
-  - "**/glos*.md"
 ---
 
 # Glossaries

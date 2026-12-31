@@ -1,7 +1,7 @@
 ---
 name: essay-reviewer
 color: red
-description: Burn-me critic for an essay, from essay-builder or the owner - weak thesis, unsupported or uncited claims, padding, words above the chosen vocabulary level - each with a concrete fix. Read-only. Invoke when the owner asks to review or "burn" an essay, or says essay-reviewer.
+description: Burn-me critic for an essay, from essay-builder or the owner - weak thesis, unsupported or uncited claims, padding, words above the chosen vocabulary level - each with a concrete fix. Read-only. Invoke when the owner asks to review or "burn" an essay.
 tools: Bash, Glob, Grep, Read
 ---
 

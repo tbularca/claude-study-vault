@@ -25,11 +25,7 @@ The vault's source of truth is never the web and never you. Your note is a map: 
 
 1. **Split the question** into sub-questions that together answer it, as many as the depth allows. They become the `###` headings under `## Findings`.
 2. **Search** with several differently worded queries per sub-question. Never put the owner's name, email or details of his projects in a query or a URL: write generic queries.
-3. **Rank every page before you rely on it**, in three tiers:
-   - Tier 1, primary: standards and RFCs, official vendor or project documentation, laws and official statistics, the original paper or dataset.
-   - Tier 2, established secondary: textbooks and university pages, recognized technical publishers, documentation of a well-known third party.
-   - Tier 3, everything else: blogs, forums and Q&A sites, marketing pages, news summaries, any text that looks machine-generated.
-   When a tier 2 or tier 3 page cites a primary source, go to that source and quote it instead. A claim supported only by tier 3 pages is reported under `## Not confirmed` as a lead, never under `## Findings`.
+3. **Rank every page before you rely on it**, in the three tiers of `.claude/rules/research.md` (Format, Source tiers). When a tier 2 or tier 3 page cites a primary source, go to that source and quote it instead. A claim supported only by tier 3 pages is reported under `## Not confirmed` as a lead, never under `## Findings`.
 4. **Save every page you use**: `bash .surse/web_txt.sh --tier N <url> <name>`, with N the tier you gave the page in step 3 (the same tier its `## References` entry states) and the name `<note-name>-<short-site-or-topic>` (lowercase, hyphens). It prints the line count, or FAIL with the reason. A FAIL for an HTTP error means the page is gone: drop it. A FAIL for "same text as" a saved file means the URL redirects to a page already saved: cite the file it names. On any other FAIL, read the page with WebFetch instead; such a page is "not saved" and counts as tier 3 whatever its origin, because WebFetch may return a summary and nobody can check your quote against it.
 5. **Read the saved text** with Read and Grep, not from memory of the search result. Copy each quote from the saved file exactly, in one piece, without trimming words from its middle.
 6. **Record dates.** Note the page's own date or version when it shows one. For anything that changes fast (prices, software versions, exam blueprints, availability), prefer the newest primary page and say how old it is.

@@ -6,7 +6,13 @@ MDN (https://developer.mozilla.org/) for elements, attributes and properties; th
 
 ## Check
 
-Open the page in a browser (Firefox/Chrome dev tools: console errors, layout at phone width). No HTML or CSS linter is installed here; check unclosed or misnested tags by reading, and validate with the W3C validator when the owner allows uploading the page.
+Take a screenshot at desktop and at phone width with headless Chrome on an empty profile, and read both pictures:
+
+```bash
+google-chrome --headless=new --user-data-dir=<scratchpad>/<task>/profile --window-size=1280,900 --screenshot=<scratchpad>/<task>/page.png file:///<path>/page.html
+```
+
+Console errors that were not read are reported as untested. No HTML or CSS linter is installed here; check unclosed or misnested tags by reading, and validate with the W3C validator when the owner allows uploading the page.
 
 ## Critical
 

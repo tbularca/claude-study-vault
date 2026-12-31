@@ -49,7 +49,7 @@ Source tags, each with its printed page or section: [Tu] Tufte, "The Visual Disp
 ## Text and labels
 
 - Label clearly and in detail on the graphic itself; label important events. [Tu p. 56]
-- Every component and relationship gets a label or description; fonts no smaller than 12 pt. [Re pp. 40-41]
+- Every component and relationship gets a label or description. [Re pp. 40-41] Read's minimum of 12 pt is not applied here: use the sizes of the generator's helpers, and enlarge a text that is hard to read in the preview.
 - Direct labels over a legend, since a legend always adds mental work; where a legend stays, its order matches the order of the data. [Wi pp. 249-250]
 - Check the figure at its real display size: text that looks fine on a large monitor is usually too small. [Wi pp. 291, 295]
 - Icons only in addition to labels: remove every icon and the message must still be clear. [Re p. 56]

@@ -60,3 +60,4 @@ If a required field is missing or the repo is not on disk, write nothing and rep
 - The known issues added or removed; for `learning`, each practice change with its result in one line, and the glossary terms added.
 - The checks' final output.
 - Anything left undocumented, and why.
+- For a new project in style `man` or `google`: that the main session must add its folder to the `paths:` of `projects_professional.md`.

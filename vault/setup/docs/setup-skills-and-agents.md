@@ -1,8 +1,8 @@
 ---
 tags:
   - setup
-revision: 32
-last_edited: 2026-12-30
+revision: 33
+last_edited: 2026-12-31
 ---
 
 # How the setup works: skills and agents
@@ -44,7 +44,7 @@ The four session skills are described step by step in [[setup-session-lifecycle]
 
 ## Agents
 
-Builders write files; reviewers only read and report. A reviewer runs only when the owner asks for one, and after a builder run Claude offers one in a line. Work that fits an agent or a skill is proposed without waiting for the owner to name it. For code this means `code-developer` for new scripts and bigger changes in project repos, our plugins or several files. Small changes stay in the main session wherever the file is, after it has read the knowledge files for that work, as do check files and code in notes. After `code-developer`, Claude offers `code-reviewer`, and `drift-report` when the repo has docs in the vault. The `summary` and `book-notes` skills end the same way, by offering `note-reviewer`.
+Builders write files; reviewers only read and report. A reviewer runs only when the owner asks for one, and after a builder run Claude offers one in a line. Work that fits an agent or a skill is proposed without waiting for the owner to name it. For code this means `code-developer` for new scripts over about 150 lines and bigger changes in project repos, our plugins or several files. Shorter scripts and small changes stay in the main session wherever the file is, after it has read the knowledge files for that work, as do check files and code in notes. After `code-developer`, Claude offers `code-reviewer`, and `drift-report` when the repo has docs in the vault. The `summary` and `book-notes` skills end the same way, by offering `note-reviewer`.
 
 | Agent | Writes? | What it does | Knowledge files it reads |
 |---|---|---|---|
@@ -159,3 +159,5 @@ Files read on 2026-11-25: `.claude/skills/grill/SKILL.md`, `.claude/skills/wait-
 https://github.com/mattpocock/skills
 
 Files read on 2026-11-13: the skill and agent descriptions listed in the session, the frontmatter (`tools:`) of the ten files in `.claude/agents/`, the knowledge paths named in them, `.claude/skills/*/SKILL.md` (outlines), the vault `CLAUDE.md` (agents line), `~/.claude/rules/shell-and-permissions.md` (subagents), `~/.claude/rules/verification.md`, `.claude/settings.json` (spinner tips), `.claude/agents/researcher.md` and `.claude/rules/research.md`.
+
+Files read on 2026-12-31 (short new scripts): the vault `CLAUDE.md` (Permissions), `.verificare/hook_reminders.py`.

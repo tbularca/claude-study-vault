@@ -26,7 +26,7 @@ Scope: `setup/` only. Documentation of Claude's setup, in English, tag `setup`, 
 ## Change log
 
 - What counts as a change, and the gate: `.verificare/setup_changes.py` (its docstring). It lists the changed files; `--check` fails on any file no entry names, and runs in `inchidere.sh`.
-- Written by `wrapup`, `pending-log` and `close-session`, for the changes of their own session (pre-approved): run `python3 .verificare/setup_changes.py`, keep the files this session touched, document them. A file another session changed is that session's to document.
+- Written by the task that makes the change, as its last step (`setup_changes.md`, Proof); `wrapup`, `pending-log` and `close-session` add what is still missing for their own session (all pre-approved): run `python3 .verificare/setup_changes.py`, keep the files this session touched, document them. A file another session changed is that session's to document.
 - Layout: the first change of a day creates its file. Frontmatter `tags:` as a YAML list with `- setup` (`note_check.py` reads only the list form), then `# Setup change log, YYYY-MM-DD`, then one `## <short title>` per change, appended at the bottom. A change is one decision and may touch many files. Fields, in this order:
   - `**What:**` what changed, before and after, so a reader who never saw the old version follows it.
   - `**Why:**` who asked and when (the owner's words quoted where they set a rule), or the problem it fixes; a link to the decision file when the change has one.

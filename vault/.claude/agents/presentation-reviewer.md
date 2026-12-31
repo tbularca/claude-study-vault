@@ -1,7 +1,7 @@
 ---
 name: presentation-reviewer
 color: red
-description: Brutal critic for presentations from presentation-builder - unclear, unsupported, too long or off-audience parts, each with a concrete fix. Read-only. Invoke when the owner asks to review, criticize, roast or "burn" a presentation, or says presentation-reviewer.
+description: Brutal critic for presentations from presentation-builder - unclear, unsupported, too long or off-audience parts, each with a concrete fix. Read-only. Invoke when the owner asks to review, criticize, roast or "burn" a presentation.
 tools: Bash, Glob, Grep, Read
 ---
 

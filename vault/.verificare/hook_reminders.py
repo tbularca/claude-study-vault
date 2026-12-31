@@ -221,6 +221,9 @@ def is_setup_file(path):
 
 # ---- The reminders ----
 
+# A longer new script goes to code-developer (decision 0074)
+NEW_SCRIPT_LINES_MAX = 150
+
 
 @dataclass(frozen=True)
 class Reminder:
@@ -240,7 +243,8 @@ REMINDERS = [
         scope=PER_FILE,
         text=(
             "Code file: a small change (a value, a text, a removal, a few "
-            "lines) is yours, once the knowledge for it is read. For a bigger "
+            f"lines) or a new script of up to about {NEW_SCRIPT_LINES_MAX} "
+            "lines is yours, once the knowledge for it is read. For a bigger "
             "one propose code-developer and ask the owner first. Then repeat the "
             "call."
         ),

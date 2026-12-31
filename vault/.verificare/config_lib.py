@@ -2722,6 +2722,30 @@ def check_folder_inventory(context, report):
                 report.add(f"{folder}/{entry.name}: not named in {rule_name}")
 
 
+@check("unnamed_knowledge", "Knowledge files that no config file names", REPORT)
+def check_unnamed_knowledge(context, report):
+    """A knowledge file that no other config file names is never read, since
+    no agent is sent to it (a list of UI parts, 2026-12-31). Memories do not
+    count as a pointer. A folder that a file names with a placeholder
+    (`latex/<style>.md`) covers its files; a license is kept, not read."""
+    texts = {
+        path: read_text(path)
+        for path, _, kind in collect_config_files(context)
+        if kind != KIND_MEMORY and path.suffix == ".md"
+    }
+    root = context.claude_dir / "knowledge"
+    for path in sorted(root.rglob("*.md")):
+        if path.name.endswith("-license.md"):
+            continue
+        folder = re.escape(path.parent.name)
+        pointer = re.compile(
+            rf"(?<![\w-]){re.escape(path.name)}|(?<![\w-]){folder}/<[^>\n]+>\.md"
+        )
+        others = (text for other, text in texts.items() if other != path)
+        if not any(pointer.search(text) for text in others):
+            report.add(context.shown(path))
+
+
 # ---- Checks added by ticket 152 (grill: config-reviewer-checks-grill.md) ----
 
 SETUP_CHANGES_RULE = Path(".claude") / "rules" / "setup_changes.md"

@@ -21,7 +21,7 @@ Arguments: $ARGUMENTS (the rule and the change)
 Search by what the old rule **required**, not only by its name: the headings, markers, file names, section names and words it prescribed. Run each search over all of these:
 
 - Config: both `CLAUDE.md` files, `~/.claude/rules/`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/knowledge/`, `.claude/memory/`, and the spinner tips of `.claude/settings.json`, which restate rules in one line.
-- Scripts: `.verificare/`, `.figuri/`, `.surse/`, `.export/`, `.backup/` (constants, messages, docstrings, selftests).
+- Scripts: `.verificare/`, `.figuri/`, `.surse/`, `.export/`, `.backup/`, `~/.claude/*.py` and `~/.claude/git-hooks/` (constants, messages, docstrings, selftests), and the permission rules (`allow`, `ask`, `deny`) of both `settings.json` files.
 - The setup docs: `setup/docs/*.md`, `setup/glossaries/*.md` (the change log is history and stays as written; `setup/README.md` is generated) and `setup/decisions/`: a decision the change replaces gets `status: superseded by NNNN`, nothing else.
 
 Then search for rules that claim the same **slot** as the new rule without using its words: the last section of a note, its first line, a file name, a tag, a frontmatter key. A folder rule saying "every note ends with X" conflicts with a new last section and names nothing the old rule named. Search the folder rules for the slot's own words ("ends with", "last section", "first line", "named").

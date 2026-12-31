@@ -43,7 +43,7 @@ Scope: `research/` only. Every research run writes two notes from the web pages 
   - `## Not confirmed`: sub-questions without an answer, and leads supported only by tier 3 or unsaved pages; "Nothing." when empty.
   - `## References`: last section, APA 7 web entries as in `.claude/rules/bibliography.md`, alphabetical; each ends with `Tier N. Saved: `.surse/web/<name>.txt`.` or `Tier 3. Not saved.`
 - Quote line, on its own line right after the claim: `> "<verbatim text>" (`<name>`)`, where `<name>` is the saved file without `.txt`. One piece of the page, copied exactly; it must contain the fact claimed.
-- Source tiers: 1 primary (standards, RFCs, official documentation, laws, original papers), 2 established secondary (textbooks, university pages, recognized technical publishers), 3 everything else (blogs, forums, marketing, summaries). A claim under `## Findings` needs a tier 1 or tier 2 quote.
+- Source tiers: 1 primary (standards and RFCs, official vendor or project documentation, laws and official statistics, the original paper or dataset), 2 established secondary (textbooks, university pages, recognized technical publishers, documentation of a well-known third party), 3 everything else (blogs, forums and Q&A sites, marketing, news summaries, text that looks machine-generated). A claim under `## Findings` needs a tier 1 or tier 2 quote.
 - The agent's own conclusions start with "Inference:" and name the quoted facts they rest on.
 
 ## The explained note

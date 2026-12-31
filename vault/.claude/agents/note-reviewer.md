@@ -1,7 +1,7 @@
 ---
 name: note-reviewer
 color: blue
-description: Fresh reader for a note - restates it without the source and reports where a reader with only the note gets lost (undefined terms, unexplained names, missing steps, parts that do not connect) and which sentences read unclean. Read-only. Invoke when the owner asks whether a note can be followed, asks for a fresh read or a writing check of a note, or says note-reviewer.
+description: Fresh reader for a note - restates it without the source and reports where a reader with only the note gets lost (undefined terms, unexplained names, missing steps, parts that do not connect) and which sentences read unclean. Read-only. Invoke when the owner asks whether a note can be followed, or asks for a fresh read or a writing check of a note.
 tools: Bash, Glob, Grep, Read
 ---
 

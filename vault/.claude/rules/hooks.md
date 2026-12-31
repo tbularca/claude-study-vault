@@ -15,7 +15,7 @@ A hook is a script Claude Code runs at an event, whether or not Claude remembers
 1. **Evidence.** A rule was missed repeatedly although Claude had it in context, or a mistake cannot be undone. Numbers come from `transcript_report.py`, a request from the owner counts too. No evidence, no hook.
 2. **The lightest tool that works,** in this order: a permission rule (`ask`, `deny`) when the command or tool name decides; a row in the reminder table when a file path decides; a check in `note_check.py` or `config_lib.py` when it can wait for the close; then a hook of its own.
 3. **The owner's OK** on what it blocks, with door and blast radius. Never a hook that blocks shell variables (decision 0010).
-4. `code-developer` writes it (vault `CLAUDE.md`, Propose agents and skills unprompted).
+4. Who writes it: vault `CLAUDE.md`, Propose agents and skills unprompted.
 
 ## The standard
 

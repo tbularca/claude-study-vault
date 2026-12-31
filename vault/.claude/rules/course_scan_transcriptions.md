@@ -2,6 +2,7 @@
 paths:
   - "Y*H*_*/cursuri_md/**"
   - "Y*H*_*/cursuri_scan/**"
+  - "Y*H*_*/rezolvari/*_t[0-9]*_rezolvat.md"
 ---
 
 # Transcriptions of my handwritten scans (`Y*H*_*/cursuri_scan/` → `cursuri_md/`)
@@ -30,9 +31,9 @@ Who writes: several scans at once, or any scan when the owner asks, go to the `n
 - Listed in the course MOC.
 - Check file: `.verificare/<course>/cursuri_scanate.py` (the corrected values).
 
-## Solved homework (`rezolvari/<same name>_rezolvat.md`)
+## Solved homework (`rezolvari/<subj>_tN_<seminar date>_rezolvat.md`)
 
 - In the course's `rezolvari/`, with the other solutions; the scan stays in `cursuri_scan/`.
 - The homework takes the number of the seminar that gave it: the "Tema" of seminar N is `<subj>_tN_<seminar date>_rezolvat.md`, and its scan `<subj>_tN_<date>.pdf`.
 - Tags: course tag + `rezolvat`. One section per exercise: what it tests, the steps, the answer, as in `an-mate_t10_2026-12-15_rezolvat.md` (Calculus, on request: `math_format.md`, Detailed explanations).
-- Check file `.verificare/<course>/<same name>_rezolvat.py`.
+- Check file `.verificare/<course>/<subj>_tN_<seminar date>_rezolvat.py`.

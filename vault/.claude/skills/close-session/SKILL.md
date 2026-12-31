@@ -9,6 +9,7 @@ All steps are pre-approved. Logs are written in English.
 
 ## 1. Finish this session's own records
 
+- **Time of the last close,** for the Repos table of step 9: before any commit, note the later `git log -1 --format=%ct` of the vault and `~/.claude` (a commit the owner asked for in the middle of a session is not a close: take the one before it).
 - **MOCs.** If this session created, renamed, deleted, re-tagged or re-scoped notes: read `.claude/rules/mocs.md` and update their MOC entries (delta only).
 - **Check files.** Write or extend the `.verificare/` check file for every note with new or changed calculations (math notes, `_ex` files, course transcriptions, networking numeric examples).
 - **Tickets** this session claimed (`.verificare/tickets.py`): `done` when finished, otherwise `reopen` (or `block --reason`), so no claim outlives its session.
@@ -87,7 +88,7 @@ Backups  '%-12s  %-17s  %-17s  %-12s  %-24s\n'
 
 **Repos**, one row per repository the close handles, never grouped: the vault, `~/.claude`, `<repos>/claude-study-vault` and each plugin repository of `plugin_export.py`, one row each. Columns: Repo, Commit (short hash), Access ("public" or "private", from `gh repo view --json visibility -q .visibility` run in the repo's folder; "local" for a repo with no remote), Remote, Tree ("clean" or the count of uncommitted files).
 
-Remote shows at a glance what changed since the last close, so a second close of the same session marks only what came after the first. The time of the last close: at the start of this one, before any commit, the later `git log -1 --format=%ct` of the vault and `~/.claude` (a commit the owner asked for in the middle of a session is not a close: take the one before it). A repo changed when the `%ct` of its last commit, read at the end, is greater.
+Remote shows at a glance what changed since the last close, so a second close of the same session marks only what came after the first. A repo changed when the `%ct` of its last commit, read at the end, is greater than the time of the last close noted in step 1.
 
 - `● pushed`: changed, and everything is on GitHub.
 - `● committed`: changed, and the repo has no remote.

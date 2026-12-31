@@ -22,7 +22,8 @@ The rules are in four vault notes; read the ones the variant needs before writin
 
 Copy the matching `% file:` block from the notes and change only what the content
 needs: `ieee-paper.tex` (ieee), `apa-student.tex` (apa), `lucrare-ro.tex`
-(ro-faculty, and article in Romanian), plus `refs.bib`. A block's `% build:` line, if
+(ro-faculty and article; for an article in English, with English as its only babel
+language and without the Romanian settings), plus `refs.bib`. A block's `% build:` line, if
 present, is the build command. `.verificare/topic_notes/latex-for-papers.py` keeps those
 blocks compiling; never edit the notes themselves.
 
@@ -46,7 +47,7 @@ a narrow column.
 
 ## Citations
 
-- `ieee` and `ro-faculty`: numbered, `biblatex` `style=ieee` or `style=numeric`, in
+- `ieee`, `ro-faculty` and `article`: numbered, `biblatex` `style=ieee` or `style=numeric`, in
   order of first citation.
 - `apa`: `apa7` class with `biblatex`.
 - Protect capitals in `.bib` titles with braces (`{TeX}`).

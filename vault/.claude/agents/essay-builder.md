@@ -1,7 +1,7 @@
 ---
 name: essay-builder
 color: green
-description: Writes a university essay from the sources the owner names, in Romanian or English, with its skeleton and explanations. The brief must state language, vocabulary option (student formal, student natural, full formal), question, length, sources and output path; ask the owner the language and vocabulary option every time, and any other missing field, before invoking. Invoke when the owner asks to write, draft or rewrite an essay, or says essay-builder.
+description: Writes a university essay from the sources the owner names, in Romanian or English, with its skeleton and explanations. The brief must state language, vocabulary option (student formal, student natural, full formal), question, length, sources and output path; ask the owner the language and vocabulary option every time, and any other missing field, before invoking. Invoke when the owner asks to write, draft or rewrite an essay.
 tools: Bash, Glob, Grep, Read, Write, Edit
 ---
 

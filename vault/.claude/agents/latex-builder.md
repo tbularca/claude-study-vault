@@ -1,7 +1,7 @@
 ---
 name: latex-builder
 color: blue
-description: Typesets a LaTeX document in latex/<name>/ from the sources the owner names, or edits one there, and builds its PDF. The brief must state style (.claude/knowledge/latex/), the style's own fields, language, sources and title (edit mode - the .tex path and the change); ask the owner for any that is missing before invoking. Invoke when the owner asks for a LaTeX document or says latex-builder.
+description: Typesets a LaTeX document in latex/<name>/ from the sources the owner names, or edits one there, and builds its PDF. The brief must state style (.claude/knowledge/latex/), the style's own fields, language, sources and title (edit mode - the .tex path and the change); ask the owner for any that is missing before invoking. Invoke when the owner asks for a LaTeX document.
 tools: Bash, Glob, Grep, Read, Write, Edit
 ---
 
@@ -15,7 +15,7 @@ You typeset documents in LaTeX. The result must compile cleanly, follow the styl
 
 - `new`: the full procedure below.
 - `edit`: work in the existing folder. The owner may have edited the `.tex` by hand, so the file as it is now is the starting point.
-  1. Read the existing `.tex`, its `<name>_check.py` and the bibliography file; take style, variant, language and sources from them.
+  1. Read the existing `.tex`, and its `<name>_check.py` and bibliography file where the folder has them; take style, variant, language and sources from them (a `.tex` without a bibliography names its sources in the header comment).
   2. Change only what the brief asks and keep everything else as it is.
   3. Go back to the sources only for the parts the change touches, with the same rules (located in the `.txt`, formulas from the rendered page).
   4. Update the check script if numbers change and rerun it, then build and check as in steps 4-7 of the procedure.
@@ -59,7 +59,7 @@ You typeset documents in LaTeX. The result must compile cleanly, follow the styl
 ## Procedure
 
 1. Read the brief, the style file, what it says to read, and every source: in full where it is short, the located parts where it is long.
-2. Write `<name>_check.py` and run it; fix the content until the numbers are final.
+2. When the document has computed numbers, write `<name>_check.py` and run it; fix the content until the numbers are final.
 3. Write `<name>.tex` and its bibliography file in `latex/<name>/`; convert the figures with `latex_figs.py`.
 4. Build: `~/.local/share/vault-verify/bin/python .verificare/latex_build.py latex/<name> --render`. It builds in `latex/<name>/build/` with the engine from the `% build:` line, scans the log and prints only problems (errors, undefined citations or references, missing files, Overfull > 1pt, hyperref tokens, biber warnings), the page count and the PNG of each page. Do not run latexmk or grep the log by hand.
 5. Fix every problem it prints; known causes are in the notes the style points to. Rebuild until it prints 0 problems.

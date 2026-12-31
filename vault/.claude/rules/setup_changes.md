@@ -8,18 +8,19 @@ paths:
   - ".verificare/*.py"
   - ".verificare/*.sh"
   - ".export/**"
+  - ".backup/*.py"
   - ".figuri/gen_setup_*.py"
 ---
 
 # Changes to the setup
 
-Scope: every file that steers Claude in this vault: `.claude/` (rules, skills, agents, knowledge, `settings.json`, `budget.tsv`), the scripts in `.verificare/` and `.export/`, the setup map generators in `.figuri/`, both `CLAUDE.md` files and `~/.claude/rules/`. Not for notes. Rule files and the other knowledge files are not in `paths:` because they are read during note and code work; a rule is changed through the `rule-change` skill, which ends with this list, and before a knowledge file is edited, this list is read.
+Scope: every file that steers Claude in this vault: `.claude/` (rules, skills, agents, knowledge, `settings.json`, `budget.tsv`), the scripts in `.verificare/`, `.export/` and `.backup/`, the setup map generators in `.figuri/`, the vault `CLAUDE.md` and every tracked file of `~/.claude`. Not for notes. Rule files and the other knowledge files are not in `paths:` because they are read during note and code work; a rule is changed through the `rule-change` skill, which ends with this list, and before a knowledge file is edited, this list is read.
 
 A change to the setup is done when it fits the whole system, not when it works. Before reporting it done, walk the three lists and run the proof.
 
 ## Fit
 
-- **Name:** like its family. Agents are `<topic>-builder` and `<topic>-reviewer` (the audit treats agents with the same name ending as twins, so a reviewer under another ending is listed as a duplicate); skills are kebab-case; scripts are snake_case.
+- **Name:** like its family. Agents are `<topic>-<role>`: the one that makes ends in `builder`, `designer` or `developer`, the one that checks it has the same topic and ends in `reviewer` (the audit takes agents that share the start or the ending of the name as alike by design; `researcher` has no pair); skills are kebab-case; scripts are snake_case.
 - **Mechanism:** reuse before adding. A config check is one `@check` function in `config_lib.py`; a note check lives in `note_check.py`; deferred work is a ticket; a list comes from the disk, never from a hand-kept copy; a number lives in one file and the others point to it.
 - **Load level:** always-loaded text only for what every session needs; the rest goes in a path-scoped rule, a skill, an agent or a docstring.
 - **Room:** before a line goes into a folder rule, `config_check.py` shows whether the rule is near its fixed cap (`FOLDER_RULE_BUDGET`); make room first (trim, or move detail to a docstring), and a brief that asks an agent for the line says so and gives the target size; measure with `wc -c` after the edit. A brief that names grill rounds has the agent re-read the grill memory right before it writes docs or builder text, since a round can land mid-task. A new skill or agent description counts against the always-loaded budget: check `config_check.py` before writing one.

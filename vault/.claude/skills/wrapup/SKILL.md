@@ -74,6 +74,7 @@ For each item, read the place it should live and report **recorded**, **partly r
 - conventions → `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`;
 - preferences and feedback on how to work → memory (`.claude/memory/` in the vault; the harness path is a symlink to it);
 - changes to the setup (config, rules, skills, agents, scripts) → `setup/changelog/` (`python3 .verificare/setup_changes.py` lists the files);
+- Claude's own work put off for later → a ticket (`.verificare/tickets.py`, detail in a memory named by `--ref`; faculty work never goes in);
 - everything else in flight → only the resume file (step 6).
 
 ## 4. Write the gaps

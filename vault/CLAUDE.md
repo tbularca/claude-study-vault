@@ -17,7 +17,7 @@ The general rules (who I am, answer style, verification, permissions and shell, 
 ## Permissions (vault additions)
 
 - **Read** anything in the vault freely.
-- **Propose agents and skills unprompted**: before work that fits one, ask. `code-developer`: new scripts, bigger changes; after it, offer `code-reviewer`, and `drift-report` if it has docs here. `ui-designer`: a new interface or a bigger change to one; after it, offer `code-developer` with its list of connection points. Small changes (a few lines, any file), check files and code in notes are yours: read their knowledge, then run the tests. `presentation-builder`: beyond a one-line fix. Other reviewers only when I ask; after a builder run, offer one.
+- **Propose agents and skills unprompted**: before work that fits one, ask. `code-developer`: new scripts over about 150 lines, bigger changes; after it, offer `code-reviewer`, and `drift-report` if it has docs here. `ui-designer`: a new interface or a bigger change to one; after it, offer `code-developer` with its list of connection points. Shorter scripts, small changes (a few lines, any file), check files and code in notes are yours: read their knowledge, then run the tests. `presentation-builder`: beyond a one-line fix. Other reviewers only when I ask; after a builder run, offer one.
 - **Ask before** editing my material ("added by me" folders, `daily_notes/`) or `.claude/knowledge/`.
 - Memory files in `.claude/memory/` are written without asking (that's what memory is for).
 - Outside the vault, read only from the extra directories listed in `.claude/settings.local.json` and `~/.claude/settings.json`.

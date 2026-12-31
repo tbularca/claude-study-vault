@@ -9,8 +9,9 @@
 # Reads: the whole vault (notes, MOCs, CLAUDE.md, config, git state, setup/logs/).
 # Writes: glossary_check.py --map regenerates the list of setup/glossaries/glossary_map.md;
 #   materii.py regenerates "## Materii" in 001_materii.md; revizie.py
-#   bumps revision/last_edited on changed notes and MOCs; the MOC map scripts
-#   redraw changed maps; cuvinte_eseu.py updates essays' "words" property;
+#   bumps revision/last_edited on changed notes and MOCs; the MOC, subject
+#   and setup map scripts redraw changed maps; setup_readme.py rewrites
+#   setup/README.md; cuvinte_eseu.py updates essays' "words" property;
 #   derivations.py --write rewrites the computed derivation keys that disagree;
 #   tickets.py prune moves old closed tickets from .claude/tickets.yaml to
 #   one line each in setup/tickets/archive/YYYY-MM.md.

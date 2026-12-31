@@ -5,7 +5,7 @@ paths:
 
 # Professional project docs
 
-Scope: the `projects/` folders whose docs are professional, listed in `paths:` above; it loads only there. A new project that gets professional docs adds its folder to `paths:`. `projects.md` still applies (place, names, scope, writing, figures, verification).
+Scope: the `projects/` folders whose docs are professional, listed in `paths:` above. A student guide in a `student-style/` subfolder follows `student-style.md` instead; only its export line below applies to it. A new project that gets professional docs adds its folder to `paths:`. `projects.md` still applies (place, names, scope, writing, figures, verification).
 
 an API reference with class diagrams, written like a professional project's docs, not a lesson. Model: `projects/<learning-project>/`.
 
